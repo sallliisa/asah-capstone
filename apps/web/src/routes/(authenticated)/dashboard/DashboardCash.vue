@@ -38,9 +38,9 @@ const startInput = calendarModel(startDate)
 const endInput = calendarModel(endDate)
 const dateError = computed(() => {
   if (startInputError.value || endInputError.value) return startInputError.value || endInputError.value
-  if (!startDate.value || !endDate.value) return 'Enter both dates.'
-  if (endDate.value > today.value) return 'End date must be today or earlier.'
-  if (startDate.value > endDate.value) return 'End date must be on or after the start date.'
+  if (!startDate.value || !endDate.value) return 'Isi kedua tanggal.'
+  if (endDate.value > today.value) return 'Tanggal akhir paling lambat hari ini.'
+  if (startDate.value > endDate.value) return 'Tanggal akhir harus sama dengan atau setelah tanggal awal.'
   return ''
 })
 const query = computed<CashQuery>(() => ({
@@ -60,9 +60,9 @@ const compactMoney = new Intl.NumberFormat('id-ID', { notation: 'compact' })
 const compact = (value: string | number) => (typeof value === 'number' ? compactMoney.format(value) : value)
 const palette = ['#397c72', '#cf7352', '#7976ab', '#b18c3b', '#5688ad', '#af6485', '#7e9850', '#9b7962']
 const metrics = [
-  { field: 'income', label: 'Income', kind: 'income' },
-  { field: 'expenses', label: 'Expenses', kind: 'expense' },
-  { field: 'net', label: 'Net cash', kind: undefined },
+  { field: 'income', label: 'Pemasukan', kind: 'income' },
+  { field: 'expenses', label: 'Pengeluaran', kind: 'expense' },
+  { field: 'net', label: 'Kas bersih', kind: undefined },
 ] as const
 
 function settledRecords(snapshot: Snapshot, kind?: 'income' | 'expense') {
@@ -72,6 +72,7 @@ function settledRecords(snapshot: Snapshot, kind?: 'income' | 'expense') {
       'activities.paymentFrom': snapshot.periodStart,
       'activities.paymentTo': snapshot.periodEnd,
       'activities.roomId': snapshot.roomId ?? undefined,
+      'activities.currentTenancies': 'true',
       'activities.paymentStatus': 'settled',
       'activities.financialKind': kind,
     },
@@ -89,66 +90,66 @@ const charts = computed(() => {
 
   return [
     {
-      label: 'Daily cash',
-      title: 'Daily settled income and expenses',
-      summary: hasPayments ? '' : 'No settled payments in this period.',
+      label: 'Kas harian',
+      title: 'Pemasukan dan pengeluaran harian',
+      summary: hasPayments ? '' : 'Belum ada pembayaran lunas pada periode ini.',
       empty: !hasPayments,
       configuration: {
         type: 'bar',
         data: {
           labels: dates,
           datasets: [
-            { label: 'Income', data: data.daily.map((day) => day.income), backgroundColor: palette[0] },
-            { label: 'Expenses', data: data.daily.map((day) => day.expenses), backgroundColor: palette[1] },
+            { label: 'Pemasukan', data: data.daily.map((day) => day.income), backgroundColor: palette[0] },
+            { label: 'Pengeluaran', data: data.daily.map((day) => day.expenses), backgroundColor: palette[1] },
           ],
         },
         options,
       },
     },
     {
-      label: 'Cumulative net',
-      title: 'Cumulative net cash',
-      summary: hasPayments ? '' : 'No settled payments in this period.',
+      label: 'Akumulasi kas bersih',
+      title: 'Akumulasi kas bersih',
+      summary: hasPayments ? '' : 'Belum ada pembayaran lunas pada periode ini.',
       empty: !hasPayments,
       configuration: {
         type: 'line',
         data: {
           labels: dates,
-          datasets: [{ label: 'Net cash', data: data.daily.map((day) => day.cumulativeNet), borderColor: palette[0], pointRadius: dates.length === 1 ? 3 : 0, stepped: true }],
+          datasets: [{ label: 'Kas bersih', data: data.daily.map((day) => day.cumulativeNet), borderColor: palette[0], pointRadius: dates.length === 1 ? 3 : 0, stepped: true }],
         },
         options,
       },
     },
     {
-      label: 'Expenses by category',
-      title: 'Settled expenses by category',
-      summary: biggestCategory ? `${biggestCategory.name} had the most expenses at ${money.format(biggestCategory.amount)}.` : 'No settled expenses in this period.',
+      label: 'Pengeluaran per kategori',
+      title: 'Pengeluaran lunas menurut kategori',
+      summary: biggestCategory ? `Pengeluaran terbesar ada di kategori ${biggestCategory.name}, sebesar ${money.format(biggestCategory.amount)}.` : 'Belum ada pengeluaran lunas pada periode ini.',
       empty: !biggestCategory,
       configuration: {
         type: 'doughnut',
         data: {
           labels: data.expensesByCategory.map((group) => group.name),
-          datasets: [{ label: 'Expenses', data: data.expensesByCategory.map((group) => group.amount), backgroundColor: palette }],
+          datasets: [{ label: 'Pengeluaran', data: data.expensesByCategory.map((group) => group.amount), backgroundColor: palette }],
         },
       },
     },
     {
-      label: 'Expenses by room',
-      title: 'Settled expenses by room',
-      summary: biggestRoom ? `${biggestRoom.name} had the most expenses at ${money.format(biggestRoom.amount)}.` : 'No settled expenses in this period.',
+      label: 'Pengeluaran per kamar',
+      title: 'Pengeluaran lunas menurut kamar',
+      summary: biggestRoom ? `Pengeluaran terbesar ada di ${biggestRoom.name}, sebesar ${money.format(biggestRoom.amount)}.` : 'Belum ada pengeluaran lunas pada periode ini.',
       empty: !biggestRoom,
       configuration: {
         type: 'bar',
         data: {
           labels: data.expensesByRoom.map((group) => group.name),
-          datasets: [{ label: 'Expenses', data: data.expensesByRoom.map((group) => group.amount), backgroundColor: palette[1] }],
+          datasets: [{ label: 'Pengeluaran', data: data.expensesByRoom.map((group) => group.amount), backgroundColor: palette[1] }],
         },
         options: { indexAxis: 'y', scales: { x: { ticks: { callback: compact } }, y: {} } },
       },
     },
   ] satisfies { label: string; title: string; summary: string; empty: boolean; configuration: ChartConfiguration<'bar' | 'line' | 'doughnut'> }[]
 })
-const selectedChart = ref('Daily cash')
+const selectedChart = ref('Kas harian')
 const chartOptions = computed(() => charts.value.map(({ label }) => ({ label, value: label })))
 const chart = computed(() => charts.value.find(({ label }) => label === selectedChart.value))
 
@@ -170,25 +171,25 @@ onBeforeUnmount(() => clearInterval(interval))
 <template>
   <section aria-labelledby="cash-heading" class="min-w-0">
     <Card variant="outlined" color="surfaceContainerLowest" class="gap-3 p-3 sm:p-4">
-      <h2 id="cash-heading" class="text-base font-semibold sm:text-lg">Settled cash</h2>
+      <h2 id="cash-heading" class="text-base font-semibold sm:text-lg">Arus kas</h2>
       <div class="cash-filters">
-        <DateInput v-model="startInput" label="Start date" locale="en-GB" :error="startInputError" @validation:error="startInputError = $event" />
-        <DateInput v-model="endInput" label="End date" locale="en-GB" :error="endInputError || (startInputError ? undefined : dateError)" @validation:error="endInputError = $event" />
+        <DateInput v-model="startInput" label="Tanggal awal" locale="id-ID" :error="startInputError" @validation:error="startInputError = $event" />
+        <DateInput v-model="endInput" label="Tanggal akhir" locale="id-ID" :error="endInputError || (startInputError ? undefined : dateError)" @validation:error="endInputError = $event" />
         <SelectInput
-          label="Room"
+          label="Kamar"
           :load="activitiesActions.rooms"
           pick="id"
           view="name"
-          placeholder="All rooms"
+          placeholder="Semua kamar"
           :model-value="roomId"
           @update:model-value="roomId = typeof $event === 'string' ? $event : null"
         />
       </div>
       <p v-if="error" role="alert" class="text-sm text-on-surface-variant">
-        {{ snapshot ? 'Could not refresh settled cash.' : 'Could not load settled cash.' }}
-        <Button type="button" variant="text" @click="refresh">Retry</Button>
+        {{ snapshot ? 'Arus kas gagal diperbarui.' : 'Arus kas gagal dimuat.' }}
+        <Button type="button" variant="text" @click="refresh">Coba lagi</Button>
       </p>
-      <p v-else-if="loading && !snapshot" role="status" class="text-sm text-on-surface-variant">Loading settled cash…</p>
+      <p v-else-if="loading && !snapshot" role="status" class="text-sm text-on-surface-variant">Memuat arus kas…</p>
       <template v-if="snapshot">
         <dl class="grid grid-cols-3 gap-2 border-y border-outline-variant py-2">
           <div v-for="metric in metrics" :key="metric.field" class="min-w-0">
@@ -196,7 +197,7 @@ onBeforeUnmount(() => clearInterval(interval))
             <dd class="mt-0.5 text-sm font-semibold tabular-nums sm:text-lg">
               <RouterLink
                 :to="settledRecords(snapshot, metric.kind)"
-                :aria-label="`${metric.label}, ${money.format(snapshot[metric.field])}. View settled records`"
+                :aria-label="`${metric.label}, ${money.format(snapshot[metric.field])}. Lihat pembayaran lunas`"
                 class="rounded underline decoration-outline-variant underline-offset-2 hover:decoration-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [overflow-wrap:anywhere]"
               >
                 {{ money.format(snapshot[metric.field]) }}
@@ -204,7 +205,7 @@ onBeforeUnmount(() => clearInterval(interval))
             </dd>
           </div>
         </dl>
-        <Tabs v-model="selectedChart" label="Cash chart" variant="tonal" :items="chartOptions" />
+        <Tabs v-model="selectedChart" label="Grafik arus kas" variant="tonal" :items="chartOptions" />
         <template v-if="chart">
           <p v-if="chart.summary" aria-live="polite" class="text-sm text-on-surface-variant">{{ chart.summary }}</p>
           <div v-if="!chart.empty" class="flex h-56 min-w-0 sm:h-64">

@@ -1,8 +1,8 @@
 export const statusCatalog = {
   active: { color: 'success', label: 'Aktif' },
   non_active: { color: 'neutral', label: 'Nonaktif' },
-  expired: { color: 'error', label: 'Kadaluwarsa' },
-  expiring_soon: { color: 'warning', label: 'Akan Kadaluwarsa' },
+  expired: { color: 'error', label: 'Kedaluwarsa' },
+  expiring_soon: { color: 'warning', label: 'Akan kedaluwarsa' },
 } as const
 
 export const editableStatusCodes = ['active', 'non_active'] as const

@@ -20,5 +20,5 @@ const page = computed(() => {
 </script>
 
 <template>
-  <FormView v-bind="page" :title="scheduled ? 'Schedule once' : 'Create Activity'" />
+  <FormView v-bind="page" :title="scheduled ? 'Jadwalkan sekali' : 'Tambah kegiatan'" />
 </template>

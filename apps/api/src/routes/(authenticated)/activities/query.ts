@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, gte, ilike, isNull, lte, ne, or, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod/v4'
+import { tenantIsCurrent } from '../../../tenant-reference'
 import { activities } from './activities.table'
 import { financialKindSchema, paymentStatusSchema, workStatusSchema } from './schema'
 
@@ -9,6 +10,7 @@ export const activityQuerySchema = z.object({
   search: z.string().optional(),
   sort: z.enum(['name', 'dueDate', 'occurrenceDate', 'paymentDate', 'amount', 'createdAt']).default('createdAt'),
   order: z.enum(['asc', 'desc']).default('desc'),
+  currentTenancies: z.enum(['true', 'false']).transform((value) => value === 'true').or(z.boolean()).optional(),
   financialOnly: z.enum(['true', 'false']).transform((value) => value === 'true').or(z.boolean()).optional(),
   openTasks: z.enum(['true', 'false']).transform((value) => value === 'true').or(z.boolean()).optional(),
   financialKind: financialKindSchema.optional(),
@@ -33,6 +35,7 @@ export const openActivityTask = and(ne(activities.workStatus, 'cancelled'), or(
 
 export function activityWhere(query: z.output<typeof activityQuerySchema>, scope?: SQL) {
   return and(scope,
+    query.currentTenancies ? tenantIsCurrent(activities.tenantId) : undefined,
     query.search ? or(ilike(activities.name, `%${query.search}%`), ilike(activities.description, `%${query.search}%`)) : undefined,
     query.financialOnly ? ne(activities.financialKind, 'none') : undefined,
     query.openTasks ? openActivityTask : undefined,

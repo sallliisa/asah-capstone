@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { and, asc, between, eq, inArray, isNotNull, lte, or, sql, type SQLWrapper } from 'drizzle-orm'
 import { z } from 'zod/v4'
 import { getDb } from '../../../db'
+import { tenantIsCurrent } from '../../../tenant-reference'
 import { businessDate } from '../activities/dates'
 import { activities } from '../activities/activities.table'
 import { recurringPlans } from '../recurring-plans/recurring-plans.table'
@@ -33,7 +34,7 @@ export async function processTenantDetector() {
     )),
   )
   const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date())
-  const current = await getDb().selectDistinct({ tenantId: rooms.occupantId }).from(rooms).where(isNotNull(rooms.occupantId))
+  const current = await getDb().selectDistinct({ tenantId: rooms.occupantId }).from(rooms).where(and(isNotNull(rooms.occupantId), tenantIsCurrent(rooms.occupantId)))
   for (const { tenantId } of current) {
     if (!tenantId) continue
     await getDb().insert(tenantDetectorState).values({ tenantId }).onConflictDoNothing()
@@ -54,7 +55,7 @@ export async function processTenantDetector() {
       const associated = and(eq(activities.tenantId, state.tenantId), isNotNull(activities.roomId))
       const [{ observationStart }] = await tx.select({ observationStart: sql<string>`greatest(coalesce(min(${observationDate}), ${today}::date), ${today}::date - interval '1 year' + interval '1 day')::date::text` }).from(activities).where(associated)
       const records = await tx.select({ id: activities.id, roomId: activities.roomId, categoryId: activities.categoryId, workStatus: activities.workStatus, completedDate: activities.completedDate, financialKind: activities.financialKind, amount: activities.amount, paymentStatus: activities.paymentStatus, paymentDate: activities.paymentDate, occurrenceDate: recurringDueDate }).from(activities).where(and(associated, scoringActivity)).orderBy(asc(activities.id))
-      const incomplete = await tx.select({ id: recurringPlans.id }).from(recurringPlans).where(and(eq(recurringPlans.tenantId, state.tenantId), isNotNull(recurringPlans.roomId), eq(recurringPlans.active, true), eq(recurringPlans.categoryId, 'activity-category-room-rent'), eq(recurringPlans.financialKind, 'income'), lte(recurringPlans.nextOccurrenceDate, today))).limit(1)
+      const incomplete = await tx.select({ id: recurringPlans.id }).from(recurringPlans).where(and(eq(recurringPlans.tenantId, state.tenantId), isNotNull(recurringPlans.roomId), eq(recurringPlans.active, true), tenantIsCurrent(recurringPlans.tenantId), eq(recurringPlans.categoryId, 'activity-category-room-rent'), eq(recurringPlans.financialKind, 'income'), lte(recurringPlans.nextOccurrenceDate, today))).limit(1)
       const modelInput = {
         tenantId: state.tenantId,
         asOfDate: today,

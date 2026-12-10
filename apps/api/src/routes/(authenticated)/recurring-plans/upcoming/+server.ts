@@ -2,6 +2,8 @@ import { defineRoute } from '@southneuhof/sprindle'
 import { and, eq, lte } from 'drizzle-orm'
 import { z } from 'zod/v4'
 import { getDb } from '../../../../db'
+import { tenantIsCurrent } from '../../../../tenant-reference'
+import { users } from '../../users/users.table'
 import { requirePermission } from '../../../../identity'
 import { activityCategories } from '../../activity-categories/activity-categories.table'
 import { addCalendarDays, businessDate } from '../../activities/dates'
@@ -15,9 +17,10 @@ export const GET = defineRoute({
   action: async () => {
     const today = businessDate()
     const through = addCalendarDays(today, 6)
-    const rows = await getDb().select({ plan: recurringPlans, roomName: rooms.roomCode, categoryName: activityCategories.name }).from(recurringPlans)
+    const rows = await getDb().select({ plan: recurringPlans, roomName: rooms.roomCode, tenantName: users.name, categoryName: activityCategories.name }).from(recurringPlans)
       .innerJoin(activityCategories, eq(recurringPlans.categoryId, activityCategories.id)).leftJoin(rooms, eq(recurringPlans.roomId, rooms.id))
-      .where(and(eq(recurringPlans.active, true), lte(recurringPlans.nextOccurrenceDate, through)))
+      .leftJoin(users, eq(recurringPlans.tenantId, users.id))
+      .where(and(eq(recurringPlans.active, true), tenantIsCurrent(recurringPlans.tenantId), lte(recurringPlans.nextOccurrenceDate, through)))
     const upcoming: z.output<typeof upcomingPlanSchema>[] = []
     for (const row of rows) {
       const plan = recurringPlanSelectSchema.parse(row.plan)
@@ -34,7 +37,7 @@ export const GET = defineRoute({
         expectedDate = occurrenceDate(plan.startDate, plan.intervalCount, plan.intervalUnit, index)
       }
       while (expectedDate <= through) {
-        upcoming.push(upcomingPlanSchema.parse({ planId: plan.id, name: plan.name, roomName: row.roomName, categoryName: row.categoryName, expectedDate, financialKind: plan.financialKind, amount: plan.amount }))
+        upcoming.push(upcomingPlanSchema.parse({ planId: plan.id, name: plan.name, roomName: row.roomName, tenantName: row.tenantName, categoryName: row.categoryName, expectedDate, financialKind: plan.financialKind, amount: plan.amount }))
         index += 1
         expectedDate = occurrenceDate(plan.startDate, plan.intervalCount, plan.intervalUnit, index)
       }

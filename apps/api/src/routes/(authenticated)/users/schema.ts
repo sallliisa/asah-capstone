@@ -8,6 +8,11 @@ import { detectorResultSchema } from '../tenant-detector/schema'
 import { users } from './users.table'
 
 export const userStatusCodeSchema = z.enum(['active', 'non_active', 'expired', 'expiring_soon'])
+export const usersFilterSchema = z.object({
+  accountType: z.literal('tenant').optional(),
+  statusCode: userStatusCodeSchema.optional(),
+  rent: z.enum(['unpaid', 'overdue', 'paid-late', 'no-unpaid']).optional(),
+})
 export type UserStatusCode = z.infer<typeof userStatusCodeSchema>
 
 export const userCreateSchema = createInsertSchema(users).omit({

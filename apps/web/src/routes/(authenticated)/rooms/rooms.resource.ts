@@ -5,14 +5,14 @@ import { roomsActions } from './rooms.actions'
 import { roomsCreateSchema, roomsRecordSchema, roomsUpdateSchema } from './rooms.schema'
 
 const roomLabels = {
-  roomCode: 'Room Code',
-  name: 'Room Name',
-  description: 'Description',
-  createdAt: 'Created At',
-  occupantId: 'Occupant',
-  roomTypeId: 'Room Type',
-  occupantName: 'Occupant',
-  roomTypeName: 'Room Type',
+  roomCode: 'Kode kamar',
+  name: 'Nama kamar',
+  description: 'Keterangan',
+  createdAt: 'Dibuat',
+  occupantId: 'Penghuni',
+  roomTypeId: 'Tipe kamar',
+  occupantName: 'Penghuni',
+  roomTypeName: 'Tipe kamar',
 }
 
 const roomsTable = defineTable({

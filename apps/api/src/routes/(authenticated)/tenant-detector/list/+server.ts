@@ -1,5 +1,5 @@
 import { defineRoute } from '@southneuhof/sprindle'
-import { asc, eq, isNotNull, sql } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, ne, sql } from 'drizzle-orm'
 import { getDb } from '../../../../db'
 import { requirePermission } from '../../../../identity'
 import { rooms } from '../../rooms/rooms.table'
@@ -8,7 +8,7 @@ import { detectorResultSchema } from '../schema'
 import { tenantDetectorPredictions, tenantDetectorState } from '../tenant-detector.table'
 
 export const GET = defineRoute({ authorize: requirePermission('view-rooms'), action: async () => {
-  const rows = await getDb().select({ tenantId: users.id, tenantName: users.name, state: tenantDetectorState, prediction: tenantDetectorPredictions }).from(tenantDetectorState).innerJoin(users, eq(users.id, tenantDetectorState.tenantId)).leftJoin(tenantDetectorPredictions, eq(tenantDetectorPredictions.id, tenantDetectorState.latestPredictionId)).where(sql`exists (select 1 from ${rooms} where ${rooms.occupantId} = ${users.id})`).orderBy(
+  const rows = await getDb().select({ tenantId: users.id, tenantName: users.name, state: tenantDetectorState, prediction: tenantDetectorPredictions }).from(tenantDetectorState).innerJoin(users, eq(users.id, tenantDetectorState.tenantId)).leftJoin(tenantDetectorPredictions, eq(tenantDetectorPredictions.id, tenantDetectorState.latestPredictionId)).where(and(ne(users.statusCode, 'non_active'), sql`exists (select 1 from ${rooms} where ${rooms.occupantId} = ${users.id})`)).orderBy(
     sql`case ${tenantDetectorPredictions.grade} when 'C' then 0 when 'B' then 1 when 'A' then 2 else 3 end`,
     sql`max(${tenantDetectorPredictions.generatedAt}) over (partition by ${tenantDetectorPredictions.modelVersion}) desc nulls last`,
     asc(tenantDetectorPredictions.modelVersion),

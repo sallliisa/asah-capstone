@@ -7,26 +7,26 @@ import { recurringPlansActions } from './recurring-plans.actions'
 import { recurringPlansCreateSchema, recurringPlansRecordSchema, recurringPlansUpdateSchema } from './recurring-plans.schema'
 
 const labels = {
-  name: 'Plan name',
-  description: 'Description',
-  roomId: 'Room',
-  tenantId: 'Tenant',
-  tenantName: 'Tenant',
-  roomName: 'Room',
-  startDate: 'First due date',
-  intervalCount: 'Repeat every',
-  intervalUnit: 'Interval unit',
-  leadDays: 'Open task days before due',
-  active: 'Active',
-  financialKind: 'Financial template',
-  categoryId: 'Category',
-  categoryName: 'Category',
-  amount: 'Expected amount',
-  taskTarget: 'Close task when',
-  nextOccurrenceDate: 'Next due date to schedule',
+  name: 'Nama jadwal',
+  description: 'Keterangan',
+  roomId: 'Kamar',
+  tenantId: 'Penghuni',
+  tenantName: 'Penghuni',
+  roomName: 'Kamar',
+  startDate: 'Jatuh tempo pertama',
+  intervalCount: 'Ulangi setiap',
+  intervalUnit: 'Satuan pengulangan',
+  leadDays: 'Buka tugas sebelum jatuh tempo (hari)',
+  active: 'Aktif',
+  financialKind: 'Jenis transaksi',
+  categoryId: 'Kategori',
+  categoryName: 'Kategori',
+  amount: 'Perkiraan nominal',
+  taskTarget: 'Tugas selesai saat',
+  nextOccurrenceDate: 'Jatuh tempo berikutnya',
 }
-const activeDisplay = { renderer: 'chip', props: { options: { true: { label: 'Active', color: 'success' }, false: { label: 'Paused', color: 'warning' } } } } as const
-const intervalDisplay = { read: (record: { intervalUnit: string }) => ({ day: 'Days', week: 'Weeks', month: 'Months' })[record.intervalUnit] ?? record.intervalUnit }
+const activeDisplay = { renderer: 'chip', props: { options: { true: { label: 'Aktif', color: 'success' }, false: { label: 'Dijeda', color: 'warning' } } } } as const
+const intervalDisplay = { read: (record: { intervalUnit: string }) => ({ day: 'Hari', week: 'Minggu', month: 'Bulan' })[record.intervalUnit] ?? record.intervalUnit }
 const table = defineTable({
   schema: recurringPlansRecordSchema,
   labels,
@@ -74,15 +74,15 @@ const fields = {
   tenantId: { renderer: 'select', props: { load: recurringPlansActions.tenants, resource: 'users', pick: 'id', view: 'name', clearable: true } },
   startDate: { renderer: 'date', initialValue: activityToday },
   intervalCount: { renderer: 'number', initialValue: () => 1 },
-  leadDays: { renderer: 'number', initialValue: () => 7, props: { helperMessage: 'Use 0 to open the task on its due date.' } },
+  leadDays: { renderer: 'number', initialValue: () => 7, props: { helperMessage: 'Isi 0 untuk membuka tugas pada hari jatuh tempo.' } },
   intervalUnit: {
     renderer: 'radio',
     initialValue: 'week',
     props: {
       data: [
-        { id: 'day', name: 'Days' },
-        { id: 'week', name: 'Weeks' },
-        { id: 'month', name: 'Months' },
+        { id: 'day', name: 'Hari' },
+        { id: 'week', name: 'Minggu' },
+        { id: 'month', name: 'Bulan' },
       ],
       pick: 'id',
       view: 'name',
@@ -110,7 +110,7 @@ export const recurringPlans = defineResource({
   detail: {
     permission: 'view-recurring-plans',
     route: { name: 'recurring-plans-detail', params: (id) => ({ planId: id }) },
-    title: 'Recurring Plan',
+    title: 'Jadwal berulang',
     detail: () => ({ ...detail, load: recurringPlansActions.detail }),
   },
   update: {
@@ -130,7 +130,7 @@ export const recurringPlans = defineResource({
               ...fields.startDate,
               ...(draft.startDate &&
                 draft.startDate !== record.startDate && {
-                  props: { helperMessage: 'Upcoming dates before the new start date are skipped.' },
+                  props: { helperMessage: 'Jadwal yang jatuh sebelum tanggal mulai baru akan dilewati.' },
                 }),
             }),
             active: ({ draft }) => ({
@@ -138,7 +138,7 @@ export const recurringPlans = defineResource({
               ...(draft.active &&
                 !record.active &&
                 record.nextOccurrenceDate < activityToday() && {
-                  props: { helperMessage: 'Reactivating this plan can generate missed activities.' },
+                  props: { helperMessage: 'Jika jadwal diaktifkan kembali, aplikasi dapat membuat kegiatan yang terlewat.' },
                 }),
             }),
           },

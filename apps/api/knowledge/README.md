@@ -53,9 +53,10 @@ The cleanup rejects active versions and retains database passages for evidence.
 ## Tool boundary
 
 getQuestionContext accepts only a question. The model selects a fixed private
-context. Uncertain and out-of-scope results return no private document. Successful
-routing can continue with live reads when RAG is unavailable, if guidance is not
-needed. Pi cites returned passage titles, sections, and versions for guidance.
+context. Uncertain and out-of-scope results return no private document.
+The prediction helps Pi choose guidance. Pi uses the conversation and reads app
+data when the request is clear, including when the model or retrieval service
+cannot return guidance. Pi cites the title and section when it uses a passage.
 
 readAppData accepts a typed read request. It checks the configured active owner's
 current app permissions on each MCP request. It reuses the app's cash and tenant

@@ -36,6 +36,6 @@ export const recurringPlanStateSchema = recurringPlanSelectSchema.superRefine(va
 export const recurringPlanPublicSchema = recurringPlanSelectSchema.extend({ tenantName: z.string().nullable(), roomName: z.string().nullable(), categoryName: z.string() })
 
 export const upcomingPlanSchema = z.object({
-  planId: z.string(), name: z.string(), roomName: z.string().nullable(), categoryName: z.string(),
+  planId: z.string(), name: z.string(), roomName: z.string().nullable(), tenantName: z.string().nullable(), categoryName: z.string(),
   expectedDate: z.iso.date(), financialKind: financialKindSchema, amount: z.number().nullable(),
 })

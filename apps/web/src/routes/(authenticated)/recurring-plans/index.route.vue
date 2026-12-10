@@ -4,5 +4,5 @@ import { recurringPlans } from './recurring-plans.resource'
 </script>
 
 <template>
-  <ListView v-bind="recurringPlans.list()" title="Recurring Plans" />
+  <ListView v-bind="recurringPlans.list()" title="Jadwal berulang" />
 </template>

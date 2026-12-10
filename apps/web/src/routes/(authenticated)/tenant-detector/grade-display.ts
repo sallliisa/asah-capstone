@@ -1,9 +1,9 @@
 import './grade-display.css'
 
 export const tenantGradeLabels = {
-  A: 'A · Routine',
-  B: 'B · Check soon',
-  C: 'C · Check first',
+  A: 'A · Rutin',
+  B: 'B · Perlu dicek',
+  C: 'C · Cek lebih dulu',
 }
 
 export type TenantGrade = keyof typeof tenantGradeLabels

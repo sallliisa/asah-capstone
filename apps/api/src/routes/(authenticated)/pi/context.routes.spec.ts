@@ -58,6 +58,12 @@ it('routes through a model-selected private context and applies the configured o
   expect(created.status).toBe(201)
   const record = z.object({ data: z.object({ id: z.string(), paymentDate: z.string() }) }).parse(await created.json()).data
   activityIds.push(record.id)
+  const tasks = await getDb().insert(activities).values([
+    { name: 'Pi today task', roomId: room.id, dueDate: record.paymentDate, taskTarget: 'work' },
+    { name: 'Pi overdue task', roomId: room.id, dueDate: '2020-01-01', taskTarget: 'work' },
+    { name: 'Pi cancelled task', roomId: room.id, dueDate: record.paymentDate, taskTarget: 'work', workStatus: 'cancelled' },
+  ]).returning()
+  activityIds.push(...tasks.map(({ id }) => id))
   expect(
     (await app.request('/pi/context', { method: 'POST', headers: { cookie: other.cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'Berapa biaya perbaikan?' }) })).status
   ).toBe(403)
@@ -82,15 +88,21 @@ it('routes through a model-selected private context and applies the configured o
     const write = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'update-activity', id: record.id, amount: 999 } } }))
     expect(write.isError).toBe(true)
     expect((await getDb().select().from(activities).where(eq(activities.id, record.id)))[0].amount).toBe(1234)
-    await getDb().delete(rolePermissions).where(eq(rolePermissions.roleId, owner.roleId))
-    const denied = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'finances', period: 'this-month' } } }))
-    expect(denied.isError).toBe(true)
     vi.mocked(modelRequest).mockResolvedValueOnce({ status: 'uncertain', intent: null, confidence: 0.3, margin: 0.01, modelVersion: 'external-intent-test' })
-    const uncertain = textResult.parse(await client.callTool({ name: 'getQuestionContext', arguments: { question: 'Bisa lihat rekap kas?' } }))
+    const uncertain = textResult.parse(await client.callTool({ name: 'getQuestionContext', arguments: { question: 'Hari ini apa yang harus beres?' } }))
     const unclear = JSON.parse(uncertain.content[0].text)
     expect(unclear.status).toBe('uncertain')
-    expect(unclear.message).toBe('Rekap untuk periode mana yang ingin Anda lihat?')
     expect(unclear.document).toBeUndefined()
+    const agenda = async (due: 'today' | 'overdue') => {
+      const read = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'agenda', roomId: room.id, due } } }))
+      expect(read.isError).not.toBe(true)
+      return JSON.parse(read.content[0].text)
+    }
+    expect(await agenda('today')).toMatchObject({ date: record.paymentDate, total: 1, data: [{ id: tasks[0].id }] })
+    expect(await agenda('overdue')).toMatchObject({ total: 1, data: [{ id: tasks[1].id }] })
+    await getDb().delete(rolePermissions).where(eq(rolePermissions.roleId, owner.roleId))
+    const denied = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'agenda' } } }))
+    expect(denied.isError).toBe(true)
   } finally {
     await client.close()
   }

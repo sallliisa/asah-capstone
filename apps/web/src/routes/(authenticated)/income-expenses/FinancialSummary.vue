@@ -15,31 +15,31 @@ async function loadSummary(context: CollectionLoadContext<Record<string, never>>
 const { records, loading, error, refresh } = useCollection(() => ({ load: loadSummary, resource: 'activities', namespace: 'financial-summary', query: {}, searchParameters: summaryQuery.value }))
 const summary = computed(() => records.value[0])
 const number = (value: number) => value.toLocaleString('id-ID')
-const rupiah = (value: number) => `Rp ${number(value)}`
+const rupiah = (value: number) => `Rp${number(value)}`
 </script>
 
 <template>
-  <section class="flex flex-col gap-2" aria-label="Financial totals">
-    <p v-if="loading" role="status">Loading totals…</p>
+  <section class="flex flex-col gap-2" aria-label="Ringkasan keuangan">
+    <p v-if="loading" role="status">Memuat ringkasan…</p>
     <div v-else-if="error" class="flex items-center gap-2" role="alert">
-      <p>Could not load totals.</p>
-      <Button type="button" variant="text" @click="refresh">Retry</Button>
+      <p>Ringkasan keuangan gagal dimuat.</p>
+      <Button type="button" variant="text" @click="refresh">Coba lagi</Button>
     </div>
     <dl v-else-if="summary" class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
       <Card>
-        <dt class="text-sm text-on-surface-variant">Settled income</dt>
+        <dt class="text-sm text-on-surface-variant">Pemasukan diterima</dt>
         <dd class="break-words text-lg font-semibold tabular-nums">{{ rupiah(summary.income) }}</dd>
       </Card>
       <Card>
-        <dt class="text-sm text-on-surface-variant">Settled expenses</dt>
+        <dt class="text-sm text-on-surface-variant">Pengeluaran dibayar</dt>
         <dd class="break-words text-lg font-semibold tabular-nums">{{ rupiah(summary.expenses) }}</dd>
       </Card>
       <Card>
-        <dt class="text-sm text-on-surface-variant">Net cash</dt>
+        <dt class="text-sm text-on-surface-variant">Kas bersih</dt>
         <dd class="break-words text-lg font-semibold tabular-nums">{{ rupiah(summary.net) }}</dd>
       </Card>
       <Card>
-        <dt class="text-sm text-on-surface-variant">Draft payments</dt>
+        <dt class="text-sm text-on-surface-variant">Pembayaran belum lunas</dt>
         <dd class="break-words text-lg font-semibold tabular-nums">{{ number(summary.draftCount) }}</dd>
       </Card>
     </dl>

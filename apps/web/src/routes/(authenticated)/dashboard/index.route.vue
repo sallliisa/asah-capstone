@@ -17,6 +17,7 @@ import TenantGradeChip from '../tenant-detector/TenantGradeChip.vue'
 import { isTenantGrade, tenantGradeLabels } from '../tenant-detector/grade-display'
 import { loadTenantPriorities } from '../tenant-detector/tenant-detector.actions'
 import DashboardCash from './DashboardCash.vue'
+import DashboardRoom from './DashboardRoom.vue'
 import { loadDashboardCash } from './dashboard.actions'
 
 type Room = Awaited<ReturnType<typeof roomsActions.list>>['data'][number]
@@ -85,9 +86,9 @@ const {
 }))
 
 const roomStatusLabels = {
-  vacant: 'Vacant',
-  occupied: 'Occupied',
-  unassessed: 'Grade unavailable',
+  vacant: 'Kosong',
+  occupied: 'Terisi',
+  unassessed: 'Belum ada penilaian',
   A: tenantGradeLabels.A,
   B: tenantGradeLabels.B,
   C: tenantGradeLabels.C,
@@ -97,12 +98,12 @@ type RoomStatus = keyof typeof roomStatusLabels
 type AssessmentSignals = ReturnType<typeof assessmentSignals>
 
 const followUpKinds = [
-  { id: 'overdue-rent', label: 'Overdue rent', matches: ({ overdueDays }: AssessmentSignals) => overdueDays > 0 },
-  { id: 'late-rent', label: 'Rent paid late', matches: ({ averageLateDays }: AssessmentSignals) => averageLateDays > 0 },
-  { id: 'week-late-rent', label: 'Rent averaged 7+ days late', matches: ({ averageLateDays }: AssessmentSignals) => averageLateDays >= 7 },
-  { id: 'one-repair', label: '1 repair in 90 days', matches: ({ repairs }: AssessmentSignals) => repairs === 1 },
-  { id: 'repairs', label: '2+ repairs in 90 days', matches: ({ repairs }: AssessmentSignals) => repairs >= 2 },
-  { id: 'extra-cleaning', label: 'Extra cleaning in 90 days', matches: ({ extraCleanings }: AssessmentSignals) => extraCleanings > 0 },
+  { id: 'overdue-rent', label: 'Tunggakan sewa', matches: ({ overdueDays }: AssessmentSignals) => overdueDays > 0 },
+  { id: 'late-rent', label: 'Sewa dibayar terlambat', matches: ({ averageLateDays }: AssessmentSignals) => averageLateDays > 0 },
+  { id: 'week-late-rent', label: 'Rata-rata telat bayar 7 hari atau lebih', matches: ({ averageLateDays }: AssessmentSignals) => averageLateDays >= 7 },
+  { id: 'one-repair', label: '1 perbaikan dalam 90 hari', matches: ({ repairs }: AssessmentSignals) => repairs === 1 },
+  { id: 'repairs', label: '2 perbaikan atau lebih dalam 90 hari', matches: ({ repairs }: AssessmentSignals) => repairs >= 2 },
+  { id: 'extra-cleaning', label: 'Pembersihan tambahan dalam 90 hari', matches: ({ extraCleanings }: AssessmentSignals) => extraCleanings > 0 },
 ] as const
 type FollowUpKind = (typeof followUpKinds)[number]['id']
 
@@ -160,8 +161,8 @@ const taskPreview = computed(() => {
 })
 const hasWork = computed(() => canActivities('list') || canPlans('list'))
 
-const shortDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
-const fullDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+const shortDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const fullDate = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
 function assessmentSignals(prediction: TenantPrediction) {
   const facts = new Map(prediction.facts.map((fact) => [fact.kind, fact.value]))
@@ -176,10 +177,10 @@ function assessmentSignals(prediction: TenantPrediction) {
 function assessmentObservations({ overdueDays: overdue, averageLateDays: late, repairs, extraCleanings: cleanings }: AssessmentSignals) {
   const averageLateDays = Math.floor(late * 10) / 10
   return [
-    overdue > 0 ? `Rent was overdue by ${overdue} ${overdue === 1 ? 'day' : 'days'}` : null,
-    late > 0 ? `Late rent payments averaged ${averageLateDays} ${averageLateDays === 1 ? 'day' : 'days'} late` : null,
-    repairs > 0 ? `${repairs} ${repairs === 1 ? 'repair' : 'repairs'} in 90 days` : null,
-    cleanings > 0 ? `${cleanings} extra ${cleanings === 1 ? 'cleaning' : 'cleanings'} in 90 days` : null,
+    overdue > 0 ? `Sewa menunggak ${overdue} hari` : null,
+    late > 0 ? `Pembayaran yang terlambat rata-rata telat ${averageLateDays.toLocaleString('id-ID')} hari` : null,
+    repairs > 0 ? `${repairs} perbaikan dalam 90 hari` : null,
+    cleanings > 0 ? `${cleanings} pembersihan tambahan dalam 90 hari` : null,
   ].filter((observation) => observation !== null)
 }
 
@@ -206,19 +207,19 @@ onBeforeUnmount(() => clearInterval(interval))
         <section v-if="canRooms('list')" aria-labelledby="occupancy-heading" class="occupancy-section min-w-0">
           <Card variant="outlined" color="surfaceContainerLowest" class="overview-card gap-2 p-3 sm:p-4">
             <div class="section-heading">
-              <h2 id="occupancy-heading">Room occupancy</h2>
+              <h2 id="occupancy-heading">Hunian kamar</h2>
               <RouterLink :to="{ name: 'rooms' }" class="dashboard-link">
-                All rooms <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
+                Semua kamar <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
               </RouterLink>
             </div>
-            <p v-if="roomsError" class="state" role="alert">Could not load rooms. <Button type="button" variant="text" @click="refreshRooms">Retry</Button></p>
-            <p v-else-if="roomsLoading && !roomRecords.length" class="state" role="status">Loading rooms…</p>
-            <p v-else-if="!roomRecords.length" class="state">No rooms yet. <RouterLink v-if="canRooms('create')" :to="{ name: 'rooms-create' }" class="dashboard-link">Create room</RouterLink></p>
+            <p v-if="roomsError" class="state" role="alert">Daftar kamar gagal dimuat. <Button type="button" variant="text" @click="refreshRooms">Coba lagi</Button></p>
+            <p v-else-if="roomsLoading && !roomRecords.length" class="state" role="status">Memuat kamar…</p>
+            <p v-else-if="!roomRecords.length" class="state">Belum ada kamar. <RouterLink v-if="canRooms('create')" :to="{ name: 'rooms-create' }" class="dashboard-link">Tambah kamar</RouterLink></p>
             <template v-else>
-              <p v-if="canAssess && prioritiesError" class="state" role="alert">Could not load tenant grades. <Button type="button" variant="text" @click="refreshPriorities">Retry</Button></p>
-              <p v-else-if="canAssess && prioritiesLoading && !priorities.length" class="state" role="status">Loading tenant grades…</p>
+              <p v-if="canAssess && prioritiesError" class="state" role="alert">Penilaian penghuni gagal dimuat. <Button type="button" variant="text" @click="refreshPriorities">Coba lagi</Button></p>
+              <p v-else-if="canAssess && prioritiesLoading && !priorities.length" class="state" role="status">Memuat penilaian penghuni…</p>
               <div class="occupancy-content">
-                <ul id="room-map" class="room-map" aria-label="Rooms">
+                <ul id="room-map" class="room-map" aria-label="Kamar">
                   <li v-for="room in roomMap" :key="room.id" class="min-w-0">
                     <Popover content-class="w-56 gap-2 p-3 shadow-elevation-2">
                       <template #trigger>
@@ -229,25 +230,25 @@ onBeforeUnmount(() => clearInterval(interval))
                           v-bind="{ 'data-tenant-grade': room.prediction?.grade ?? undefined }"
                           :class="[`room-status-${room.status}`, { 'room-muted': highlightedRooms && !highlightedRooms.has(room.id) }]"
                         >
-                          <span class="sr-only">Room </span><span class="room-number">{{ room.roomCode }}</span
+                          <span class="sr-only">Kamar </span><span class="room-number">{{ room.roomCode }}</span
                           ><span class="sr-only">, {{ roomStatusLabels[room.status] }}</span>
                         </Button>
                       </template>
                       <template #content>
-                        <p class="font-semibold">Room {{ room.roomCode }}</p>
+                        <p class="font-semibold">Kamar {{ room.roomCode }}</p>
                         <p v-if="room.occupantName" class="text-sm">{{ room.occupantName }}</p>
                         <TenantGradeChip v-if="room.prediction?.grade" :grade="room.prediction.grade" />
                         <p v-else class="text-sm text-on-surface-variant">{{ roomStatusLabels[room.status] }}</p>
                         <div v-if="room.prediction && room.signals && Object.values(room.signals).some((value) => value > 0)" class="space-y-1 text-xs text-on-surface-variant">
                           <p>
-                            Assessed <time :datetime="room.prediction.asOfDate">{{ fullDate.format(new Date(room.prediction.asOfDate)) }}</time>
+                            Dinilai pada <time :datetime="room.prediction.asOfDate">{{ fullDate.format(new Date(room.prediction.asOfDate)) }}</time>
                           </p>
                           <ul>
                             <li v-for="observation in assessmentObservations(room.signals)" :key="observation">{{ observation }}</li>
                           </ul>
                         </div>
                         <RouterLink v-if="canRooms('detail')" :to="{ name: 'rooms-detail', params: { roomId: room.id } }" class="dashboard-link self-start">
-                          Room details <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
+                          Detail kamar <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
                         </RouterLink>
                       </template>
                     </Popover>
@@ -256,15 +257,15 @@ onBeforeUnmount(() => clearInterval(interval))
                 <div class="room-key">
                   <dl class="occupancy-counts">
                     <div>
-                      <dt>Occupied</dt>
+                      <dt>Terisi</dt>
                       <dd>{{ occupiedCount }}</dd>
                     </div>
                     <div>
-                      <dt>Vacant</dt>
+                      <dt>Kosong</dt>
                       <dd>{{ roomCounts.vacant }}</dd>
                     </div>
                   </dl>
-                  <ul v-if="visibleRoomStatuses.length" class="room-legend" aria-label="Room status legend">
+                  <ul v-if="visibleRoomStatuses.length" class="room-legend" aria-label="Keterangan status kamar">
                     <li v-for="status in visibleRoomStatuses" :key="status">
                       <button type="button" class="legend-button" :aria-pressed="activeRoomFilter === status" aria-controls="room-map" @click="toggleRoomFilter(status)">
                         <span class="grade-swatch" :class="`room-status-${status}`" v-bind="{ 'data-tenant-grade': isTenantGrade(status) ? status : undefined }" aria-hidden="true"></span>
@@ -275,7 +276,7 @@ onBeforeUnmount(() => clearInterval(interval))
                   </ul>
                 </div>
                 <section v-if="roomCounts.B || roomCounts.C" class="room-follow-up" aria-labelledby="room-follow-up-heading">
-                  <h3 id="room-follow-up-heading">Follow-up for flagged tenants</h3>
+                  <h3 id="room-follow-up-heading">Penghuni yang perlu ditinjau</h3>
                   <ul class="follow-up-groups">
                     <li v-for="group in followUpGroups" :key="group.id">
                       <button
@@ -288,13 +289,13 @@ onBeforeUnmount(() => clearInterval(interval))
                       >
                         <span class="follow-up-label">{{ group.label }}</span>
                         <span class="follow-up-count"
-                          ><strong>{{ group.tenants.size }}</strong> {{ group.tenants.size === 1 ? 'tenant' : 'tenants' }}</span
+                          ><strong>{{ group.tenants.size }}</strong> penghuni</span
                         >
                       </button>
                     </li>
                   </ul>
                 </section>
-                <Button v-if="activeFollowUp" class="clear-follow-up" type="button" variant="text" @click="selectedRoomFilter = undefined"> Clear map filter </Button>
+                <Button v-if="activeFollowUp" class="clear-follow-up" type="button" variant="text" @click="selectedRoomFilter = undefined"> Hapus filter kamar </Button>
               </div>
             </template>
           </Card>
@@ -304,82 +305,86 @@ onBeforeUnmount(() => clearInterval(interval))
           <Card variant="outlined" color="surfaceContainerLowest" class="overview-card agenda-card h-full gap-2 p-3 sm:p-4">
             <div class="section-heading">
               <h2 id="work-heading">
-                Open tasks <span v-if="snapshot" class="task-count">({{ snapshot.attention.total }})</span>
+                Tugas terbuka <span v-if="snapshot" class="task-count">({{ snapshot.attention.total }})</span>
               </h2>
-              <RouterLink :to="{ name: 'activities', query: { 'activities.openTasks': 'true', 'activities.sort_by': 'dueDate', 'activities.sort': 'asc' } }" class="dashboard-link">
-                All tasks <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
+              <RouterLink
+                :to="{ name: 'activities', query: { 'activities.openTasks': 'true', 'activities.currentTenancies': 'true', 'activities.sort_by': 'dueDate', 'activities.sort': 'asc' } }"
+                class="dashboard-link"
+              >
+                Semua tugas <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
               </RouterLink>
             </div>
             <p v-if="cashError" class="state" role="alert">
-              {{ snapshot ? 'Could not refresh activities.' : 'Could not load activities.' }}
-              <Button type="button" variant="text" @click="refreshCash">Retry</Button>
+              {{ snapshot ? 'Kegiatan gagal diperbarui.' : 'Kegiatan gagal dimuat.' }}
+              <Button type="button" variant="text" @click="refreshCash">Coba lagi</Button>
             </p>
-            <p v-else-if="cashLoading && !snapshot" class="state" role="status">Loading open tasks…</p>
+            <p v-else-if="cashLoading && !snapshot" class="state" role="status">Memuat tugas terbuka…</p>
             <ul v-if="taskPreview.length" class="agenda-list" aria-labelledby="work-heading" :tabindex="0">
               <li v-for="task in taskPreview" :key="task.id">
                 <RouterLink v-if="canActivities('detail')" :to="{ name: 'activities-detail', params: { activityId: task.id } }" class="record-link">{{ task.name }}</RouterLink>
                 <span v-else>{{ task.name }}</span>
                 <p class="agenda-date">
-                  <template v-if="task.roomName">Room {{ task.roomName }} · </template>
+                  <DashboardRoom :room-name="task.roomName" :tenant-name="task.tenantName" />
                   <template v-if="task.expectedDate">
                     <span :class="{ 'font-semibold text-error': task.overdue }">
-                      {{ task.overdue ? 'Overdue' : 'Due' }}
+                      {{ task.overdue ? 'Lewat tenggat' : 'Jatuh tempo' }}
                       <time :datetime="task.expectedDate">{{ shortDate.format(new Date(task.expectedDate)) }}</time>
                     </span>
                   </template>
-                  <template v-else>No due date</template>
+                  <template v-else>Tanpa tenggat</template>
                 </p>
               </li>
             </ul>
+            <p v-else-if="snapshot && !cashError" class="state">Tidak ada tugas terbuka.</p>
           </Card>
         </section>
 
         <section v-if="hasWork" aria-labelledby="schedule-heading" class="schedule-section min-w-0">
           <Card variant="outlined" color="surfaceContainerLowest" class="overview-card agenda-card h-full gap-2 p-3 sm:p-4">
             <div class="section-heading">
-              <h2 id="schedule-heading">Upcoming schedule</h2>
+              <h2 id="schedule-heading">Jadwal mendatang</h2>
               <RouterLink v-if="canPlans('list')" :to="{ name: 'recurring-plans' }" class="dashboard-link">
-                All plans <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
+                Semua jadwal berulang <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
               </RouterLink>
             </div>
             <div class="schedule-grid">
               <div v-if="canActivities('list')">
-                <h3 id="schedule-activities-heading">Activities</h3>
+                <h3 id="schedule-activities-heading">Kegiatan</h3>
                 <ul v-if="nextActivities.length" class="agenda-list" aria-labelledby="schedule-activities-heading" :tabindex="0">
                   <li v-for="activity in nextActivities" :key="activity.id">
                     <RouterLink v-if="canActivities('detail')" :to="{ name: 'activities-detail', params: { activityId: activity.id } }" class="record-link">{{ activity.name }}</RouterLink>
                     <span v-else>{{ activity.name }}</span>
                     <p class="agenda-date">
-                      <template v-if="activity.roomName">Room {{ activity.roomName }} · </template>
+                      <DashboardRoom :room-name="activity.roomName" :tenant-name="activity.tenantName" />
                       <time :datetime="activity.expectedDate">{{ shortDate.format(new Date(activity.expectedDate)) }}</time>
                     </p>
                   </li>
                 </ul>
-                <p v-else-if="snapshot" class="state">{{ snapshot.upcoming.length ? 'All scheduled activities are shown under Open tasks.' : 'No upcoming activities.' }}</p>
-                <p v-else-if="cashError" class="state">Activities unavailable.</p>
-                <p v-else-if="cashLoading" class="state" role="status">Loading activities…</p>
+                <p v-else-if="snapshot" class="state">{{ snapshot.upcoming.length ? 'Semua kegiatan terjadwal tampil di Tugas terbuka.' : 'Tidak ada kegiatan mendatang.' }}</p>
+                <p v-else-if="cashError" class="state">Kegiatan tidak tersedia.</p>
+                <p v-else-if="cashLoading" class="state" role="status">Memuat kegiatan…</p>
               </div>
               <div v-if="canPlans('list')">
-                <h3 id="schedule-plans-heading">Recurring plans <span class="schedule-window">Next 7 days</span></h3>
-                <p v-if="plansError" class="state" role="alert">Could not load plans. <Button type="button" variant="text" @click="refreshPlans">Retry</Button></p>
-                <p v-else-if="plansLoading && !upcomingPlans.length" class="state" role="status">Loading plans…</p>
+                <h3 id="schedule-plans-heading">Jadwal berulang <span class="schedule-window">7 hari ke depan</span></h3>
+                <p v-if="plansError" class="state" role="alert">Jadwal berulang gagal dimuat. <Button type="button" variant="text" @click="refreshPlans">Coba lagi</Button></p>
+                <p v-else-if="plansLoading && !upcomingPlans.length" class="state" role="status">Memuat jadwal berulang…</p>
                 <ul v-else-if="upcomingPlans.length" class="agenda-list" aria-labelledby="schedule-plans-heading" :tabindex="0">
                   <li v-for="plan in upcomingPlans" :key="`${plan.planId}-${plan.expectedDate}`">
                     <RouterLink v-if="canPlans('detail')" :to="{ name: 'recurring-plans-detail', params: { planId: plan.planId } }" class="record-link">{{ plan.name }}</RouterLink>
                     <span v-else>{{ plan.name }}</span>
                     <p class="agenda-date">
-                      <template v-if="plan.roomName">Room {{ plan.roomName }} · </template>
+                      <DashboardRoom :room-name="plan.roomName" :tenant-name="plan.tenantName" />
                       <time :datetime="plan.expectedDate">{{ shortDate.format(new Date(plan.expectedDate)) }}</time>
                     </p>
                   </li>
                 </ul>
-                <p v-else class="state">No plans due.</p>
+                <p v-else class="state">Tidak ada jadwal berulang dalam 7 hari ke depan.</p>
               </div>
             </div>
           </Card>
         </section>
       </div>
-      <p v-if="!canRooms('list') && !hasWork" role="status" class="state">You do not have access to property records.</p>
+      <p v-if="!canRooms('list') && !hasWork" role="status" class="state">Anda tidak punya akses ke data kos.</p>
     </div>
 
     <DashboardCash v-if="canActivities('list')" />

@@ -1,5 +1,5 @@
 import { afterAll, expect, it, vi } from 'vitest'
-import { inArray } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import { z } from 'zod/v4'
 import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
@@ -8,6 +8,9 @@ import { recurringPlans } from '../recurring-plans/recurring-plans.table'
 import { upcomingPlanSchema } from '../recurring-plans/schema'
 import { activities } from './activities.table'
 import { rooms } from '../rooms/rooms.table'
+import { activityCategories } from '../activity-categories/activity-categories.table'
+import { tenantDetectorState } from '../tenant-detector/tenant-detector.table'
+import { users } from '../users/users.table'
 import { activityDashboardSchema, activityPublicSchema } from './schema'
 
 const activityIds: string[] = []
@@ -29,6 +32,66 @@ afterAll(async () => {
   if (planIds.length) await getDb().delete(recurringPlans).where(inArray(recurringPlans.id, planIds))
   if (roomIds.length) await getDb().delete(rooms).where(inArray(rooms.id, roomIds))
   await closeDb()
+})
+
+it('archives a departing tenant across dashboard reads and keeps their unpaid rent findable', async () => {
+  const manager = await createSystemSession(['list-users', 'update-users', 'view-activities', 'view-recurring-plans', 'view-rooms'], 'dashboard-move-out')
+  const tenantName = `${prefix} departing`
+  const currentName = `${prefix} current`
+  const db = getDb()
+  const tenants = await db.insert(users).values([tenantName, currentName, `${prefix} staff`].map((name) => ({ id: crypto.randomUUID(), name, email: `${crypto.randomUUID()}@example.invalid` }))).returning()
+  const [departing, current, staff] = tenants
+  const ids = tenants.map(({ id }) => id)
+  const rentCategory = 'activity-category-room-rent'
+  await db.insert(activityCategories).values({ id: rentCategory, name: 'Room Rent' }).onConflictDoNothing()
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    vi.setSystemTime(new Date('2025-02-10T00:00:00.000Z'))
+    const [room] = await db.insert(rooms).values({ roomCode: `M-${crypto.randomUUID().slice(0, 8)}`, name: tenantName, occupantId: departing.id }).returning()
+    const plans = await db.insert(recurringPlans).values([departing, current].map(({ id, name }) => ({
+      tenantId: id, roomId: room.id, name, intervalUnit: 'month', startDate: '2025-02-12', nextOccurrenceDate: '2025-02-12',
+    }))).returning()
+    const [unpaid, control] = await db.insert(activities).values([
+      { tenantId: departing.id, roomId: room.id, name: tenantName, categoryId: rentCategory, dueDate: '2025-02-12', taskTarget: 'payment', financialKind: 'income', amount: 400, paymentStatus: 'draft' },
+      { tenantId: current.id, roomId: room.id, name: currentName, categoryId: rentCategory, dueDate: '2025-02-10', taskTarget: 'payment', financialKind: 'income', amount: 600, paymentStatus: 'draft' },
+      { tenantId: departing.id, roomId: room.id, name: tenantName, categoryId: rentCategory, workStatus: 'completed', completedDate: '2025-02-01', financialKind: 'income', amount: 1500, paymentStatus: 'settled', paymentDate: '2025-02-01' },
+    ]).returning()
+    const read = async (path: string) => {
+      const response = await request(path, manager.cookie)
+      expect(response.status).toBe(200)
+      return response.json()
+    }
+    const snapshot = async () => activityDashboardSchema.parse((await read('/activities/dashboard')).data[0])
+    const before = await snapshot()
+    expect(before.upcoming).toEqual(expect.arrayContaining([expect.objectContaining({ id: unpaid.id, roomName: room.roomCode, tenantName })]))
+    expect((await read('/recurring-plans/upcoming')).data).toEqual(expect.arrayContaining([expect.objectContaining({ planId: plans[0].id, tenantName })]))
+
+    for (const { id } of [departing, staff]) {
+      expect((await request(`/users/update/${id}`, manager.cookie, { statusCode: 'non_active' }, 'PATCH')).status).toBe(200)
+    }
+    const after = await snapshot()
+    expect(after.income).toBe(before.income - 1500)
+    expect(after.attention.total).toBe(before.attention.total - 1)
+    expect(after.attention.items.map(({ id }) => id)).toContain(control.id)
+    expect(after.upcoming.map(({ id }) => id)).not.toContain(unpaid.id)
+    const upcomingPlans = (await read('/recurring-plans/upcoming')).data
+    expect(upcomingPlans).not.toEqual(expect.arrayContaining([expect.objectContaining({ planId: plans[0].id })]))
+    expect(upcomingPlans).toEqual(expect.arrayContaining([expect.objectContaining({ planId: plans[1].id, tenantName: currentName })]))
+    expect((await db.select().from(rooms).where(eq(rooms.id, room.id)))[0].occupantId).toBeNull()
+    expect((await db.select().from(recurringPlans).where(eq(recurringPlans.id, plans[0].id)))[0].active).toBe(false)
+    expect((await read(`/activities/list?tenantId=${departing.id}`)).total).toBe(2)
+    const archived = await read(`/users/list?search=${prefix}&accountType=tenant&statusCode=non_active&rent=unpaid`)
+    expect(archived.total).toBe(1)
+    expect(archived.data[0].id).toBe(departing.id)
+    expect((await read(`/users/list?search=${prefix}&accountType=tenant&statusCode=non_active`)).total).toBe(1)
+  } finally {
+    vi.useRealTimers()
+    await db.delete(activities).where(inArray(activities.tenantId, ids))
+    await db.delete(recurringPlans).where(inArray(recurringPlans.tenantId, ids))
+    await db.delete(rooms).where(eq(rooms.name, tenantName))
+    await db.delete(tenantDetectorState).where(inArray(tenantDetectorState.tenantId, ids))
+    await db.delete(users).where(inArray(users.id, ids))
+  }
 })
 it('reports actual month cash, fills days, and keeps work and payment follow-up independent', async () => {
   const manager = await createSystemSession(['view-activities', 'create-activities', 'update-activities'], 'dashboard-cash')

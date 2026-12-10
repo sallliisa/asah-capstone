@@ -9,10 +9,10 @@ const can = resourceCan(activities)
 </script>
 
 <template>
-  <ListView v-bind="activities.list()" title="Activities" :filters="activityFilters" :create-route="{ name: 'activities-create', query: { preset: undefined } }">
+  <ListView v-bind="activities.list()" title="Kegiatan" :filters="activityFilters" :create-route="{ name: 'activities-create', query: { preset: undefined } }">
     <template #resource-action>
       <RouterLink v-if="can('create')" :to="{ name: 'activities-create', query: { preset: 'schedule' } }" custom v-slot="{ href, navigate }">
-        <Button variant="outlined" :href="href" @click="navigate">Schedule once</Button>
+        <Button variant="outlined" :href="href" @click="navigate">Jadwalkan sekali</Button>
       </RouterLink>
     </template>
   </ListView>

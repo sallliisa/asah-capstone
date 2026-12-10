@@ -4,5 +4,5 @@ import { rooms } from './rooms.resource'
 </script>
 
 <template>
-  <FormView v-bind="rooms.create()" title="Create Room" />
+  <FormView v-bind="rooms.create()" title="Tambah kamar" />
 </template>

@@ -9,5 +9,5 @@ const reportId = computed(() => route.params.reportId)
 </script>
 
 <template>
-  <FormView v-bind="issueReports.update({ id: reportId })" title="Update Issue Report" />
+  <FormView v-bind="issueReports.update({ id: reportId })" title="Perbarui laporan kendala" />
 </template>

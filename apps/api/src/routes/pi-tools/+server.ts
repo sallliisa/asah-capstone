@@ -15,7 +15,7 @@ export const POST = defineRoute({
     server.registerTool(
       'getQuestionContext',
       {
-        description: 'Route one complete Indonesian kos question through the trained classifier. Returns its selected private workflow context and supporting RAG passages.',
+        description: 'Suggest private workflow context and supporting passages for an Indonesian kos question. The prediction is advisory. Read relevant app data when the question or conversation establishes the intent.',
         inputSchema: questionSchema,
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       },
@@ -24,7 +24,7 @@ export const POST = defineRoute({
     server.registerTool(
       'readAppData',
       {
-        description: 'Read authorized current app records after routing. Supports rooms, activities, schedules, settled cash, and saved tenant assessment. No writes.',
+        description: 'Read authorized app records. Use agenda for open tasks due today, overdue, or upcoming. Also supports rooms, activities, schedules, settled cash, and saved tenant assessments. No writes.',
         inputSchema: piReadSchema,
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       },

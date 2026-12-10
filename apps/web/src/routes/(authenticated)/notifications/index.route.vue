@@ -103,7 +103,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <ListView v-bind="inbox" title="Notifications" :export="false" @update:query="inboxQuery.replace">
+  <ListView v-bind="inbox" title="Notifikasi" :export="false" @update:query="inboxQuery.replace">
     <template #resource-action>
       <div class="flex flex-wrap justify-end gap-2">
         <Button type="button" v-bind="{ variant: unreadOnly ? 'filled' : 'outlined', 'aria-current': unreadOnly ? 'true' : undefined }" @click="toggleUnread">

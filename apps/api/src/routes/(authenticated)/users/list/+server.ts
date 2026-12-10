@@ -1,13 +1,17 @@
 import { list, validationError } from '@southneuhof/sprindle'
-import { and, asc, countDistinct, desc, eq, getTableColumns, ilike, or, type SQL } from 'drizzle-orm'
+import { and, asc, countDistinct, desc, eq, exists, getTableColumns, ilike, lt, ne, notExists, or, type SQL } from 'drizzle-orm'
 import { getDb } from '../../../../db'
 import { requireOrgIdentity, requirePermission } from '../../../../identity'
+import { hasTenantHistory } from '../../../../tenant-reference'
+import { activities } from '../../activities/activities.table'
+import { businessDate } from '../../activities/dates'
+import { activityDueDate } from '../../activities/query'
 import { tenantDetectorPredictions, tenantDetectorState } from '../../tenant-detector/tenant-detector.table'
-import { userPublicSchema } from '../schema'
+import { userPublicSchema, usersFilterSchema } from '../schema'
 import { users } from '../users.table'
 
 const userColumns = getTableColumns(users) as Record<string, unknown>
-const userReservedQueryKeys = new Set(['page', 'limit', 'search', 'sort', 'order'])
+const userReservedQueryKeys = new Set(['page', 'limit', 'search', 'sort', 'order', ...Object.keys(usersFilterSchema.shape)])
 
 function equalityFilters(
   query: Record<string, unknown>,
@@ -38,20 +42,35 @@ function orderClause(query: Record<string, unknown>, columns: Record<string, unk
   return [query.order === 'desc' ? desc(column as never) : asc(column as never)]
 }
 
-function listWhere(query: Record<string, unknown>) {
+function listWhere(query: Record<string, unknown>, filter: ReturnType<typeof usersFilterSchema.parse>) {
   const search = searchCondition(query, userColumns, ['name', 'email'])
-  const conditions = [
+  const rent = filter.rent
+  const matchingRent = rent ? getDb().select({ id: activities.id }).from(activities).where(and(
+    eq(activities.tenantId, users.id),
+    eq(activities.categoryId, 'activity-category-room-rent'),
+    eq(activities.financialKind, 'income'),
+    ne(activities.workStatus, 'cancelled'),
+    eq(activities.paymentStatus, rent === 'paid-late' ? 'settled' : 'draft'),
+    rent === 'overdue' ? lt(activityDueDate, businessDate()) : undefined,
+    rent === 'paid-late' ? lt(activityDueDate, activities.paymentDate) : undefined,
+  )) : undefined
+  return and(
+    search,
     ...equalityFilters(query, userColumns, { reservedKeys: userReservedQueryKeys }),
-    ...(search ? [search] : []),
-  ]
-  return conditions.length ? and(...conditions) : undefined
+    filter.statusCode ? eq(users.statusCode, filter.statusCode) : undefined,
+    filter.accountType || rent ? hasTenantHistory : undefined,
+    matchingRent ? (rent === 'no-unpaid' ? notExists(matchingRent) : exists(matchingRent)) : undefined,
+  )
 }
 
 export const GET = list({
   authorize: requirePermission('list-users'),
   run: async (args) => {
     const query = args.state.query
-    const where = listWhere(query)
+    const filter = usersFilterSchema.safeParse(query)
+    if (!filter.success) throw validationError(filter.error.issues.map(({ path, message }) => ({ field: path.join('.'), message })))
+    if (filter.data.rent) await requirePermission('view-activities')(args)
+    const where = listWhere(query, filter.data)
     const page = Number(query.page)
     const limit = Number(query.limit)
     const db = getDb()

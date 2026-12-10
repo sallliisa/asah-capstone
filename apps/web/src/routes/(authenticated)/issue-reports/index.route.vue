@@ -7,5 +7,5 @@ const page = issueReports.list()
 </script>
 
 <template>
-  <ListView v-bind="page" title="Issue Reports" :create-route="identity?.roleCodes.includes('occupant') ? page.createRoute : false" :action-labels="{ create: 'Report an issue' }" />
+  <ListView v-bind="page" title="Laporan kendala" :create-route="identity?.roleCodes.includes('occupant') ? page.createRoute : false" :action-labels="{ create: 'Laporkan kendala' }" />
 </template>

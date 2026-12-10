@@ -4,5 +4,5 @@ import { issueReports } from './issue-reports.resource'
 </script>
 
 <template>
-  <FormView v-bind="issueReports.create()" title="Report an Issue" />
+  <FormView v-bind="issueReports.create()" title="Laporkan kendala" />
 </template>

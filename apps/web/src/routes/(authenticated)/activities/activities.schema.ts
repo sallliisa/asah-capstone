@@ -89,6 +89,7 @@ export const activitiesQuerySchema = z.object({
   ...collectionQueryFields,
   sort_by: z.enum(['name', 'dueDate', 'occurrenceDate', 'paymentDate', 'amount', 'createdAt']).optional(),
   financialOnly: z.union([z.boolean(), z.enum(['true', 'false']).transform((value) => value === 'true')]).optional(),
+  currentTenancies: z.literal('true').optional(),
   financialKind: financialKindSchema.optional(),
   paymentStatus: paymentStatusSchema.optional(),
   workStatus: workStatusSchema.optional(),
@@ -104,6 +105,10 @@ export const activitiesListQuerySchema = activitiesQuerySchema.omit({ financialO
 
 export const activityFiltersSchema = z
   .object({
+    currentTenancies: z
+      .union([z.literal('true'), z.literal('')])
+      .optional()
+      .transform((value) => value || undefined),
     financialKind: optionalFilter,
     paymentStatus: optionalFilter,
     workStatus: optionalFilter,

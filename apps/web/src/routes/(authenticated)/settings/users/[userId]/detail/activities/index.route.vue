@@ -10,5 +10,5 @@ const list = computed(() => activities.list({ searchParameters: { tenantId: Stri
 </script>
 
 <template>
-  <ListView v-bind="list" title="Activity History" />
+  <ListView v-bind="list" title="Riwayat kegiatan" />
 </template>

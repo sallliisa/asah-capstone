@@ -15,7 +15,7 @@ const page = computed(() => activities.detail({ id: route.params.activityId }))
 </script>
 
 <template>
-  <DetailView v-bind="page" title="Activity Details">
+  <DetailView v-bind="page" title="Detail kegiatan">
     <template #controls="{ record }">
       <RouterLink v-if="record && access.can(activities.permissions.update)" :to="{ name: 'activities-edit', params: { activityId: record.id } }" custom v-slot="{ href, navigate }">
         <Button variant="filled" :href="href" @click="navigate">

@@ -4,23 +4,23 @@ import { activitiesActions } from './activities.actions'
 import { activitiesCreateSchema, activitiesRecordSchema, activitiesUpdateSchema, activitiesListQuerySchema, activityFiltersSchema, activityToday } from './activities.schema'
 
 export const workStates = [
-  { id: 'planned', name: 'Planned' },
-  { id: 'in_progress', name: 'In progress' },
-  { id: 'completed', name: 'Completed' },
-  { id: 'cancelled', name: 'Cancelled' },
+  { id: 'planned', name: 'Terjadwal' },
+  { id: 'in_progress', name: 'Sedang dikerjakan' },
+  { id: 'completed', name: 'Selesai' },
+  { id: 'cancelled', name: 'Dibatalkan' },
 ] as const
 export const financialKinds = [
-  { id: 'none', name: 'No financial details' },
-  { id: 'income', name: 'Income' },
-  { id: 'expense', name: 'Expense' },
+  { id: 'none', name: 'Tanpa transaksi' },
+  { id: 'income', name: 'Pemasukan' },
+  { id: 'expense', name: 'Pengeluaran' },
 ] as const
 export const paymentStates = [
-  { id: 'draft', name: 'Draft' },
-  { id: 'settled', name: 'Settled' },
+  { id: 'draft', name: 'Belum lunas' },
+  { id: 'settled', name: 'Lunas' },
 ] as const
 export const taskTargets = [
-  { id: 'work', name: 'Work is completed' },
-  { id: 'payment', name: 'Payment is recorded' },
+  { id: 'work', name: 'Pekerjaan selesai' },
+  { id: 'payment', name: 'Pembayaran dicatat' },
 ] as const
 const taskTargetDisplay = {
   read: (record: { taskTarget: string | null }) => taskTargets.find(({ id }) => id === record.taskTarget)?.name,
@@ -29,38 +29,38 @@ const workDisplay = {
   renderer: 'chip',
   props: {
     options: {
-      planned: { label: 'Planned', color: 'info' },
-      in_progress: { label: 'In progress', color: 'warning' },
-      completed: { label: 'Completed', color: 'success' },
-      cancelled: { label: 'Cancelled', color: 'error' },
+      planned: { label: 'Terjadwal', color: 'info' },
+      in_progress: { label: 'Sedang dikerjakan', color: 'warning' },
+      completed: { label: 'Selesai', color: 'success' },
+      cancelled: { label: 'Dibatalkan', color: 'error' },
     },
   },
 } as const
 const financeDisplay = {
   renderer: 'chip',
-  props: { options: { none: { label: 'No financial details' }, income: { label: 'Income', color: 'success' }, expense: { label: 'Expense', color: 'warning' } } },
+  props: { options: { none: { label: 'Tanpa transaksi' }, income: { label: 'Pemasukan', color: 'success' }, expense: { label: 'Pengeluaran', color: 'warning' } } },
 } as const
-const paymentDisplay = { renderer: 'chip', props: { options: { draft: { label: 'Draft', color: 'warning' }, settled: { label: 'Settled', color: 'success' } } } } as const
+const paymentDisplay = { renderer: 'chip', props: { options: { draft: { label: 'Belum lunas', color: 'warning' }, settled: { label: 'Lunas', color: 'success' } } } } as const
 const labels = {
-  name: 'Activity name',
-  description: 'Description',
-  roomId: 'Room',
-  tenantId: 'Tenant',
-  tenantName: 'Tenant',
-  roomName: 'Room',
-  workStatus: 'Work status',
-  completedDate: 'Completion date',
-  financialKind: 'Financial details',
-  categoryId: 'Category',
-  categoryName: 'Category',
-  amount: 'Amount',
-  paymentStatus: 'Payment status',
-  paymentDate: 'Actual date',
-  receipt: 'Receipt',
-  planName: 'Recurring plan',
-  occurrenceDate: 'Expected date',
-  dueDate: 'Due date',
-  taskTarget: 'Close task when',
+  name: 'Nama kegiatan',
+  description: 'Keterangan',
+  roomId: 'Kamar',
+  tenantId: 'Penghuni',
+  tenantName: 'Penghuni',
+  roomName: 'Kamar',
+  workStatus: 'Status pekerjaan',
+  completedDate: 'Tanggal selesai',
+  financialKind: 'Jenis transaksi',
+  categoryId: 'Kategori',
+  categoryName: 'Kategori',
+  amount: 'Nominal',
+  paymentStatus: 'Status pembayaran',
+  paymentDate: 'Tanggal pembayaran',
+  receipt: 'Bukti pembayaran',
+  planName: 'Jadwal berulang',
+  occurrenceDate: 'Tanggal terjadwal',
+  dueDate: 'Jatuh tempo',
+  taskTarget: 'Tugas selesai saat',
 }
 const amountDisplay = { format: 'number' }
 const table = defineTable({
@@ -94,7 +94,7 @@ const detail = defineDetail({
     amount: amountDisplay,
     paymentStatus: paymentDisplay,
     paymentDate: ({ record }: DetailFieldContext<(typeof activitiesRecordSchema)['_output'], {}>) =>
-      ({ label: record.financialKind === 'income' ? 'Date received' : 'Date paid', format: 'date' }) as const,
+      ({ label: record.financialKind === 'income' ? 'Tanggal diterima' : 'Tanggal dibayar', format: 'date' }) as const,
     receipt: { renderer: 'file' },
     planName: {},
     dueDate: { format: 'date' },
@@ -126,7 +126,7 @@ const createFields = {
   paymentDate: ({ context, draft }: FormFieldContext<CreateInput, CreateContext>) =>
     ({
       renderer: 'date',
-      label: draft.financialKind === 'income' ? 'Date received' : 'Date paid',
+      label: draft.financialKind === 'income' ? 'Tanggal diterima' : 'Tanggal dibayar',
       visible: !context.scheduled && draft.financialKind !== 'none',
       initialValue: activityToday,
     }) as const,
@@ -142,7 +142,7 @@ const updateFields = {
   paymentDate: ({ draft }: FormFieldContext<UpdateInput, {}>) =>
     ({
       renderer: 'date',
-      label: draft.financialKind === 'income' ? 'Date received' : 'Date paid',
+      label: draft.financialKind === 'income' ? 'Tanggal diterima' : 'Tanggal dibayar',
       visible: draft.financialKind !== 'none' && draft.paymentStatus === 'settled',
       initialValue: activityToday,
     }) as const,
@@ -153,30 +153,45 @@ const createForm = defineForm({ schema: activitiesCreateSchema, labels, fields: 
 export const activityFilters: ListFilters<(typeof activitiesListQuerySchema)['_output'], (typeof activityFiltersSchema)['_input'], {}> = {
   schema: activityFiltersSchema,
   fields: {
-    openTasks: {
-      label: 'Tasks',
+    currentTenancies: {
+      label: 'Cakupan data',
       renderer: 'radio',
       initialValue: '',
       props: {
         data: [
-          { id: '', name: 'All activities' },
-          { id: 'true', name: 'Open tasks' },
+          { id: '', name: 'Semua catatan' },
+          { id: 'true', name: 'Penghuni saat ini dan catatan umum' },
         ],
         pick: 'id',
         view: 'name',
         direction: 'column',
       },
     },
-    financialKind: { label: 'Financial details', renderer: 'radio', initialValue: '', props: { data: [{ id: '', name: 'All' }, ...financialKinds], pick: 'id', view: 'name', direction: 'column' } },
-    paymentStatus: { label: 'Payment status', renderer: 'radio', initialValue: '', props: { data: [{ id: '', name: 'All' }, ...paymentStates], pick: 'id', view: 'name', direction: 'column' } },
-    workStatus: { label: 'Work status', renderer: 'radio', initialValue: '', props: { data: [{ id: '', name: 'All' }, ...workStates], pick: 'id', view: 'name', direction: 'column' } },
-    roomId: { label: 'Room', renderer: 'select', props: { load: activitiesActions.rooms, pick: 'id', view: 'name' } },
-    paymentFrom: { label: 'Actual date from', renderer: 'date' },
-    paymentTo: { label: 'Actual date to', renderer: 'date' },
-    categoryId: { label: 'Category', renderer: 'select', props: { load: activitiesActions.categories, resource: 'activity-categories', pick: 'id', view: 'name' } },
+    openTasks: {
+      label: 'Tugas',
+      renderer: 'radio',
+      initialValue: '',
+      props: {
+        data: [
+          { id: '', name: 'Semua kegiatan' },
+          { id: 'true', name: 'Tugas terbuka' },
+        ],
+        pick: 'id',
+        view: 'name',
+        direction: 'column',
+      },
+    },
+    financialKind: { label: 'Jenis transaksi', renderer: 'radio', initialValue: '', props: { data: [{ id: '', name: 'Semua' }, ...financialKinds], pick: 'id', view: 'name', direction: 'column' } },
+    paymentStatus: { label: 'Status pembayaran', renderer: 'radio', initialValue: '', props: { data: [{ id: '', name: 'Semua' }, ...paymentStates], pick: 'id', view: 'name', direction: 'column' } },
+    workStatus: { label: 'Status pekerjaan', renderer: 'radio', initialValue: '', props: { data: [{ id: '', name: 'Semua' }, ...workStates], pick: 'id', view: 'name', direction: 'column' } },
+    roomId: { label: 'Kamar', renderer: 'select', props: { load: activitiesActions.rooms, pick: 'id', view: 'name' } },
+    paymentFrom: { label: 'Pembayaran dari tanggal', renderer: 'date' },
+    paymentTo: { label: 'Pembayaran sampai tanggal', renderer: 'date' },
+    categoryId: { label: 'Kategori', renderer: 'select', props: { load: activitiesActions.categories, resource: 'activity-categories', pick: 'id', view: 'name' } },
   },
-  queryKeys: ['openTasks', 'financialKind', 'paymentStatus', 'workStatus', 'roomId', 'categoryId', 'paymentFrom', 'paymentTo'],
+  queryKeys: ['currentTenancies', 'openTasks', 'financialKind', 'paymentStatus', 'workStatus', 'roomId', 'categoryId', 'paymentFrom', 'paymentTo'],
   toDraft: (query) => ({
+    currentTenancies: query.currentTenancies === 'true' ? 'true' : undefined,
     categoryId: typeof query.categoryId === 'string' ? query.categoryId : undefined,
     openTasks: query.openTasks === 'true' ? 'true' : undefined,
     financialKind: typeof query.financialKind === 'string' ? query.financialKind : undefined,
@@ -202,7 +217,7 @@ const activityUpdateForm = ({ id, record }: { id: string; record: Readonly<Activ
       tenantId: { ...activityFields.tenantId, visible: permissions().can('view-users') },
       tenantNote: ({ draft }: FormFieldContext<UpdateInput, {}>) => ({
         renderer: 'textarea',
-        label: 'Tenant change note (optional)',
+        label: 'Catatan perubahan penghuni (opsional)',
         visible: draft.tenantId !== undefined && draft.tenantId !== record.tenantId,
       }),
     },

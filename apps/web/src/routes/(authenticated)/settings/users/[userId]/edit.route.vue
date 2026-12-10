@@ -9,9 +9,11 @@ const userId = computed(() => route.params.userId)
 </script>
 
 <template>
-  <FormView v-bind="users.update({ id: userId })" title="Edit User">
+  <FormView v-bind="users.update({ id: userId })" title="Edit pengguna">
     <template #footer="{ draft }">
-      <p v-if="draft?.statusCode === 'non_active'" class="text-sm text-on-surface-variant">Setting an active user to inactive ends their current sessions.</p>
+      <p v-if="draft?.statusCode === 'non_active'" class="text-sm text-on-surface-variant">
+        Pengguna akan keluar dari semua sesi. Untuk penghuni, kamar akan dikosongkan, jadwal berulang dihentikan, dan riwayat tetap tersimpan.
+      </p>
     </template>
   </FormView>
 </template>

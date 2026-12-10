@@ -180,14 +180,14 @@ export const activityDashboardSchema = z.object({
   attention: z.object({
     total: z.number().int().nonnegative(),
     items: z.array(z.object({
-      id: z.string(), name: z.string(), roomName: z.string().nullable(), categoryName: z.string(),
+      id: z.string(), name: z.string(), roomName: z.string().nullable(), tenantName: z.string().nullable(), categoryName: z.string(),
       financialKind: financialKindSchema, workStatus: workStatusSchema, paymentStatus: paymentStatusSchema.nullable(),
       taskTarget: taskTargetSchema.nullable(),
       expectedDate: z.iso.date().nullable(), amount: z.number().nullable(), overdue: z.boolean(),
     })),
   }),
   upcoming: z.array(z.object({
-    id: z.string(), name: z.string(), roomName: z.string().nullable(), expectedDate: z.iso.date(),
+    id: z.string(), name: z.string(), roomName: z.string().nullable(), tenantName: z.string().nullable(), expectedDate: z.iso.date(),
     financialKind: financialKindSchema, amount: z.number().nullable(),
   })),
 })

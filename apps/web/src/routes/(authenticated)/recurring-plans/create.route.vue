@@ -4,5 +4,5 @@ import { recurringPlans } from './recurring-plans.resource'
 </script>
 
 <template>
-  <FormView v-bind="recurringPlans.create()" title="Create Recurring Plan" />
+  <FormView v-bind="recurringPlans.create()" title="Tambah jadwal berulang" />
 </template>

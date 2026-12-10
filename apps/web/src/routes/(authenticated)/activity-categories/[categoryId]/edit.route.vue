@@ -9,5 +9,5 @@ const categoryId = computed(() => route.params.categoryId)
 </script>
 
 <template>
-  <FormView v-bind="activityCategories.update({ id: categoryId })" title="Edit Activity Category" />
+  <FormView v-bind="activityCategories.update({ id: categoryId })" title="Edit kategori kegiatan" />
 </template>

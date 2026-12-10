@@ -12,5 +12,5 @@ const roleId = computed(() => route.params.roleId)
 </script>
 
 <template>
-  <FormView v-bind="roles.update({ id: roleId })" title="Edit Role" />
+  <FormView v-bind="roles.update({ id: roleId })" title="Edit peran" />
 </template>

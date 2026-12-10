@@ -1,8 +1,10 @@
 import { validationError } from '@southneuhof/sprindle'
 import { and, asc, eq, gte, lte, sql } from 'drizzle-orm'
 import { getDb } from '../../../../db'
+import { tenantIsCurrent } from '../../../../tenant-reference'
 import { activityCategories } from '../../activity-categories/activity-categories.table'
 import { rooms } from '../../rooms/rooms.table'
+import { users } from '../../users/users.table'
 import { activities } from '../activities.table'
 import { businessDate } from '../dates'
 import { activityDueDate, openActivityTask } from '../query'
@@ -26,6 +28,7 @@ export async function readCashDashboard(query: ReturnType<typeof activityDashboa
     periodEnd = query.to > today ? today : query.to
     if (periodStart > periodEnd) throw validationError('The start date must be on or before the end date and today.')
   }
+  const currentTenant = tenantIsCurrent(activities.tenantId)
   const [cash, pending, counts, upcoming] = await Promise.all([
     getDb()
       .select({
@@ -43,13 +46,14 @@ export async function readCashDashboard(query: ReturnType<typeof activityDashboa
       .innerJoin(activityCategories, eq(activities.categoryId, activityCategories.id))
       .leftJoin(rooms, eq(activities.roomId, rooms.id))
       .where(
-        and(eq(activities.paymentStatus, 'settled'), gte(activities.paymentDate, periodStart), lte(activities.paymentDate, periodEnd), query.roomId ? eq(activities.roomId, query.roomId) : undefined)
+        and(currentTenant, eq(activities.paymentStatus, 'settled'), gte(activities.paymentDate, periodStart), lte(activities.paymentDate, periodEnd), query.roomId ? eq(activities.roomId, query.roomId) : undefined)
       ),
     getDb()
       .select({
         id: activities.id,
         name: activities.name,
         roomName: rooms.roomCode,
+        tenantName: users.name,
         categoryName: activityCategories.name,
         financialKind: activities.financialKind,
         workStatus: activities.workStatus,
@@ -61,25 +65,28 @@ export async function readCashDashboard(query: ReturnType<typeof activityDashboa
       .from(activities)
       .innerJoin(activityCategories, eq(activities.categoryId, activityCategories.id))
       .leftJoin(rooms, eq(activities.roomId, rooms.id))
-      .where(openActivityTask)
+      .leftJoin(users, eq(activities.tenantId, users.id))
+      .where(and(currentTenant, openActivityTask))
       .orderBy(sql`${activityDueDate} asc nulls last`, asc(activities.id))
       .limit(8),
     getDb()
       .select({ total: sql<number>`count(*)::int` })
       .from(activities)
-      .where(openActivityTask),
+      .where(and(currentTenant, openActivityTask)),
     getDb()
       .select({
         id: activities.id,
         name: activities.name,
         roomName: rooms.roomCode,
+        tenantName: users.name,
         expectedDate: activityDueDate,
         financialKind: activities.financialKind,
         amount: activities.amount,
       })
       .from(activities)
       .leftJoin(rooms, eq(activities.roomId, rooms.id))
-      .where(and(openActivityTask, gte(activityDueDate, today)))
+      .leftJoin(users, eq(activities.tenantId, users.id))
+      .where(and(currentTenant, openActivityTask, gte(activityDueDate, today)))
       .orderBy(asc(activityDueDate), asc(activities.id))
       .limit(8),
   ])
@@ -110,7 +117,7 @@ export async function readCashDashboard(query: ReturnType<typeof activityDashboa
       const category = categories.get(row.categoryId) ?? { id: row.categoryId, name: row.categoryName, amount: 0 }
       category.amount += row.amount
       categories.set(row.categoryId, category)
-      const room = roomGroups.get(row.roomId) ?? { id: row.roomId, name: row.roomName ?? 'Shared', amount: 0, activities: [] }
+      const room = roomGroups.get(row.roomId) ?? { id: row.roomId, name: row.roomName ?? 'Umum', amount: 0, activities: [] }
       room.activities.push({ id: row.id, name: row.name, amount: row.amount })
       room.amount += row.amount
       roomGroups.set(row.roomId, room)

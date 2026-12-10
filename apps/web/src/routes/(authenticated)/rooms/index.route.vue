@@ -4,5 +4,5 @@ import { rooms } from './rooms.resource'
 </script>
 
 <template>
-  <ListView v-bind="rooms.list()" title="Rooms" />
+  <ListView v-bind="rooms.list()" title="Kamar" />
 </template>

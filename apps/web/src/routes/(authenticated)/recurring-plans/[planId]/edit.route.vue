@@ -9,5 +9,5 @@ const planId = computed(() => route.params.planId)
 </script>
 
 <template>
-  <FormView v-bind="recurringPlans.update({ id: planId })" title="Edit Recurring Plan" />
+  <FormView v-bind="recurringPlans.update({ id: planId })" title="Edit jadwal berulang" />
 </template>

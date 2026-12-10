@@ -1,4 +1,4 @@
-import { createUserSchema, userPublicSchema, userUpdateSchema } from '@southneuhof/api/src/routes/(authenticated)/users/schema.ts'
+import { createUserSchema, userPublicSchema, usersFilterSchema, userUpdateSchema } from '@southneuhof/api/src/routes/(authenticated)/users/schema.ts'
 import { z } from 'zod/v4'
 import { collectionQueryFields } from '@/framework/hono/collectionQuery'
 import { rpc } from '@/framework/rpc'
@@ -15,8 +15,13 @@ export const createUserFormSchema = checkedHonoCreateSchema(
 
 export const userRecordSchema = checkedHonoRecordSchema(rpc.users, userPublicSchema)
 export const userUpdateFormSchema = checkedHonoUpdateSchema(rpc.users, userUpdateSchema)
-export const usersQuerySchema = z.object({
+export const usersQuerySchema = usersFilterSchema.extend({
   ...collectionQueryFields,
   sort_by: z.enum(['name', 'email']).optional(),
-  statusCode: z.string().optional(),
+})
+
+export const usersFilterDraftSchema = z.object({
+  accountType: z.union([usersFilterSchema.shape.accountType, z.literal('')]).transform((value) => value || undefined),
+  statusCode: z.union([usersFilterSchema.shape.statusCode, z.literal('')]).transform((value) => value || undefined),
+  rent: z.union([usersFilterSchema.shape.rent, z.literal('')]).transform((value) => value || undefined),
 })

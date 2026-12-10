@@ -14,26 +14,18 @@ const intentSchema = z.object({
   modelVersion: z.string().min(1),
 })
 
-function clarify(question: string) {
-  if (/\b(kas|saldo|pemasukan|pengeluaran|rekap|keuangan)\b/i.test(question)) return 'Rekap untuk periode mana yang ingin Anda lihat?'
-  if (/\b(jadwal|jadwalkan|kapan|berulang)\b/i.test(question)) return 'Kegiatan apa yang jadwalnya ingin Anda cek?'
-  if (/\b(kamar|tenant|penghuni|perbaikan|rusak)\b/i.test(question)) return 'Kamar atau tenant mana yang ingin Anda cek?'
-  if (/\b(cara|prosedur|panduan|langkah)\b/i.test(question)) return 'Tugas apa yang sedang ingin Anda selesaikan?'
-  return 'Detail apa tentang kos yang ingin Anda ketahui?'
-}
-
 async function routeQuestion(question: string) {
   const input = questionSchema.parse({ question })
   let prediction: z.output<typeof intentSchema>
   try {
     prediction = intentSchema.parse(await modelRequest('/intent/classify', input))
   } catch {
-    return { status: 'unavailable', message: 'Perutean pertanyaan belum tersedia. Gunakan aplikasi atau coba lagi nanti.' }
+    return { status: 'unavailable', message: 'Konteks panduan belum tersedia. Anda tetap bisa membaca data aplikasi yang relevan.' }
   }
   if (prediction.status === 'uncertain')
-    return { status: 'uncertain', prediction, message: clarify(input.question) }
+    return { status: 'uncertain', prediction, message: 'Model belum memilih panduan. Gunakan konteks percakapan dan data aplikasi jika maksudnya jelas.' }
   if (prediction.status === 'out-of-scope')
-    return { status: 'out-of-scope', prediction, message: 'Saya membantu pengelolaan kos dan penggunaan aplikasi. Silakan ajukan pertanyaan dalam lingkup tersebut.' }
+    return { status: 'out-of-scope', prediction, message: 'Model tidak menemukan panduan yang cocok. Periksa apakah percakapan memberi konteks tentang operasional kos.' }
   const area = prediction.intent
   if (!area || area === 'out-of-scope') return { status: 'unavailable', message: 'Hasil perutean tidak valid.' }
   const document = workflowDocuments[area]

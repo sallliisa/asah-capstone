@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, h } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import { createPinia } from 'pinia'
 import { FrameworkPlugin, createFrameworkQueryClient, resetResourceRuntimeForTests, resolveFrameworkAdapters } from '@southneuhof/loom'
 import { createRouteQueryAdapter } from '@/framework/adapters/query/routeQuery'
 import { appDisplayRenderers } from '@/framework/display/renderers'
@@ -33,6 +34,7 @@ async function mountRoute() {
   const host = document.createElement('div')
   document.body.appendChild(host)
   const app = createApp(defineComponent(() => () => h(Route)))
+  app.use(createPinia())
   app.use(router)
   app.use(FrameworkPlugin, {
     adapters: resolveFrameworkAdapters({ query: createRouteQueryAdapter(router) }),

@@ -11,9 +11,11 @@ Show every room once in room-code order. Show only the room code and status colo
 
 A tenant can occupy more than one room. Use room identity for room counts. A vacant room has no tenant grade. Distinguish an unavailable assessment from a routine grade. The [tenant assessment design](../room-detector/design.md) defines the grades and their rolling history.
 
+Set the tenant to Nonaktif at move-out. Release their rooms and stop their recurring plans. Keep the tenant, plans, and activity history available in their normal record views. Exclude activities and plans linked to former tenants from dashboard counts, upcoming schedules, and cash totals. Keep activities without a tenant in the dashboard. Use the tenant saved on the activity or plan to determine its attribution.
+
 ## Open tasks
 
-Use the Activities projection for the total count and the earliest open tasks. Show the room and due date when available. Distinguish overdue work from the next scheduled activity. Read upcoming recurring occurrences from the plan projection. Link to the source activity or plan. Align the task and schedule cards when they share a row. Limit the height of each list so open tasks, activities, and recurring plans scroll separately under fixed headings. The [Activities design](../activities/design.md) defines task status and due dates.
+Use the Activities projection for the total count and the earliest open tasks. Show the room and due date when available. Show the associated tenant in a tooltip on the room label. If the record has no room, show the tenant name directly. Distinguish overdue work from the next scheduled activity. Read upcoming recurring occurrences from the plan projection. Link to the source activity or plan. Align the task and schedule cards when they share a row. Limit the height of each list so open tasks, activities, and recurring plans scroll separately under fixed headings. The [Activities design](../activities/design.md) defines task status and due dates.
 
 ## Settled cash
 

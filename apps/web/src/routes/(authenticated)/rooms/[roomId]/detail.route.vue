@@ -10,7 +10,7 @@ const roomId = computed(() => route.params.roomId)
 </script>
 
 <template>
-  <DetailView v-bind="rooms.detail({ id: roomId })" title="Room Details">
+  <DetailView v-bind="rooms.detail({ id: roomId })" title="Detail kamar">
     <template #body="{ record, detail }">
       <Card variant="outlined" color="surfaceContainer" class="gap-0 p-0">
         <div class="grid gap-6 p-5 sm:grid-cols-2 sm:p-6">

@@ -8,7 +8,7 @@ import FinancialSummary from './FinancialSummary.vue'
 <template>
   <ListView
     v-bind="activities.list({ searchParameters: { financialOnly: true } })"
-    title="Income & Expenses"
+    title="Pemasukan dan pengeluaran"
     :filters="activityFilters"
     :create-route="{ name: 'activities-create', query: { preset: 'expense' } }"
   >

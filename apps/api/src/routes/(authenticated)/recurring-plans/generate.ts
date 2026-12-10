@@ -1,6 +1,7 @@
 import { and, asc, eq, lte, sql } from 'drizzle-orm'
 import { z } from 'zod/v4'
 import { getDb, type Tx } from '../../../db'
+import { tenantIsCurrent } from '../../../tenant-reference'
 import { activities } from '../activities/activities.table'
 import { addCalendarDays, businessDate } from '../activities/dates'
 import { defaultTaskTarget } from '../activities/schema'
@@ -55,7 +56,7 @@ export async function generatePlanOccurrences(tx: Tx, plan: z.output<typeof recu
 
 export async function generateDueActivities(asOfDate = businessDate()) {
   const through = z.iso.date().parse(asOfDate)
-  const ready = and(eq(recurringPlans.active, true), lte(sql`${recurringPlans.nextOccurrenceDate} - ${recurringPlans.leadDays}`, through))
+  const ready = and(eq(recurringPlans.active, true), tenantIsCurrent(recurringPlans.tenantId), lte(sql`${recurringPlans.nextOccurrenceDate} - ${recurringPlans.leadDays}`, through))
   const due = await getDb().select({ id: recurringPlans.id }).from(recurringPlans).where(ready).orderBy(asc(recurringPlans.id))
   const recipientId = due.length ? await notificationOwnerId() : null
   let generated = 0

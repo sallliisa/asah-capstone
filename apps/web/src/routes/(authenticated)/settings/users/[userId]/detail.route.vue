@@ -12,8 +12,8 @@ const route = useRoute('settings-users-detail')
 const userId = computed(() => String(route.params.userId))
 const page = computed(() => users.detail({ id: userId.value }))
 const tabs = computed<RoutedTabItem[]>(() => [
-  { label: 'Activity History', permission: 'view-activities', to: { name: 'settings-users-detail-activities', params: { userId: userId.value } } },
-  { label: 'Role Assignments', permission: roleAssignments.permissions.list, to: { name: 'settings-users-detail-role-assignments', params: { userId: userId.value } } },
+  { label: 'Riwayat kegiatan', permission: 'view-activities', to: { name: 'settings-users-detail-activities', params: { userId: userId.value } } },
+  { label: 'Peran pengguna', permission: roleAssignments.permissions.list, to: { name: 'settings-users-detail-role-assignments', params: { userId: userId.value } } },
 ])
 </script>
 
@@ -28,7 +28,7 @@ const tabs = computed<RoutedTabItem[]>(() => [
       </Card>
 
       <div class="flex min-w-0 flex-col gap-2">
-        <Tabs label="User records" variant="tonal" :items="tabs" />
+        <Tabs label="Data pengguna" variant="tonal" :items="tabs" />
         <AppRouterView />
       </div>
     </template>
