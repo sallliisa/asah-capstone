@@ -37,7 +37,7 @@ const result = await env.KOS_TOOLS.readAppData({
 
 Read the MCP text result as JSON. If isError is true, correct the request or
 report the failure. For an activity ID returned by the tool, use a Markdown
-link to https://asah-capstone-nu.vercel.app/activities/{id}/detail. Replace
+link to https://capstone.southneuhof.tech/activities/{id}/detail. Replace
 {id} with the returned ID. Do not show only the ID when a record link applies.
 
 If routing returns uncertain, ask its clarification question. If out of scope,
