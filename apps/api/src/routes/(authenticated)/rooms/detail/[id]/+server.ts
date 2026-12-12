@@ -1,4 +1,4 @@
 import { detail } from '@southneuhof/sprindle'
 import { requirePermission } from '../../../../../identity'
 
-export const GET = detail({ authorize: requirePermission('view-rooms') })
+export const GET = detail({ ...requirePermission('view-rooms') })

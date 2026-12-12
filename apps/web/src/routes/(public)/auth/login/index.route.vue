@@ -5,13 +5,9 @@ import { clearIdentity, refreshIdentity } from '@/framework/identity'
 import Logo from '@/assets/corporate/common/Logo.vue'
 import { resolvePostLoginRoute } from '@/router/navigation'
 import { consumePostLoginRedirect } from '@/utils/post-login-redirect'
-import Card from '@southneuhof/loom/components/base/Card.vue'
-import Toast from '@southneuhof/loom/components/base/Toast.vue'
-import Button from '@southneuhof/loom/components/base/Button.vue'
-import Spinner from '@southneuhof/loom/components/base/Spinner.vue'
-import TextInput from '@southneuhof/loom/components/inputs/TextInput.vue'
-import PasswordInput from '@southneuhof/loom/components/inputs/PasswordInput.vue'
-import { rpc } from '@/framework/rpc'
+import { Button, Card } from '@southneuhof/loom-m3-vue'
+import { Toast, Loader, TextInput, PasswordInput } from '@southneuhof/loom'
+import { api, ApiError } from '@/framework/api'
 
 const loginMessage = ref<{ message: string; type: 'error' | 'warning' | 'info' | 'success' | undefined }>({ message: '', type: undefined })
 const router = useRouter()
@@ -23,15 +19,11 @@ const CONNECTION_ERROR_MESSAGE = 'Tidak dapat terhubung ke server. Silakan coba 
 const PERMISSION_ERROR_MESSAGE = 'Gagal memuat akses aplikasi. Silakan coba lagi'
 const NO_DESTINATION_MESSAGE = 'Tidak ada halaman yang dapat diakses oleh akun ini'
 
-function clearStagedAccess() {
-  clearIdentity()
-}
-
 async function rejectLogin(message: string, sessionEstablished: boolean, clearAccess = false) {
-  if (clearAccess) clearStagedAccess()
+  if (clearAccess) clearIdentity()
   if (sessionEstablished) {
     try {
-      await rpc.api.auth['sign-out'].$post({ json: {} })
+      await api.call('POST', '/api/auth/sign-out')
     } catch (_) {}
   }
   loginMessage.value = { message, type: 'error' }
@@ -43,13 +35,7 @@ async function login() {
   let sessionEstablished = false
   let failureStage: 'sign-in' | 'identity' = 'sign-in'
   try {
-    const loginResponse = await rpc.api.auth['sign-in'].email.$post({ json: formData.value })
-    if (!loginResponse.ok) {
-      await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
-      return
-    }
-
-    const loginData = await loginResponse.json()
+    const loginData = await api.call('POST', '/api/auth/sign-in/email', { body: formData.value })
     if (!loginData?.user) {
       await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
       return
@@ -70,7 +56,11 @@ async function login() {
     }
 
     await router.push(destination)
-  } catch (_) {
+  } catch (error) {
+    if (failureStage === 'sign-in' && error instanceof ApiError && error.status && error.status >= 400 && error.status < 500 && !error.postWrite) {
+      await rejectLogin(INVALID_CREDENTIALS_MESSAGE, false)
+      return
+    }
     await rejectLogin(failureStage === 'identity' ? PERMISSION_ERROR_MESSAGE : CONNECTION_ERROR_MESSAGE, sessionEstablished, failureStage === 'identity')
   } finally {
     loading.value = false
@@ -79,11 +69,11 @@ async function login() {
 </script>
 
 <template>
-  <Card class="flex flex-col gap-16 p-8">
+  <Card variant="filled" class="bg-surface-container flex flex-col gap-16 p-8">
     <div class="flex flex-row items-center gap-8"><Logo class="w-16" /></div>
     <div class="flex flex-col gap-4">
       <div class="text-lg">Welcome to</div>
-      <div class="text-4xl font-bold">Demo App</div>
+      <div class="text-4xl font-bold">Kos De Mansion</div>
     </div>
     <form class="flex flex-col items-center gap-4" @submit.prevent="login">
       <TextInput class="w-full" :model-value="formData.email" @update:model-value="(value) => (formData.email = String(value))" label="Email" required />
@@ -91,11 +81,10 @@ async function login() {
       <div v-if="!loading" class="flex w-full flex-row items-center gap-2">
         <Button :disabled="loading" type="submit" class="mt-6 w-full">Login</Button>
       </div>
-      <Button v-else disabled variant="tonal" class="mt-6 w-full"><Spinner /></Button>
+      <Button v-else disabled variant="tonal" class="mt-6 w-full"><Loader size="sm" class="size-5" /></Button>
     </form>
     <div class="flex w-full items-center justify-center">
       <Toast v-if="loginMessage.message" :type="loginMessage.type">{{ loginMessage.message }}</Toast>
     </div>
-    <div class="text-center text-muted">Company Ltd.</div>
   </Card>
 </template>

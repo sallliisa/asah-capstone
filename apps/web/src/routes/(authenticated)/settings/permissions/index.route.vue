@@ -1,5 +1,5 @@
 <script setup lang="ts">
 import { ListView } from '@southneuhof/loom'
-import { permissionResource } from './permissions.resource'
+import { permissionResource as resource } from './permissions.resource'
 </script>
-<template><ListView v-bind="permissionResource.list()" title="Izin akses" /></template>
+<template><ListView :resource="resource" title="Izin akses" /></template>

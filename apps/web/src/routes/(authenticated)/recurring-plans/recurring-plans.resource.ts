@@ -1,165 +1,139 @@
-import { defineDetail, defineForm, defineResource, defineTable, type FormFieldContext } from '@southneuhof/loom'
-import { defaultTaskTarget } from '@southneuhof/api/src/routes/(authenticated)/activities/schema.ts'
+import { defineResource, type FormFieldContext } from '@southneuhof/loom'
+import { z } from 'zod/v4'
+import { api, collectionQueryFields } from '@/framework/api'
+import { recurringPlanRoutes } from '@/framework/routeAccess'
 import { permissions } from '@/stores/permissions'
 import { financialKinds, taskTargets } from '../activities/activities.resource'
 import { activityToday } from '../activities/activities.schema'
-import { recurringPlansActions } from './recurring-plans.actions'
-import { recurringPlansCreateSchema, recurringPlansRecordSchema, recurringPlansUpdateSchema } from './recurring-plans.schema'
+import { recurringPlansCreateSchema, recurringPlansUpdateSchema } from './recurring-plans.schema'
 
-const labels = {
-  name: 'Nama jadwal',
-  description: 'Keterangan',
-  roomId: 'Kamar',
-  tenantId: 'Penghuni',
-  tenantName: 'Penghuni',
-  roomName: 'Kamar',
-  startDate: 'Jatuh tempo pertama',
-  intervalCount: 'Ulangi setiap',
-  intervalUnit: 'Satuan pengulangan',
-  leadDays: 'Buka tugas sebelum jatuh tempo (hari)',
-  active: 'Aktif',
-  financialKind: 'Jenis transaksi',
-  categoryId: 'Kategori',
-  categoryName: 'Kategori',
-  amount: 'Perkiraan nominal',
-  taskTarget: 'Tugas selesai saat',
-  nextOccurrenceDate: 'Jatuh tempo berikutnya',
-}
-const activeDisplay = { renderer: 'chip', props: { options: { true: { label: 'Aktif', color: 'success' }, false: { label: 'Dijeda', color: 'warning' } } } } as const
-const intervalDisplay = { read: (record: { intervalUnit: string }) => ({ day: 'Hari', week: 'Minggu', month: 'Bulan' })[record.intervalUnit] ?? record.intervalUnit }
-const table = defineTable({
-  schema: recurringPlansRecordSchema,
-  labels,
-  columns: {
-    name: { sortable: true },
-    categoryName: {},
-    roomName: {},
-    tenantName: {},
-    intervalCount: {},
-    intervalUnit: intervalDisplay,
-    leadDays: {},
-    nextOccurrenceDate: { format: 'date', sortable: true },
-    active: activeDisplay,
-  },
-})
-const detail = defineDetail({
-  schema: recurringPlansRecordSchema,
-  labels,
-  fields: {
-    name: {},
-    description: {},
-    roomName: {},
-    tenantName: {},
-    startDate: { format: 'date' },
-    intervalCount: {},
-    intervalUnit: intervalDisplay,
-    leadDays: {},
-    active: activeDisplay,
-    financialKind: { read: (record: { financialKind: string }) => financialKinds.find((kind) => kind.id === record.financialKind)?.name ?? record.financialKind },
-    categoryName: {},
-    amount: { format: 'number' },
-    taskTarget: { read: (record: (typeof recurringPlansRecordSchema)['_output']) => taskTargets.find(({ id }) => id === (record.taskTarget ?? defaultTaskTarget(record)))?.name },
-    nextOccurrenceDate: { format: 'date' },
-  },
-})
-type PlanInput = (typeof recurringPlansCreateSchema)['_input']
+const recordSchema = api.recordSchema('/recurring-plans/detail/{id}')
+const loadDetail = api.record('/recurring-plans/detail/{id}')
+const categorySource = { key: 'activity-categories', operation: 'plan-options', load: api.collection('/recurring-plans/categories') }
+const roomSource = { key: 'rooms', operation: 'plan-options', load: api.collection('/recurring-plans/rooms') }
+const tenantSource = { key: 'users', operation: 'plan-options', load: api.collection('/recurring-plans/tenants') }
+const intervals = [
+  { id: 'day', name: 'Hari' },
+  { id: 'week', name: 'Minggu' },
+  { id: 'month', name: 'Bulan' },
+] as const
+
+type PlanContext = FormFieldContext<z.input<typeof recurringPlansCreateSchema>>
+type UpdateContext = FormFieldContext<z.input<typeof recurringPlansUpdateSchema>>
 const fields = {
-  name: { renderer: 'text' },
-  categoryId: {
-    renderer: 'select',
-    initialValue: 'activity-category-general',
-    props: { load: recurringPlansActions.categories, resource: 'activity-categories', pick: 'id', view: 'name', clearable: false },
-  },
-  roomId: { renderer: 'select', props: { load: recurringPlansActions.rooms, pick: 'id', view: 'name', clearable: true } },
-  tenantId: { renderer: 'select', props: { load: recurringPlansActions.tenants, resource: 'users', pick: 'id', view: 'name', clearable: true } },
-  startDate: { renderer: 'date', initialValue: activityToday },
-  intervalCount: { renderer: 'number', initialValue: () => 1 },
-  leadDays: { renderer: 'number', initialValue: () => 7, props: { helperMessage: 'Isi 0 untuk membuka tugas pada hari jatuh tempo.' } },
-  intervalUnit: {
-    renderer: 'radio',
-    initialValue: 'week',
-    props: {
-      data: [
-        { id: 'day', name: 'Hari' },
-        { id: 'week', name: 'Minggu' },
-        { id: 'month', name: 'Bulan' },
-      ],
-      pick: 'id',
-      view: 'name',
-      direction: 'column',
-    },
-  },
-  active: { renderer: 'switch', initialValue: () => true },
-  description: { renderer: 'textarea' },
-  financialKind: { renderer: 'radio', initialValue: 'none', props: { data: financialKinds, pick: 'id', view: 'name', direction: 'column' } },
-  amount: ({ draft }: FormFieldContext<PlanInput, {}>) => ({ renderer: 'number', visible: draft.financialKind !== 'none' }) as const,
-  taskTarget: ({ draft }: FormFieldContext<PlanInput, {}>) =>
-    ({
-      renderer: 'radio',
-      visible: draft.financialKind !== 'none',
-      props: { data: taskTargets, pick: 'id', view: 'name', direction: 'column' },
-    }) as const,
-} as const
-const createForm = defineForm({ schema: recurringPlansCreateSchema, labels, fields })
+  name: {},
+  categoryId: {},
+  roomId: {},
+  tenantId: () => ({ renderer: 'select', visible: permissions().can('view-users'), props: { source: tenantSource, pick: 'id', view: 'name' } }),
+  startDate: {},
+  intervalCount: {},
+  leadDays: {},
+  intervalUnit: {},
+  active: {},
+  description: {},
+  financialKind: {},
+  amount: ({ draft }: PlanContext) => ({ renderer: 'number', visible: draft.financialKind !== 'none' }),
+  taskTarget: ({ draft }: PlanContext) => ({ renderer: 'radio', visible: draft.financialKind !== 'none', props: { data: taskTargets, pick: 'id', view: 'name', direction: 'column' } }),
+}
 
 export const recurringPlans = defineResource({
   key: 'recurring-plans',
-  identity: (record: { id: string }) => record.id,
-  list: { permission: 'view-recurring-plans', route: { name: 'recurring-plans' }, table: { ...table, load: recurringPlansActions.list } },
-  create: { permission: 'create-recurring-plans', route: { name: 'recurring-plans-create' }, form: { ...createForm, submit: recurringPlansActions.create } },
+  identity: (record: z.output<typeof recordSchema>) => record.id,
+  fields: {
+    name: { label: 'Nama jadwal', input: { renderer: 'text' } },
+    categoryId: { label: 'Kategori', input: { renderer: 'select', initialValue: 'activity-category-general', props: { source: categorySource, pick: 'id', view: 'name', clearable: false } } },
+    categoryName: { label: 'Kategori' },
+    roomId: { label: 'Kamar', input: { renderer: 'select', props: { source: roomSource, pick: 'id', view: 'name' } } },
+    tenantId: { label: 'Penghuni' },
+    tenantName: { label: 'Penghuni' },
+    roomName: { label: 'Kamar' },
+    startDate: { label: 'Jatuh tempo pertama', display: { format: 'date' }, input: { renderer: 'date', initialValue: activityToday } },
+    intervalCount: { label: 'Ulangi setiap', input: { renderer: 'number', initialValue: 1 } },
+    intervalUnit: {
+      label: 'Satuan pengulangan',
+      display: { read: (record) => intervals.find(({ id }) => id === record.intervalUnit)?.name },
+      input: { renderer: 'radio', initialValue: 'week', props: { data: intervals, pick: 'id', view: 'name', direction: 'column' } },
+    },
+    leadDays: { label: 'Buka tugas sebelum jatuh tempo (hari)', input: { renderer: 'number', initialValue: 7 } },
+    active: {
+      label: 'Aktif',
+      display: { renderer: 'chip', props: { options: { true: { label: 'Aktif', color: 'success' }, false: { label: 'Dijeda', color: 'warning' } } } },
+      input: { renderer: 'switch', initialValue: true },
+    },
+    description: { label: 'Keterangan', input: { renderer: 'textarea' } },
+    financialKind: {
+      label: 'Jenis transaksi',
+      display: { read: (record) => financialKinds.find(({ id }) => id === record.financialKind)?.name },
+      input: { renderer: 'radio', initialValue: 'none', props: { data: financialKinds, pick: 'id', view: 'name', direction: 'column' } },
+    },
+    amount: { label: 'Perkiraan nominal', display: { format: 'number' } },
+    taskTarget: { label: 'Tugas selesai saat', display: { read: (record) => taskTargets.find(({ id }) => id === record.effectiveTaskTarget)?.name } },
+    nextOccurrenceDate: { label: 'Jatuh tempo berikutnya', display: { format: 'date' } },
+  },
+  list: {
+    ...recurringPlanRoutes.list,
+    querySchema: z.object({ ...collectionQueryFields, sort: z.enum(['name', 'nextOccurrenceDate', 'startDate', 'createdAt']).optional() }),
+    load: api.collection('/recurring-plans/list'),
+    columns: {
+      name: { sortable: true },
+      categoryName: {},
+      roomName: {},
+      tenantName: {},
+      intervalCount: {},
+      intervalUnit: {},
+      leadDays: {},
+      nextOccurrenceDate: { sortable: true },
+      active: {},
+    },
+  },
+  create: {
+    ...recurringPlanRoutes.create,
+    schema: recurringPlansCreateSchema,
+    fields,
+    submit: (body: z.output<typeof recurringPlansCreateSchema>) => api.call('POST', '/recurring-plans/create', { body }),
+  },
   detail: {
-    permission: 'view-recurring-plans',
-    route: { name: 'recurring-plans-detail', params: (id) => ({ planId: id }) },
+    ...recurringPlanRoutes.detail,
     title: 'Jadwal berulang',
-    detail: () => ({ ...detail, load: recurringPlansActions.detail }),
+    load: loadDetail,
+    fields: [
+      'name',
+      'description',
+      'roomName',
+      'tenantName',
+      'startDate',
+      'intervalCount',
+      'intervalUnit',
+      'leadDays',
+      'active',
+      'financialKind',
+      'categoryName',
+      'amount',
+      'taskTarget',
+      'nextOccurrenceDate',
+    ],
   },
   update: {
-    permission: 'update-recurring-plans',
-    route: { name: 'recurring-plans-edit', params: (id) => ({ planId: id }) },
-    load: recurringPlansActions.detail,
-    form: ({ id, record }) => {
-      const canEditTenant = permissions().can('view-users')
-      return {
-        ...defineForm({
-          schema: recurringPlansUpdateSchema,
-          labels,
-          fields: {
-            ...fields,
-            tenantId: { ...fields.tenantId, visible: canEditTenant },
-            startDate: ({ draft }) => ({
-              ...fields.startDate,
-              ...(draft.startDate &&
-                draft.startDate !== record.startDate && {
-                  props: { helperMessage: 'Jadwal yang jatuh sebelum tanggal mulai baru akan dilewati.' },
-                }),
-            }),
-            active: ({ draft }) => ({
-              ...fields.active,
-              ...(draft.active &&
-                !record.active &&
-                record.nextOccurrenceDate < activityToday() && {
-                  props: { helperMessage: 'Jika jadwal diaktifkan kembali, aplikasi dapat membuat kegiatan yang terlewat.' },
-                }),
-            }),
-          },
-        }),
-        initialData: {
-          name: record.name,
-          description: record.description,
-          roomId: record.roomId,
-          tenantId: record.tenantId,
-          startDate: record.startDate,
-          intervalCount: record.intervalCount,
-          intervalUnit: record.intervalUnit,
-          leadDays: record.leadDays,
-          active: record.active,
-          financialKind: record.financialKind,
-          categoryId: record.categoryId,
-          amount: record.amount,
-          taskTarget: record.taskTarget,
-        },
-        submit: ({ tenantId, ...output }: (typeof recurringPlansUpdateSchema)['_output']) => recurringPlansActions.update(id, canEditTenant ? { ...output, tenantId } : output),
-      }
+    ...recurringPlanRoutes.update,
+    schema: recurringPlansUpdateSchema,
+    fields: {
+      ...fields,
+      startDate: ({ draft }: UpdateContext) => ({
+        renderer: 'date',
+        props: { helperMessage: draft.startDate && draft.startDate !== draft.originalStartDate ? 'Jadwal yang jatuh sebelum tanggal mulai baru akan dilewati.' : '' },
+      }),
+      active: ({ draft }: UpdateContext) => ({
+        renderer: 'switch',
+        props: { helperMessage: draft.active && draft.missedOccurrences ? 'Jika jadwal diaktifkan kembali, aplikasi dapat membuat kegiatan yang terlewat.' : '' },
+      }),
     },
+    load: loadDetail,
+    toDraft: (record) => ({
+      ...record,
+      originalStartDate: record.startDate,
+      missedOccurrences: !record.active && record.nextOccurrenceDate < activityToday(),
+    }),
+    submit: (body: z.output<typeof recurringPlansUpdateSchema>, { id }) => api.call('PATCH', '/recurring-plans/update/{id}', { params: { path: { id } }, body }),
+    invalidates: ['activities', 'notifications'],
   },
 })

@@ -5,10 +5,8 @@ export const optionalText = (max = 255) => z.preprocess(
   z.string().max(max).nullable().optional(),
 )
 
-// Public intake uploads use a link-scoped temporary directory below the
-// canonical uploads prefix.  The file routes still require authentication;
-// public routes only accept keys issued for the current link.
-export const uploadKey = z.string().trim().regex(/^uploads\/[a-z0-9-]+(?:\.[a-z0-9]{1,16})?$/, 'File must use an uploaded file.')
+export const uploadKeyPattern = /^uploads\/[a-z0-9-]+(?:\.[a-z0-9]{1,16})?$/
+export const uploadKey = z.string().trim().regex(uploadKeyPattern, 'File must use an uploaded file.')
 
 export const storedAssetSchema = z.object({
   kind: z.literal('file'),
@@ -41,3 +39,12 @@ export const selectionQuery = <TItem extends z.ZodObject>(itemSchema: TItem) =>
     },
     selectionValues(itemSchema),
   )
+
+export const choicesSchema = z.object({
+  data: z.array(z.object({ id: z.string(), name: z.string() })),
+  meta: z.object({ page: z.literal(1), pageSize: z.number().int().positive(), total: z.number().int().nonnegative() }),
+})
+
+export function completeCollection<T>(data: T[]) {
+  return { data, meta: { page: 1, pageSize: Math.max(1, data.length), total: data.length } }
+}

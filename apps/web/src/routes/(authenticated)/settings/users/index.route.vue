@@ -6,7 +6,7 @@ import { userFilters, users } from './users.resource'
 
 <template>
   <div>
-    <ListView v-bind="users.list()" title="Pengguna" :filters="userFilters">
+    <ListView :resource="users" title="Pengguna" :filters="userFilters">
       <template #cell:name="{ record }">
         <div class="flex flex-wrap items-center gap-2">
           <span>{{ record.name }}</span>

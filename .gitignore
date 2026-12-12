@@ -64,3 +64,7 @@ BaseCRUD (Postmodern).vue
 .neon.env
 .vercel
 .env*
+
+.carta/
+/apps/web/src/api/schema.d.ts
+/apps/web/src/api/meta.ts

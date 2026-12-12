@@ -14,6 +14,21 @@ const intentSchema = z.object({
   modelVersion: z.string().min(1),
 })
 
+export const questionContextSchema = z.object({
+  eventId: z.string(),
+  status: z.enum(['routed', 'uncertain', 'out-of-scope', 'unavailable']),
+  prediction: intentSchema.optional(),
+  message: z.string().optional(),
+  document: z.object({ id: z.string(), version: z.string(), content: z.string() }).optional(),
+  retrieval: z.object({
+    status: z.string(),
+    passages: z.array(z.object({
+      documentId: z.string(), title: z.string(), section: z.string(), version: z.string(),
+      passageId: z.string(), text: z.string(), score: z.number(), retrievalScore: z.number(),
+    })),
+  }).optional(),
+})
+
 async function routeQuestion(question: string) {
   const input = questionSchema.parse({ question })
   let prediction: z.output<typeof intentSchema>

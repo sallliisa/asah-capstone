@@ -1,25 +1,33 @@
-import { defineDetail, defineForm, defineResource, defineTable } from '@southneuhof/loom'
-import type { ListFilters } from '@southneuhof/loom'
-import { usersFilterSchema } from '@southneuhof/api/src/routes/(authenticated)/users/schema.ts'
-import { roles } from '../roles/roles.resource'
-import { activities } from '../../activities/activities.resource'
-import { recurringPlans } from '../../recurring-plans/recurring-plans.resource'
-import { rooms } from '../../rooms/rooms.resource'
+import { permissions } from '@/stores/permissions'
+import { statusCatalog } from '@/configs/statuses'
+import { defineResource, type ListFilters } from '@southneuhof/loom'
 import { appDisplayPresets } from '@/configs/display-presets'
 import { appInputPresets } from '@/configs/input-presets'
 import { appLabels } from '@/configs/labels'
-import { statusCatalog } from '@/configs/statuses'
-import { permissions } from '@/stores/permissions'
-import { usersActions } from './users.actions'
-import { createUserFormSchema, userRecordSchema, usersFilterDraftSchema, usersQuerySchema, userUpdateFormSchema } from './users.schema'
+import { api, collectionQueryFields } from '@/framework/api'
+import { userRoutes } from '@/framework/routeAccess'
+import { z } from 'zod/v4'
+import { createUserFormSchema, userUpdateFormSchema } from './users.schema'
 
-const userLabels = { ...appLabels, name: 'Nama', roleIds: 'Peran', password: 'Kata sandi' }
+const recordSchema = api.recordSchema('/users/detail/{id}')
+const loadDetail = api.record('/users/detail/{id}')
+const usersFilterSchema = z.object({
+  accountType: z.literal('tenant').optional(),
+  statusCode: recordSchema.shape.statusCode.optional(),
+  rent: z.enum(['unpaid', 'overdue', 'paid-late', 'no-unpaid']).optional(),
+})
+const querySchema = usersFilterSchema.extend({ ...collectionQueryFields, sort: z.enum(['name', 'email']).optional() })
+const usersFilterDraftSchema = z.object({
+  accountType: z.union([usersFilterSchema.shape.accountType, z.literal('')]).transform((value) => value || undefined),
+  statusCode: z.union([usersFilterSchema.shape.statusCode, z.literal('')]).transform((value) => value || undefined),
+  rent: z.union([usersFilterSchema.shape.rent, z.literal('')]).transform((value) => value || undefined),
+})
 
 const everyOption = { id: '', name: 'Semua' }
 const radio = { renderer: 'radio', initialValue: '' } as const
-const radioOptions = { pick: 'id', view: 'name', direction: 'column' } as const
+const radioOptions = { pick: 'id', view: 'name' } as const
 
-export const userFilters: ListFilters<(typeof usersQuerySchema)['_output'], (typeof usersFilterDraftSchema)['_input']> = {
+export const userFilters: ListFilters<(typeof querySchema)['_output'], (typeof usersFilterDraftSchema)['_input']> = {
   schema: usersFilterDraftSchema,
   fields: {
     accountType: {
@@ -38,6 +46,7 @@ export const userFilters: ListFilters<(typeof usersQuerySchema)['_output'], (typ
       visible: permissions().can('view-activities'),
       props: {
         ...radioOptions,
+        direction: 'column',
         data: [
           everyOption,
           { id: 'unpaid', name: 'Ada sewa belum lunas' },
@@ -56,87 +65,60 @@ export const userFilters: ListFilters<(typeof usersQuerySchema)['_output'], (typ
   }),
 }
 
-const usersTable = defineTable({
-  schema: userRecordSchema,
-  labels: userLabels,
-  columns: {
-    name: { sortable: true },
-    email: { sortable: true },
-    statusCode: { ...appDisplayPresets.statusCode, align: 'center' },
-    createdAt: { ...appDisplayPresets.createdAt, class: 'min-w-max whitespace-nowrap' },
-  },
-})
-
-const userDetail = defineDetail({
-  schema: userRecordSchema,
-  labels: userLabels,
-  fields: {
-    name: {},
-    email: {},
-    statusCode: appDisplayPresets.statusCode,
-    createdAt: appDisplayPresets.createdAt,
-    updatedAt: appDisplayPresets.updatedAt,
-  },
-})
-
-const userCreateForm = defineForm({
-  schema: createUserFormSchema,
-  labels: userLabels,
-  fields: {
-    name: appInputPresets.name,
-    email: appInputPresets.email,
-    password: { renderer: 'text', props: { type: 'password' } },
-    roleIds: {
-      renderer: 'checkbox-group',
-      props: {
-        load: roles.actions.list,
-        pick: 'id',
-        view: 'name',
-        searchParameters: { active: true },
-      },
-    },
-  },
-  submit: usersActions.create,
-})
-
-const userUpdateForm = defineForm({
-  schema: userUpdateFormSchema,
-  labels: userLabels,
-  fields: { name: appInputPresets.name, statusCode: appInputPresets.statusCode },
-})
+const loadRoleOptions = api.collection('/roles/list')
 
 export const users = defineResource({
   key: 'users',
-  identity: (record: { id: string }) => record.id,
+  identity: (record: NonNullable<Awaited<ReturnType<typeof loadDetail>>>) => record.id,
+  fields: {
+    name: { label: appLabels.name, input: appInputPresets.name },
+    email: { label: appLabels.email, input: appInputPresets.email },
+    statusCode: { label: appLabels.statusCode, display: appDisplayPresets.statusCode, input: appInputPresets.statusCode },
+    createdAt: { label: 'Created At', display: appDisplayPresets.createdAt },
+    updatedAt: { label: 'Updated At', display: appDisplayPresets.updatedAt },
+    password: { label: 'Password', input: { renderer: 'text', props: { type: 'password' } } },
+    roleIds: {
+      label: 'Roles',
+      input: {
+        renderer: 'checkbox-group',
+        props: {
+          source: { key: 'roles', operation: 'active-options', scope: { pageSize: 200 }, load: async (context) => (await loadRoleOptions(context)).data.filter((role) => role.active) },
+          pick: 'id',
+          view: 'name',
+        },
+      },
+    },
+  },
   list: {
-    permission: 'list-users',
-    route: { name: 'settings-users' },
-    table: { ...usersTable, load: usersActions.list },
+    ...userRoutes.list,
+    querySchema,
+    load: api.collection('/users/list'),
+    columns: {
+      name: { sortable: true },
+      email: { sortable: true },
+      statusCode: { align: 'center' },
+      createdAt: { class: 'min-w-max whitespace-nowrap' },
+    },
   },
   create: {
-    permission: 'create-users',
-    route: { name: 'settings-users-create' },
-    form: userCreateForm,
+    ...userRoutes.create,
+    schema: createUserFormSchema,
+    fields: ['name', 'email', 'password', 'roleIds'],
+    submit: (body: z.output<typeof createUserFormSchema>) => api.call('POST', '/users/create', { body }),
   },
   detail: {
-    permission: 'detail-users',
-    route: { name: 'settings-users-detail', params: (id) => ({ userId: String(id) }) },
+    ...userRoutes.detail,
     title: 'Detail pengguna',
-    detail: () => ({ ...userDetail, load: usersActions.detail }),
+    load: loadDetail,
+    fields: ['name', 'email', 'statusCode', 'createdAt', 'updatedAt'],
   },
   update: {
-    permission: 'update-users',
-    route: { name: 'settings-users-edit', params: (id) => ({ userId: String(id) }) },
-    afterSubmit: async () => {
-      await Promise.all([rooms.invalidate(), activities.invalidate(), recurringPlans.invalidate()])
-    },
-    form: ({ id }) => ({
-      ...userUpdateForm,
-      load: async (context) => {
-        const record = await usersActions.detail(context)
-        return record ? { name: record.name, statusCode: record.statusCode } : undefined
-      },
-      submit: (output: (typeof userUpdateFormSchema)['_output']) => usersActions.update(id, output),
-    }),
+    ...userRoutes.update,
+    invalidates: ['rooms', 'activities', 'recurring-plans', 'tenant-detector'],
+    schema: userUpdateFormSchema,
+    fields: ['name', 'statusCode'],
+    load: loadDetail,
+    toDraft: ({ name, statusCode }) => ({ name, statusCode }),
+    submit: (body: z.output<typeof userUpdateFormSchema>, { id }) => api.call('PATCH', '/users/update/{id}', { params: { path: { id } }, body }),
   },
 })

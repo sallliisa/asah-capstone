@@ -33,7 +33,7 @@ export const recurringPlanCreateSchema = recurringPlanInsertSchema.omit(omitted)
 export const recurringPlanUpdateSchema = createUpdateSchema(recurringPlans).omit(omitted).extend({ name: fields.name, startDate: fields.startDate, description: fields.description.removeDefault(), roomId: fields.roomId.removeDefault(), tenantId: fields.tenantId.removeDefault(), intervalCount: fields.intervalCount.removeDefault(), intervalUnit: fields.intervalUnit.removeDefault(), leadDays: fields.leadDays.removeDefault(), active: fields.active.removeDefault(), financialKind: fields.financialKind.removeDefault(), categoryId: fields.categoryId.removeDefault(), amount: fields.amount.removeDefault(), taskTarget: fields.taskTarget.removeDefault() }).partial()
 export const recurringPlanSelectSchema = createSelectSchema(recurringPlans).extend({ intervalUnit: intervalUnitSchema, financialKind: financialKindSchema, taskTarget: taskTargetSchema.nullable() })
 export const recurringPlanStateSchema = recurringPlanSelectSchema.superRefine(validatePlan)
-export const recurringPlanPublicSchema = recurringPlanSelectSchema.extend({ tenantName: z.string().nullable(), roomName: z.string().nullable(), categoryName: z.string() })
+export const recurringPlanPublicSchema = recurringPlanSelectSchema.extend({ effectiveTaskTarget: taskTargetSchema, tenantName: z.string().nullable(), roomName: z.string().nullable(), categoryName: z.string() })
 
 export const upcomingPlanSchema = z.object({
   planId: z.string(), name: z.string(), roomName: z.string().nullable(), tenantName: z.string().nullable(), categoryName: z.string(),

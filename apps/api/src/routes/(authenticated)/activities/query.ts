@@ -6,7 +6,7 @@ import { financialKindSchema, paymentStatusSchema, workStatusSchema } from './sc
 
 export const activityQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
-  limit: z.coerce.number().int().positive().max(1000).default(10),
+  pageSize: z.coerce.number().int().positive().max(200).default(10),
   search: z.string().optional(),
   sort: z.enum(['name', 'dueDate', 'occurrenceDate', 'paymentDate', 'amount', 'createdAt']).default('createdAt'),
   order: z.enum(['asc', 'desc']).default('desc'),

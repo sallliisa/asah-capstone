@@ -23,7 +23,7 @@
 }
 
 :root [data-tenant-grade] {
-  @apply border border-outline-variant;
+  border: 1px solid var(--md-sys-color-outline-variant);
   background-color: var(--tenant-grade-fill);
   color: #1c1b19;
 }

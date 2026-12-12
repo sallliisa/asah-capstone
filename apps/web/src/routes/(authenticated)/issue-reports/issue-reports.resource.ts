@@ -1,103 +1,78 @@
-import { defineDetail, defineForm, defineResource, defineTable } from '@southneuhof/loom'
-import { issueReportCreateSchema, issueReportPublicSchema, issueReportStatusSchema, issueReportUpdateSchema } from '@southneuhof/api/src/routes/(authenticated)/issue-reports/schema.ts'
+import { defineResource, type FormFieldContext } from '@southneuhof/loom'
+import { z } from 'zod/v4'
 import { appDisplayPresets } from '@/configs/display-presets'
 import { appInputPresets } from '@/configs/input-presets'
+import { api, collectionQueryFields } from '@/framework/api'
+import { issueReportRoutes } from '@/framework/routeAccess'
 import { permissions } from '@/stores/permissions'
-import { issueReportActions } from './issue-reports.actions'
 
-const labels = {
-  title: 'Issue',
-  roomName: 'Room',
-  roomId: 'Room',
-  reporterName: 'Reported by',
-  status: 'Status',
-  activityName: 'Corrective repair',
-  activityId: 'Corrective repair',
-  createdAt: 'Reported at',
-}
-
+const recordSchema = api.recordSchema('/issue-reports/detail/{id}')
+const createSchema = api.bodySchema('POST', '/issue-reports/create')
+const loadDetail = api.record('/issue-reports/detail/{id}')
+const updateSchema = api.bodySchema('PATCH', '/issue-reports/update/{id}')
+const loadRepairs = api.collection('/issue-reports/repair-activities')
+const canLink = () => permissions().can(api.permission('GET', '/activities/list'))
 const statusOptions = {
   open: { label: 'Open', color: 'info' },
   in_progress: { label: 'In progress', color: 'warning' },
   resolved: { label: 'Resolved', color: 'success' },
 } as const
-const statusDisplay = { renderer: 'chip', props: { options: statusOptions } } as const
-const statusChoices = issueReportStatusSchema.options.map((id) => ({ id, name: statusOptions[id].label }))
-
-const table = defineTable({
-  schema: issueReportPublicSchema,
-  labels,
-  columns: {
-    title: {},
-    roomName: {},
-    reporterName: {},
-    status: statusDisplay,
-    createdAt: appDisplayPresets.createdAt,
-  },
-})
-
-const detail = defineDetail({
-  schema: issueReportPublicSchema,
-  labels,
-  fields: {
-    title: {},
-    roomName: {},
-    reporterName: {},
-    status: statusDisplay,
-    description: {},
-    createdAt: appDisplayPresets.createdAt,
-  },
-})
-
-const createForm = defineForm({
-  schema: issueReportCreateSchema,
-  labels,
-  fields: {
-    roomId: { renderer: 'select', props: { load: issueReportActions.rooms, pick: 'id', view: 'name' } },
-    title: appInputPresets.title,
-    description: appInputPresets.description,
-  },
-})
-
-const routeParams = (id: string) => ({ reportId: id })
+const statusChoices = Object.entries(statusOptions).map(([id, { label }]) => ({ id, name: label }))
 
 export const issueReports = defineResource({
   key: 'issue-reports',
-  identity: (record: { id: string }) => record.id,
-  list: { permission: 'view-issue-reports', route: { name: 'issue-reports' }, table: { ...table, load: issueReportActions.list } },
+  identity: (record: z.output<typeof recordSchema>) => record.id,
+  fields: {
+    title: { label: 'Issue', input: appInputPresets.title },
+    description: { label: 'Description', input: appInputPresets.description },
+    roomName: { label: 'Room' },
+    roomId: {
+      label: 'Room',
+      input: {
+        renderer: 'select',
+        props: { source: { key: 'rooms', operation: 'issue-report-options', load: api.collection('/issue-reports/rooms') }, pick: 'id', view: 'name' },
+      },
+    },
+    reporterName: { label: 'Reported by' },
+    status: {
+      label: 'Status',
+      display: { renderer: 'chip', props: { options: statusOptions } },
+      input: { renderer: 'radio', props: { data: statusChoices, pick: 'id', view: 'name' } },
+    },
+    activityId: { label: 'Corrective repair' },
+    createdAt: { label: 'Reported at', display: appDisplayPresets.createdAt },
+  },
+  list: {
+    ...issueReportRoutes.list,
+    querySchema: z.object({ ...collectionQueryFields, status: updateSchema.shape.status.optional() }),
+    load: api.collection('/issue-reports/list'),
+    columns: ['title', 'roomName', 'reporterName', 'status', 'createdAt'],
+  },
   create: {
-    permission: 'create-issue-reports',
-    route: { name: 'issue-reports-create' },
-    form: { ...createForm, submit: issueReportActions.create },
+    ...issueReportRoutes.create,
+    schema: createSchema,
+    fields: ['roomId', 'title', 'description'],
+    submit: (body: z.output<typeof createSchema>) => api.call('POST', '/issue-reports/create', { body }),
   },
   detail: {
-    permission: 'view-issue-reports',
-    route: { name: 'issue-reports-detail', params: routeParams },
+    ...issueReportRoutes.detail,
     title: 'Issue Report',
-    detail: () => ({ ...detail, load: issueReportActions.detail }),
+    load: loadDetail,
+    fields: ['title', 'roomName', 'reporterName', 'status', 'description', 'createdAt'],
   },
   update: {
-    permission: 'manage-issue-reports',
-    route: { name: 'issue-reports-edit', params: routeParams },
-    load: issueReportActions.detail,
-    form: ({ id, record }) => {
-      const canLink = permissions().can('view-activities')
-      return {
-        ...defineForm({
-          schema: issueReportUpdateSchema,
-          labels,
-          fields: {
-            status: { renderer: 'radio', props: { data: statusChoices, pick: 'id', view: 'name' } },
-            activityId: {
-              renderer: 'select',
-              visible: canLink,
-              props: { load: issueReportActions['repair-activities'], searchParameters: { reportId: id }, pick: 'id', view: 'name', clearable: true },
-            },
-          },
-        }),
-        initialData: { status: record.status, ...(canLink && { activityId: record.activityId }) },
-        submit: (input: (typeof issueReportUpdateSchema)['_output']) => issueReportActions.update(id, input),
-      }
+    ...issueReportRoutes.update,
+    schema: updateSchema,
+    fields: {
+      status: {},
+      activityId: ({ context }: FormFieldContext<z.input<typeof updateSchema>, { reportId: string }>) => ({
+        renderer: 'select',
+        visible: canLink(),
+        props: { source: { key: 'activities', operation: 'corrective-repairs', scope: { reportId: context.reportId }, load: loadRepairs }, pick: 'id', view: 'name', clearable: true },
+      }),
     },
+    load: loadDetail,
+    toDraft: ({ status, activityId }) => ({ status, ...(canLink() && { activityId }) }),
+    submit: (body: z.output<typeof updateSchema>, { id }) => api.call('PATCH', '/issue-reports/update/{id}', { params: { path: { id } }, body }),
   },
 })

@@ -2,20 +2,16 @@
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import type { ChartConfiguration } from 'chart.js'
-import type { z } from 'zod/v4'
-import type { activityDashboardQuerySchema } from '@southneuhof/api/src/routes/(authenticated)/activities/schema.ts'
-import { useCollection } from '@southneuhof/loom'
-import Button from '@southneuhof/loom/components/base/Button.vue'
-import Card from '@southneuhof/loom/components/base/Card.vue'
-import DateInput from '@southneuhof/loom/components/inputs/DateInput.vue'
-import SelectInput from '@southneuhof/loom/components/inputs/SelectInput.vue'
-import Tabs from '@southneuhof/loom/components/composites/Tabs.vue'
-import { activitiesActions } from '../activities/activities.actions'
+import { DateInput, SelectInput, ViewTabs, useCollection } from '@southneuhof/loom'
+import { Button, Card } from '@southneuhof/loom-m3-vue'
+import { api } from '@/framework/api'
+import type { paths } from '@/api/schema'
+import { activityRoomSource } from '../activities/activities.resource'
 import { activityToday } from '../activities/activities.schema'
 import DashboardChart from './DashboardChart.vue'
-import { loadDashboardCash } from './dashboard.actions'
+const loadDashboardCash = api.collection('/activities/dashboard')
 
-type CashQuery = z.output<typeof activityDashboardQuerySchema>
+type CashQuery = NonNullable<paths['/activities/dashboard']['get']['parameters']['query']>
 type Snapshot = Awaited<ReturnType<typeof loadDashboardCash>>['data'][number]
 const today = ref(activityToday())
 const monthStart = computed(() => `${today.value.slice(0, 7)}-01`)
@@ -49,8 +45,7 @@ const query = computed<CashQuery>(() => ({
 }))
 
 const { records, loading, error, refresh } = useCollection(() => ({
-  ...(dateError.value ? { data: [] } : { load: loadDashboardCash }),
-  resource: 'activities',
+  ...(dateError.value ? { data: [] } : { source: { key: 'activities', operation: 'operational-dashboard', load: loadDashboardCash } }),
   namespace: 'operational-dashboard',
   query: query.value,
 }))
@@ -83,7 +78,9 @@ const charts = computed(() => {
   const data = snapshot.value
   if (!data) return []
   const dates = data.daily.map((day) => day.date)
-  const options = { scales: { x: { ticks: { maxTicksLimit: 8, maxRotation: 0, callback: (value: string | number) => dates[Number(value)]?.slice(5) } }, y: { ticks: { callback: compact } } } }
+  const options = {
+    scales: { x: { ticks: { maxTicksLimit: 8, autoSkipPadding: 14, maxRotation: 0, callback: (value: string | number) => dates[Number(value)]?.slice(5) } }, y: { ticks: { callback: compact } } },
+  }
   const hasPayments = data.daily.some((day) => day.income || day.expenses)
   const biggestCategory = data.expensesByCategory[0]
   const biggestRoom = data.expensesByRoom[0]
@@ -123,7 +120,7 @@ const charts = computed(() => {
     {
       label: 'Pengeluaran per kategori',
       title: 'Pengeluaran lunas menurut kategori',
-      summary: biggestCategory ? `Pengeluaran terbesar ada di kategori ${biggestCategory.name}, sebesar ${money.format(biggestCategory.amount)}.` : 'Belum ada pengeluaran lunas pada periode ini.',
+      summary: biggestCategory ? `Terbesar di kategori ${biggestCategory.name} (${money.format(biggestCategory.amount)}).` : 'Belum ada pengeluaran lunas pada periode ini.',
       empty: !biggestCategory,
       configuration: {
         type: 'doughnut',
@@ -136,7 +133,7 @@ const charts = computed(() => {
     {
       label: 'Pengeluaran per kamar',
       title: 'Pengeluaran lunas menurut kamar',
-      summary: biggestRoom ? `Pengeluaran terbesar ada di ${biggestRoom.name}, sebesar ${money.format(biggestRoom.amount)}.` : 'Belum ada pengeluaran lunas pada periode ini.',
+      summary: biggestRoom ? `Terbesar di kamar ${biggestRoom.name} (${money.format(biggestRoom.amount)}).` : 'Belum ada pengeluaran lunas pada periode ini.',
       empty: !biggestRoom,
       configuration: {
         type: 'bar',
@@ -170,14 +167,14 @@ onBeforeUnmount(() => clearInterval(interval))
 
 <template>
   <section aria-labelledby="cash-heading" class="min-w-0">
-    <Card variant="outlined" color="surfaceContainerLowest" class="gap-3 p-3 sm:p-4">
+    <Card variant="outlined" class="bg-surface-container gap-3 p-3 sm:p-4">
       <h2 id="cash-heading" class="text-base font-semibold sm:text-lg">Arus kas</h2>
       <div class="cash-filters">
         <DateInput v-model="startInput" label="Tanggal awal" locale="id-ID" :error="startInputError" @validation:error="startInputError = $event" />
         <DateInput v-model="endInput" label="Tanggal akhir" locale="id-ID" :error="endInputError || (startInputError ? undefined : dateError)" @validation:error="endInputError = $event" />
         <SelectInput
           label="Kamar"
-          :load="activitiesActions.rooms"
+          :source="activityRoomSource"
           pick="id"
           view="name"
           placeholder="Semua kamar"
@@ -191,7 +188,7 @@ onBeforeUnmount(() => clearInterval(interval))
       </p>
       <p v-else-if="loading && !snapshot" role="status" class="text-sm text-on-surface-variant">Memuat arus kas…</p>
       <template v-if="snapshot">
-        <dl class="grid grid-cols-3 gap-2 border-y border-outline-variant py-2">
+        <dl class="cash-totals grid gap-2 border-y border-outline-variant py-2">
           <div v-for="metric in metrics" :key="metric.field" class="min-w-0">
             <dt class="text-xs font-medium text-on-surface-variant">{{ metric.label }}</dt>
             <dd class="mt-0.5 text-sm font-semibold tabular-nums sm:text-lg">
@@ -205,7 +202,7 @@ onBeforeUnmount(() => clearInterval(interval))
             </dd>
           </div>
         </dl>
-        <Tabs v-model="selectedChart" label="Grafik arus kas" variant="tonal" :items="chartOptions" />
+        <ViewTabs v-model="selectedChart" label="Grafik arus kas" :items="chartOptions" />
         <template v-if="chart">
           <p v-if="chart.summary" aria-live="polite" class="text-sm text-on-surface-variant">{{ chart.summary }}</p>
           <div v-if="!chart.empty" class="flex h-56 min-w-0 sm:h-64">
@@ -218,14 +215,54 @@ onBeforeUnmount(() => clearInterval(interval))
 </template>
 
 <style scoped>
+section :deep([data-slot='tabs-indicator']) {
+  display: none;
+}
+@container (max-width: 44rem) {
+  section :deep([data-slot='tabs-list']) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  section :deep([data-slot='tabs-trigger']) {
+    min-width: 0;
+    min-height: 2.75rem;
+    white-space: normal;
+    padding-inline: 0.375rem;
+  }
+}
+.cash-filters :deep([data-slot='date-picker']),
+.cash-filters :deep([data-slot='date-picker'] [data-slot='popover-anchor']) {
+  min-width: 0;
+  width: 100%;
+}
+@container (max-width: 22rem) {
+  .cash-filters :deep([data-slot='text-field-container']) {
+    padding-inline: 0.5rem;
+  }
+}
+.cash-totals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@container (max-width: 32rem) {
+  .cash-totals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cash-totals > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+}
 .cash-filters {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
-@container (min-width: 34rem) {
+@container (min-width: 54rem) {
   .cash-filters {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.75fr);
   }
 }
 </style>

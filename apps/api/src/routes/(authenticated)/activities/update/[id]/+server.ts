@@ -1,30 +1,31 @@
+import { z } from 'zod/v4'
 import { validateTenant } from '../../../../../tenant-reference'
 import { validateActivityCategory } from '../../../activity-categories/references'
 import { defineRoute, notFound, validationError } from '@southneuhof/sprindle'
 import { eq } from 'drizzle-orm'
 import { getDb } from '../../../../../db'
 import { requireOrgIdentity, requirePathParam, requirePermission } from '../../../../../identity'
-import { readJsonBody } from '../../../../../request-body'
 import { validateRoom } from '../../../../../room-reference'
 import { activities, activityTenantAttributionChanges } from '../../activities.table'
 import { businessDate } from '../../dates'
 import { presentActivity, readActivityLabels } from '../../projection'
-import { activityEditSchema, activityStateSchema } from '../../schema'
+import { activityEditSchema, activityPublicSchema, activityStateSchema } from '../../schema'
 
 export const PATCH = defineRoute({
-  authorize: requirePermission('update-activities'),
-  openapi: { requestBody: activityEditSchema },
+  ...requirePermission('update-activities'),
+  input: activityEditSchema,
+  response: z.object({ data: activityPublicSchema }),
   action: async (args) => {
-    const { tenantNote, ...values } = activityEditSchema.parse(await readJsonBody(args.c))
+    const { tenantNote, ...values } = args.input
     const actor = await requireOrgIdentity(args)
     const where = eq(activities.id, requirePathParam(args, 'id'))
     const record = await getDb().transaction(async (tx) => {
       const original = (await tx.select().from(activities).where(where).for('update'))[0]
       if (!original) throw notFound()
       if (!original.dueDate && (values.dueDate !== undefined || values.taskTarget !== undefined))
-        throw validationError([{ field: 'dueDate', message: 'Use Schedule once to create a scheduled task.' }])
+        throw validationError([{ path: ['dueDate'], message: 'Use Schedule once to create a scheduled task.' }])
       const tenantChanged = values.tenantId !== undefined && values.tenantId !== original.tenantId
-      if (tenantChanged) await requirePermission('view-users')(args)
+      if (tenantChanged) await requirePermission('view-users').authorize(args)
       const issues = (await Promise.all([
         tenantChanged ? validateTenant(values.tenantId) : undefined,
         values.roomId !== undefined && values.roomId !== original.roomId ? validateRoom(values.roomId) : undefined,

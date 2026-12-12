@@ -9,5 +9,5 @@ const reportId = computed(() => route.params.reportId)
 </script>
 
 <template>
-  <FormView v-bind="issueReports.update({ id: reportId })" title="Perbarui laporan kendala" />
+  <FormView :resource="issueReports" mode="edit" :id="reportId" :context="{ reportId }" title="Perbarui laporan kendala" />
 </template>

@@ -1,6 +1,35 @@
-import { defineScope } from '@southneuhof/sprindle'
-import { storedAssetModel } from '../../../storage/assets'
+import { and, eq, exists, lt, ne, notExists } from 'drizzle-orm'
+import { getDb } from '../../../db'
+import { hasTenantHistory } from '../../../tenant-reference'
+import { activities } from '../activities/activities.table'
+import { businessDate } from '../activities/dates'
+import { activityDueDate } from '../activities/query'
+import { defineScope, listQuery } from '@southneuhof/sprindle'
+import { projectImage } from '../../../storage/assets'
 import { user } from './users.entity'
-import { userPublicSchema } from './schema'
+import { userPublicSchema, usersFilterSchema } from './schema'
+import { users } from './users.table'
 
-export default defineScope({ entity: user, enrich: storedAssetModel(userPublicSchema) })
+const query = listQuery(usersFilterSchema.shape)
+
+function listWhere({ rent, accountType }: ReturnType<typeof query.parse>) {
+  const matchingRent = rent ? getDb().select({ id: activities.id }).from(activities).where(and(
+    eq(activities.tenantId, users.id),
+    eq(activities.categoryId, 'activity-category-room-rent'),
+    eq(activities.financialKind, 'income'),
+    ne(activities.workStatus, 'cancelled'),
+    eq(activities.paymentStatus, rent === 'paid-late' ? 'settled' : 'draft'),
+    rent === 'overdue' ? lt(activityDueDate, businessDate()) : undefined,
+    rent === 'paid-late' ? lt(activityDueDate, activities.paymentDate) : undefined,
+  )) : undefined
+  return and(
+    accountType || rent ? hasTenantHistory : undefined,
+    matchingRent ? (rent === 'no-unpaid' ? notExists(matchingRent) : exists(matchingRent)) : undefined,
+  )
+}
+
+export default defineScope({
+  entity: user,
+  read: { query, listWhere, searchColumns: [users.name, users.email], defaultSort: { column: users.name, order: 'asc' } },
+  enrich: { schema: userPublicSchema, run: projectImage },
+})

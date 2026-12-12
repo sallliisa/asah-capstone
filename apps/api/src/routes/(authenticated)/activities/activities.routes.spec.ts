@@ -105,11 +105,11 @@ describe('Activities', () => {
     }
     await createActivity(manager.cookie, { name: `${prefix} totals cleaning` })
     const query = `search=${encodeURIComponent(`${prefix} totals`)}&financialOnly=true`
-    expect(summarySchema.parse(await (await request(`summary?${query}&limit=1&page=2`, 'GET', manager.cookie)).json()).data[0]).toEqual({ income: 1000000, expenses: 250000, net: 750000, draftCount: 2 })
+    expect(summarySchema.parse(await (await request(`summary?${query}&pageSize=1&page=2`, 'GET', manager.cookie)).json()).data[0]).toEqual({ income: 1000000, expenses: 250000, net: 750000, draftCount: 2 })
     const listResponse = await request(`list?${query}&paymentStatus=settled&sort=amount&order=desc`, 'GET', manager.cookie)
     expect(listResponse.status).toBe(200)
-    const list = z.object({ data: z.array(activityPublicSchema), total: z.number() }).parse(await listResponse.json())
-    expect(list.total).toBe(2)
+    const list = z.object({ data: z.array(activityPublicSchema), meta: z.object({ total: z.number() }) }).parse(await listResponse.json())
+    expect(list.meta.total).toBe(2)
     expect(list.data.map((row) => row.id)).toEqual([income.id, expense.id])
     expect(summarySchema.parse(await (await request(`summary?${query}&paymentFrom=2030-02-02&paymentTo=2030-02-02&financialKind=expense&categoryId=activity-category-general`, 'GET', manager.cookie)).json()).data[0]).toEqual({ income: 0, expenses: 250000, net: -250000, draftCount: 0 })
     expect((await request(`list?${query}&paymentFrom=2030-03-01&paymentTo=2030-02-01`, 'GET', manager.cookie)).status).toBe(400)

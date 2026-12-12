@@ -1,40 +1,38 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useCollection, type CollectionLoadContext } from '@southneuhof/loom'
-import Button from '@southneuhof/loom/components/base/Button.vue'
-import Card from '@southneuhof/loom/components/base/Card.vue'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import Popover from '@southneuhof/loom/components/base/Popover.vue'
-import { resourceCan } from '@/framework/access'
+import { useCollection, useResource, Icon, type CollectionLoadContext } from '@southneuhof/loom'
+import { Button, Card, Popover, PopoverContent, PopoverTrigger } from '@southneuhof/loom-m3-vue'
+import { api } from '@/framework/api'
 import { permissions } from '@/stores/permissions'
 import { activities } from '../activities/activities.resource'
-import { recurringPlansActions } from '../recurring-plans/recurring-plans.actions'
 import { recurringPlans } from '../recurring-plans/recurring-plans.resource'
-import { roomsActions } from '../rooms/rooms.actions'
 import { rooms } from '../rooms/rooms.resource'
 import TenantGradeChip from '../tenant-detector/TenantGradeChip.vue'
 import { isTenantGrade, tenantGradeLabels } from '../tenant-detector/grade-display'
-import { loadTenantPriorities } from '../tenant-detector/tenant-detector.actions'
 import DashboardCash from './DashboardCash.vue'
 import DashboardRoom from './DashboardRoom.vue'
-import { loadDashboardCash } from './dashboard.actions'
 
-type Room = Awaited<ReturnType<typeof roomsActions.list>>['data'][number]
+const listRooms = api.collection('/rooms/list')
+const loadTenantPriorities = api.collection('/tenant-detector/list')
+const loadDashboardCash = api.collection('/activities/dashboard')
+const upcoming = api.collection('/recurring-plans/upcoming')
+
+type Room = Awaited<ReturnType<typeof listRooms>>['data'][number]
 type TenantPriority = Awaited<ReturnType<typeof loadTenantPriorities>>['data'][number]
 type TenantPrediction = NonNullable<TenantPriority['prediction']>
 
 const access = permissions()
-const canRooms = resourceCan(rooms)
-const canActivities = resourceCan(activities)
-const canPlans = resourceCan(recurringPlans)
+const { can: canRooms } = useResource(rooms)
+const { can: canActivities } = useResource(activities)
+const { can: canPlans } = useResource(recurringPlans)
 const canAssess = computed(() => canRooms('list') && access.can('view-users') && access.can('view-activities'))
 
 async function loadRooms(context: CollectionLoadContext) {
   const records: Room[] = []
   let page = 1
   while (true) {
-    const result = await roomsActions.list({ ...context, query: { page, limit: 100, sort_by: 'roomCode', sort: 'asc' } })
+    const result = await listRooms({ ...context, query: { page, pageSize: 100, sort: 'roomCode', order: 'asc' } })
     records.push(...result.data)
     if (!result.data.length || records.length >= (result.meta?.total ?? records.length)) break
     page += 1
@@ -48,8 +46,7 @@ const {
   error: roomsError,
   refresh: refreshRooms,
 } = useCollection(() => ({
-  ...(canRooms('list') ? { load: loadRooms } : { data: [] }),
-  resource: 'rooms',
+  ...(canRooms('list') ? { source: { key: 'rooms', operation: 'room-map', load: loadRooms } } : { data: [] }),
   namespace: 'room-map',
 }))
 const {
@@ -58,8 +55,7 @@ const {
   error: prioritiesError,
   refresh: refreshPriorities,
 } = useCollection(() => ({
-  ...(canAssess.value ? { load: loadTenantPriorities } : { data: [] }),
-  resource: 'tenant-detector',
+  ...(canAssess.value ? { source: { key: 'tenant-detector', operation: 'dashboard-priorities', load: loadTenantPriorities } } : { data: [] }),
   namespace: 'dashboard-priorities',
 }))
 const {
@@ -68,8 +64,7 @@ const {
   error: cashError,
   refresh: refreshCash,
 } = useCollection(() => ({
-  ...(canActivities('list') ? { load: loadDashboardCash } : { data: [] }),
-  resource: 'activities',
+  ...(canActivities('list') ? { source: { key: 'activities', operation: 'operational-dashboard', load: loadDashboardCash } } : { data: [] }),
   namespace: 'operational-dashboard',
   query: { period: 'this-month' },
 }))
@@ -79,8 +74,7 @@ const {
   error: plansError,
   refresh: refreshPlans,
 } = useCollection(() => ({
-  ...(canPlans('list') ? { load: recurringPlansActions.upcoming } : { data: [] }),
-  resource: 'recurring-plans',
+  ...(canPlans('list') ? { source: { key: 'recurring-plans', operation: 'dashboard-upcoming', load: upcoming } } : { data: [] }),
   namespace: 'dashboard-upcoming',
   query: {},
 }))
@@ -205,7 +199,7 @@ onBeforeUnmount(() => clearInterval(interval))
       </header>
       <div class="dashboard-grid">
         <section v-if="canRooms('list')" aria-labelledby="occupancy-heading" class="occupancy-section min-w-0">
-          <Card variant="outlined" color="surfaceContainerLowest" class="overview-card gap-2 p-3 sm:p-4">
+          <Card variant="outlined" class="bg-surface-container overview-card gap-2 p-3 sm:p-4">
             <div class="section-heading">
               <h2 id="occupancy-heading">Hunian kamar</h2>
               <RouterLink :to="{ name: 'rooms' }" class="dashboard-link">
@@ -221,8 +215,8 @@ onBeforeUnmount(() => clearInterval(interval))
               <div class="occupancy-content">
                 <ul id="room-map" class="room-map" aria-label="Kamar">
                   <li v-for="room in roomMap" :key="room.id" class="min-w-0">
-                    <Popover content-class="w-56 gap-2 p-3 shadow-elevation-2">
-                      <template #trigger>
+                    <Popover>
+                      <PopoverTrigger as-child>
                         <Button
                           type="button"
                           variant="outlined"
@@ -233,8 +227,8 @@ onBeforeUnmount(() => clearInterval(interval))
                           <span class="sr-only">Kamar </span><span class="room-number">{{ room.roomCode }}</span
                           ><span class="sr-only">, {{ roomStatusLabels[room.status] }}</span>
                         </Button>
-                      </template>
-                      <template #content>
+                      </PopoverTrigger>
+                      <PopoverContent class="w-56 gap-2 p-3">
                         <p class="font-semibold">Kamar {{ room.roomCode }}</p>
                         <p v-if="room.occupantName" class="text-sm">{{ room.occupantName }}</p>
                         <TenantGradeChip v-if="room.prediction?.grade" :grade="room.prediction.grade" />
@@ -250,7 +244,7 @@ onBeforeUnmount(() => clearInterval(interval))
                         <RouterLink v-if="canRooms('detail')" :to="{ name: 'rooms-detail', params: { roomId: room.id } }" class="dashboard-link self-start">
                           Detail kamar <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
                         </RouterLink>
-                      </template>
+                      </PopoverContent>
                     </Popover>
                   </li>
                 </ul>
@@ -302,13 +296,13 @@ onBeforeUnmount(() => clearInterval(interval))
         </section>
 
         <section v-if="canActivities('list')" aria-labelledby="work-heading" class="min-w-0">
-          <Card variant="outlined" color="surfaceContainerLowest" class="overview-card agenda-card h-full gap-2 p-3 sm:p-4">
+          <Card variant="outlined" class="bg-surface-container overview-card agenda-card h-full gap-2 p-3 sm:p-4">
             <div class="section-heading">
               <h2 id="work-heading">
                 Tugas terbuka <span v-if="snapshot" class="task-count">({{ snapshot.attention.total }})</span>
               </h2>
               <RouterLink
-                :to="{ name: 'activities', query: { 'activities.openTasks': 'true', 'activities.currentTenancies': 'true', 'activities.sort_by': 'dueDate', 'activities.sort': 'asc' } }"
+                :to="{ name: 'activities', query: { 'activities.openTasks': 'true', 'activities.currentTenancies': 'true', 'activities.sort': 'dueDate', 'activities.order': 'asc' } }"
                 class="dashboard-link"
               >
                 Semua tugas <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
@@ -340,11 +334,11 @@ onBeforeUnmount(() => clearInterval(interval))
         </section>
 
         <section v-if="hasWork" aria-labelledby="schedule-heading" class="schedule-section min-w-0">
-          <Card variant="outlined" color="surfaceContainerLowest" class="overview-card agenda-card h-full gap-2 p-3 sm:p-4">
+          <Card variant="outlined" class="bg-surface-container overview-card agenda-card h-full gap-2 p-3 sm:p-4">
             <div class="section-heading">
               <h2 id="schedule-heading">Jadwal mendatang</h2>
               <RouterLink v-if="canPlans('list')" :to="{ name: 'recurring-plans' }" class="dashboard-link">
-                Semua jadwal berulang <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
+                Jadwal berulang <span aria-hidden="true" class="inline-flex"><Icon name="arrow-right" size="sm" /></span>
               </RouterLink>
             </div>
             <div class="schedule-grid">
@@ -378,7 +372,7 @@ onBeforeUnmount(() => clearInterval(interval))
                     </p>
                   </li>
                 </ul>
-                <p v-else class="state">Tidak ada jadwal berulang dalam 7 hari ke depan.</p>
+                <p v-else class="state">Tidak ada jadwal.</p>
               </div>
             </div>
           </Card>
@@ -392,6 +386,7 @@ onBeforeUnmount(() => clearInterval(interval))
 </template>
 
 <style scoped>
+@reference "../../../assets/main.css";
 .property-dashboard {
   display: grid;
   gap: 1rem;
@@ -520,7 +515,7 @@ onBeforeUnmount(() => clearInterval(interval))
   @apply text-sm font-normal tabular-nums text-on-surface-variant;
 }
 .agenda-card {
-  --agenda-list-max: 5rem;
+  --agenda-list-max: 8rem;
 }
 .agenda-list {
   @apply divide-y divide-outline-variant overflow-y-auto px-1 text-sm;
@@ -553,7 +548,7 @@ onBeforeUnmount(() => clearInterval(interval))
 .schedule-window {
   @apply font-normal text-on-surface-variant;
 }
-@container (min-width: 20rem) {
+@container (min-width: 28rem) {
   .schedule-grid:has(> div + div) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -597,7 +592,7 @@ onBeforeUnmount(() => clearInterval(interval))
     align-self: stretch;
     min-width: 0;
     padding-inline-start: 1rem;
-    border-inline-start: 1px solid rgb(var(--md-sys-color-outline-variant));
+    border-inline-start: 1px solid var(--md-sys-color-outline-variant);
   }
   .clear-follow-up {
     display: none;
@@ -646,14 +641,8 @@ onBeforeUnmount(() => clearInterval(interval))
   .legend-button {
     @apply gap-1 px-0.5;
   }
-  .agenda-card {
-    --agenda-list-max: 4rem;
-  }
   .agenda-list li {
     padding-block: 0.25rem;
-  }
-  .schedule-grid .agenda-list li {
-    flex-direction: column;
   }
 }
 </style>

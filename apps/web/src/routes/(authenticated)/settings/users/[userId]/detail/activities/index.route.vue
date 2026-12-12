@@ -1,14 +1,13 @@
-<route>{ "meta": { "permission": "view-activities" } }</route>
 <script setup lang="ts">
-import { computed } from 'vue'
+import { activityRoutes } from '@/framework/routeAccess'
 import { useRoute } from 'vue-router'
 import { ListView } from '@southneuhof/loom'
 import { activities } from '../../../../../activities/activities.resource'
 
 const route = useRoute('settings-users-detail-activities')
-const list = computed(() => activities.list({ searchParameters: { tenantId: String(route.params.userId) } }))
+definePage({ meta: { permission: activityRoutes.list.permission } })
 </script>
 
 <template>
-  <ListView v-bind="list" title="Riwayat kegiatan" />
+  <ListView :resource="activities" :scope="{ tenantId: route.params.userId }" title="Riwayat kegiatan" />
 </template>

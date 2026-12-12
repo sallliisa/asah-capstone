@@ -9,5 +9,5 @@ const roomTypeId = computed(() => route.params.roomTypeId)
 </script>
 
 <template>
-  <DetailView v-bind="roomTypes.detail({ id: roomTypeId })" />
+  <DetailView :resource="roomTypes" :id="roomTypeId" />
 </template>

@@ -10,5 +10,4 @@ if (process.env.CARTA_MIGRATE_ON_BUILD === 'true') {
   if (process.env.VERCEL_ENV !== 'production') throw new Error('Production migrations require a production deployment.')
   run(['run', 'db:migrate'])
 }
-run(['run', 'type-check'])
-run(['run', 'routes:compile', '.sprindle-vercel/routes.mjs'])
+run(['run', 'build'])

@@ -1,21 +1,18 @@
 <script setup lang="ts">
 import { useCollection } from '@southneuhof/loom'
-import Button from '@southneuhof/loom/components/base/Button.vue'
-import Card from '@southneuhof/loom/components/base/Card.vue'
+import { Button, Card } from '@southneuhof/loom-m3-vue'
 import { formatDateTime } from '@southneuhof/utilities/format'
-import { activities } from './activities.resource'
+import { api } from '@/framework/api'
 
 const props = defineProps<{ activityId: string }>()
 const { records, loading, error, refresh } = useCollection(() => ({
-  load: activities.actions.attributions,
-  namespace: 'tenant-attributions',
+  source: { key: 'activities', operation: 'tenant-attributions', scope: { activityId: props.activityId }, load: api.collection('/activities/attributions') },
   query: {},
-  searchParameters: { activityId: props.activityId },
 }))
 </script>
 
 <template>
-  <Card variant="outlined" color="surfaceContainer" class="min-w-0 p-0">
+  <Card v-if="records.length || loading || error" variant="outlined" class="bg-surface-container min-w-0 p-0">
     <section aria-labelledby="tenant-changes-heading" class="flex min-w-0 flex-col gap-2 p-4 sm:p-5">
       <h2 id="tenant-changes-heading" class="text-lg font-semibold">Tenant changes</h2>
       <div v-if="error" class="flex flex-wrap items-center gap-2">
@@ -35,7 +32,6 @@ const { records, loading, error, refresh } = useCollection(() => ({
         </li>
       </ol>
       <p v-else-if="loading" role="status" class="text-sm text-on-surface-variant">Loading tenant changes…</p>
-      <p v-else-if="!error" class="text-sm text-on-surface-variant">No tenant changes yet.</p>
     </section>
   </Card>
 </template>

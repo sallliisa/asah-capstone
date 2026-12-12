@@ -13,7 +13,7 @@ function render() {
   chart?.destroy()
   if (!canvas.value) return
   const style = getComputedStyle(document.documentElement)
-  const text = `rgb(${style.getPropertyValue('--md-sys-color-on-surface')})`
+  const text = style.getPropertyValue('--md-sys-color-on-surface').trim()
   const scales = props.configuration.options?.scales
   const themedScales = scales
     ? Object.fromEntries(
@@ -22,7 +22,7 @@ function render() {
           {
             ...scale,
             ticks: { ...scale?.ticks, color: text },
-            grid: { ...scale?.grid, color: `rgb(${style.getPropertyValue('--md-sys-color-outline-variant')} / 0.5)` },
+            grid: { ...scale?.grid, color: style.getPropertyValue('--md-sys-color-outline-variant').trim() },
           },
         ])
       )

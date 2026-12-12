@@ -10,41 +10,12 @@ holds E2E database and bucket overrides. Check readiness with
 
 ## Development
 
-API route commands prepare current Sprindle tooling and public framework types
-before they run. The API development command watches Sprindle source and build
-inputs. A valid framework edit rebuilds the package, closes the active
-development worker, and starts a new one. A failed preparation keeps the
-working worker active until a later edit succeeds.
+Run `pnpm dev:api` at the repository root to build Sprindle and start the API.
+Route changes regenerate the manifest and types before the server restarts.
 
-The development worker compiles the route graph to
-`.sprindle-dev/routes.mjs`. The same producer updates the canonical typed source
-at `.sprindle/routes.ts` for SDK inference. The runtime and SDK use the same
-route definitions. The worker also watches runtime source under `src` and `.env`.
-A change to startup code or environment restarts the API without route
-generation.
-
-Normal web type-check and build run
-`pnpm --filter @southneuhof/api routes:build` before frontend checks. This
-command refreshes the SDK contract at `apps/api/.sprindle/routes.ts`. The
-frontend checker reads the generated source graph and its live ordinary
-imports.
-
-## Route import agreement
-
-Route generation records the API compiler and runtime target for each
-supported route import in the immutable source graph. Generation fails if
-those selections disagree. The standalone SDK `type-check` refreshes the API
-contract, then checks imports with its TypeScript 7 `tsconfig.json`. The web
-`type-check` checks imports with TypeScript 6 and `tsconfig.vitest.json`.
-
-A disagreement reports the importer, import text, API target, consumer target,
-and consumer config. A package can use separate runtime and declaration files
-when its `exports` or `main` and `types`/`typings` fields, or its `@types`
-package, declare that relationship. The check validates package identity and
-the selected conditional export branch against the API runtime and compiler.
-It does not prove that a third-party declaration matches its runtime. It
-checks route imports with literal specifiers; computed imports and direct
-compiler or editor checks bypass this command gate.
+Run `pnpm module:sync` after a contract change. It builds the OpenAPI 3.1
+document at `apps/api/.carta/openapi.json` and updates the web types.
+See the [Carta HTTP wire protocol](../../docs/architecture/carta-wire-protocol.md).
 
 ## Explore the API
 
@@ -61,6 +32,11 @@ When you run the API separately, use `/docs` and `/openapi.json` on the API
 origin. Sign-in routes use `/api/auth/*` in both setups.
 
 `src/routes/` is the API route source. Group related route files in folders.
+
+The public `/pi-tools` endpoint uses the configured owner's permissions.
+Anyone who can reach this endpoint can read owner data. See the
+[deployment guide](../../deploy/README.md) before you expose this service.
+The `/internal/jobs` endpoint requires the bearer token in `JOB_SECRET`.
 
 ## Direct S3/MinIO uploads
 
@@ -124,7 +100,6 @@ nearest `+scope.ts` supplies shared context, access, and an entity. Group
 directories in parentheses do not add a URL segment.
 
 ```ts
-// src/routes/health/+server.ts
 import { defineRoute } from '@southneuhof/sprindle'
 
 export const GET = defineRoute({
@@ -132,12 +107,6 @@ export const GET = defineRoute({
 })
 ```
 
-Normal build, type-check, test, and development commands maintain the private
-route artifact. Developers do not register routes or import generated files.
-Database domains are registered separately in `src/domains.ts`.
-
-Run `pnpm setup:editor` after checkout to install the Sprindle language
-extension for VS Code. API development checks an existing installation and
-prints this command when its files are old or incomplete. The check cannot tell
-if an open VS Code window has reloaded the extension. Route changes then update
-editor types without a route generation command.
+Declare each resource entity in the nearest `+scope.ts`. Keep its table in
+a `*.table.ts` file. The generated `./$types` module provides the scope and
+path parameter types for each route.

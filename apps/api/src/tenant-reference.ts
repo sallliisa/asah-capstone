@@ -24,7 +24,7 @@ export function readTenants(id?: string) {
 
 export async function validateTenant(value: unknown) {
   const parsed = z.string().min(1).nullish().safeParse(value)
-  if (!parsed.success) return { field: 'tenantId', message: 'Select an existing tenant.' }
+  if (!parsed.success) return { path: ['tenantId'], message: 'Select an existing tenant.' }
   const id = parsed.data
-  if (id && !(await readTenants(id)).length) return { field: 'tenantId', message: 'Select an existing tenant.' }
+  if (id && !(await readTenants(id)).length) return { path: ['tenantId'], message: 'Select an existing tenant.' }
 }

@@ -6,8 +6,8 @@ vi.mock('../../auth/auth', async () => {
   const actual = await vi.importActual<typeof import('../../auth/auth')>('../../auth/auth')
   return {
     ...actual,
-    createAuth: vi.fn((options?: Parameters<typeof actual.createAuth>[0]) => {
-      const auth = actual.createAuth(options)
+    getSignUpAuth: () => {
+      const auth = actual.getSignUpAuth()
       return {
         ...auth,
         api: {
@@ -22,7 +22,7 @@ vi.mock('../../auth/auth', async () => {
           },
         },
       }
-    }),
+    },
   }
 })
 
@@ -32,7 +32,7 @@ import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
 import { permissions } from '../permissions/permissions.table'
 import { rolePermissions, roles, roleAssignments } from '../roles/roles.table'
-import { accounts, sessions } from '../../auth/auth.entity'
+import { accounts, sessions } from '../../auth/auth.table'
 import { getAuth } from '../../auth/auth'
 import { users } from './users.table'
 

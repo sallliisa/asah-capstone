@@ -1,45 +1,36 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useIntervalFn } from '@vueuse/core'
 import { RouterLink } from 'vue-router'
-import { defineTable, Table, useRecord, type QueryValues } from '@southneuhof/loom'
-import { detectorDetailSchema, detectorHistorySchema } from '@southneuhof/api/src/routes/(authenticated)/tenant-detector/schema.ts'
-import Button from '@southneuhof/loom/components/base/Button.vue'
-import Dialog from '@southneuhof/loom/components/base/Dialog.vue'
-import Icon from '@southneuhof/loom/components/base/Icon.vue'
-import Chip from '@southneuhof/loom/components/base/Chip.vue'
+import { defineTable, Icon, StatusChip, Table, useRecord, type QueryValues } from '@southneuhof/loom'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, IconButton } from '@southneuhof/loom-m3-vue'
+import { api } from '@/framework/api'
 import { permissions } from '@/stores/permissions'
 import TenantGradeChip from '../../../tenant-detector/TenantGradeChip.vue'
 import { isTenantGrade } from '../../../tenant-detector/grade-display'
-import { loadTenantAssessment, loadTenantAssessmentHistory } from '../../../tenant-detector/tenant-detector.actions'
 
 const props = defineProps<{ user: { id: string; name: string; email: string } }>()
 const access = permissions()
-const canReadAssessment = computed(() => access.can('view-users') && access.can('view-activities'))
-const noAssessment = async () => undefined
+const canReadAssessment = computed(() => access.can(api.permission('GET', '/tenant-detector/detail/{tenantId}')) && access.can(api.permission('GET', '/activities/list')))
+const loadAssessment = api.record('/tenant-detector/detail/{tenantId}')
+const loadHistory = api.collection('/tenant-detector/history/{tenantId}')
 const {
   record: assessment,
   error,
   refresh,
 } = useRecord(() => ({
-  id: props.user.id,
-  resource: 'tenant-detector',
-  schema: detectorDetailSchema,
+  id: { tenantId: props.user.id },
   fields: {},
-  load: canReadAssessment.value ? loadTenantAssessment : noAssessment,
+  source: { key: 'tenant-detector', operation: 'detail', load: canReadAssessment.value ? loadAssessment : () => undefined },
 }))
 const isTenant = computed(() => canReadAssessment.value && assessment.value?.isTenant)
 const historyQuery = ref<QueryValues>({ page: 1 })
-let interval: ReturnType<typeof setInterval> | undefined
-onMounted(() => {
-  if (!canReadAssessment.value) return
-  interval = setInterval(() => {
-    if (canReadAssessment.value) void refresh().catch(() => {})
-  }, 60000)
-})
-onBeforeUnmount(() => clearInterval(interval))
+useIntervalFn(() => {
+  if (canReadAssessment.value) void refresh().catch(() => {})
+}, 60000)
 
 const history = defineTable({
-  schema: detectorHistorySchema,
+  schema: api.recordSchema('/tenant-detector/history/{tenantId}'),
   columns: {
     asOfDate: { label: 'Assessment date', format: 'date' },
     grade: { label: 'Grade' },
@@ -67,31 +58,26 @@ const eligibilityMessages = computed(() => (assessment.value?.prediction?.eligib
       <h2 class="min-w-0 text-xl font-semibold [overflow-wrap:anywhere]">{{ user.name }}</h2>
       <template v-if="isTenant && !error && !waitingForFirstAssessment">
         <TenantGradeChip v-if="grade" :grade="grade" />
-        <Chip v-else color="neutral" variant="tonal"><span class="sr-only">Tenant attention </span>{{ assessment?.prediction ? 'Not enough data' : 'Not assessed yet' }}</Chip>
+        <StatusChip v-else color="neutral" variant="tonal"><span class="sr-only">Tenant attention </span>{{ assessment?.prediction ? 'Not enough data' : 'Not assessed yet' }}</StatusChip>
       </template>
-      <Dialog v-if="isTenant" class="w-[calc(100%-2rem)] max-w-5xl">
-        <template #trigger>
-          <Button type="button" kind="icon" variant="standard" ariaLabel="Assessment history">
-            <template #icon><Icon name="history" size="base" /></template>
-          </Button>
-        </template>
-        <template #title>Assessment history</template>
-        <template #content>
-          <Table
-            v-bind="history"
-            v-model:query="historyQuery"
-            :load="loadTenantAssessmentHistory"
-            resource="tenant-detector"
-            namespace="assessment-history"
-            :search-parameters="{ tenantId: user.id }"
-            :page-size-options="[10]"
-          >
+      <Dialog v-if="isTenant">
+        <DialogTrigger as-child>
+          <IconButton type="button" variant="standard" ariaLabel="Assessment history">
+            <Icon name="history" size="base" />
+          </IconButton>
+        </DialogTrigger>
+        <DialogContent class="w-[calc(100%-2rem)] max-w-5xl" show-close>
+          <DialogHeader>
+            <DialogTitle>Assessment history</DialogTitle>
+            <DialogDescription>{{ user.name }}</DialogDescription>
+          </DialogHeader>
+          <Table v-bind="history" v-model:query="historyQuery" :source="{ key: 'tenant-detector', operation: 'history', scope: { tenantId: user.id }, load: loadHistory }" :page-size-options="[10]">
             <template #cell:grade="{ value }">
               <TenantGradeChip v-if="isTenantGrade(value)" :grade="value" compact />
-              <span v-else>—</span>
+              <span v-else>-</span>
             </template>
           </Table>
-        </template>
+        </DialogContent>
       </Dialog>
     </div>
     <p class="mt-1 text-sm text-on-surface-variant [overflow-wrap:anywhere]">{{ user.email }}</p>

@@ -1,4 +1,7 @@
-# VPS model service verification
+# VPS verification record, November 2026
+
+This record describes the former deployment. For the current services and
+background worker, use the [local deployment guide](README.md).
 
 17 November 2026. SSH alias kknkalongan_muslik. The user selected app/models.
 
@@ -58,9 +61,9 @@ recurrence, push, and model configuration enabled. No current occurrence was
 due, so generated/created/sent/saved counts were zero. This does not prove an
 iPhone received a push. Evidence is in vps-jobs-*.log.
 
-## Current direct MCP deployment
+## Direct MCP test in November
 
-The later tested deployment dpl_HxZYREtQ1sP6RKyi1cF9sV1ZEapy is now live.
+The team later promoted deployment dpl_HxZYREtQ1sP6RKyi1cF9sV1ZEapy.
 The user selected public MCP access for internal testing, so the old anonymous
 401 statement above describes the previous checkpoint only. The current two-tool
 MCP endpoint has no caller authentication. Authenticated model HTTPS and private

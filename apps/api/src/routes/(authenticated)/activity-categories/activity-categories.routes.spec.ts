@@ -54,8 +54,8 @@ describe('Activity Categories', () => {
     expect((await request(`/activity-categories/update/${cleaningCategory.id}`, 'PATCH', manager.cookie, { name: `${prefix} Housekeeping` })).status).toBe(200)
     const detail = z.object({ data: activityPublicSchema }).parse(await (await request(`/activities/detail/${cleaning.id}`, 'GET', manager.cookie)).json()).data
     expect(detail.categoryName).toBe(`${prefix} Housekeeping`)
-    const list = z.object({ data: z.array(activityPublicSchema), total: z.number() }).parse(await (await request(`/activities/list?search=${prefix}&categoryId=${cleaningCategory.id}`, 'GET', manager.cookie)).json())
-    expect(list.total).toBe(1)
+    const list = z.object({ data: z.array(activityPublicSchema), meta: z.object({ total: z.number() }) }).parse(await (await request(`/activities/list?search=${prefix}&categoryId=${cleaningCategory.id}`, 'GET', manager.cookie)).json())
+    expect(list.meta.total).toBe(1)
     expect(list.data.map((row) => row.id)).toEqual([cleaning.id])
     expect((await request(`/activities/update/${cleaning.id}`, 'PATCH', manager.cookie, { financialKind: 'income', amount: 75000, paymentStatus: 'settled' })).status).toBe(200)
     const totals = z.object({ data: z.array(z.object({ income: z.number(), expenses: z.number(), net: z.number() })) }).parse(await (await request(`/activities/summary?search=${prefix}&categoryId=${cleaningCategory.id}`, 'GET', manager.cookie)).json()).data[0]

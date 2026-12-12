@@ -2,7 +2,7 @@ import { deleteRoute } from '@southneuhof/sprindle'
 import { requirePermission } from '../../../../../identity'
 
 export const DELETE = deleteRoute({
-  authorize: requirePermission('delete-rooms'),
+  ...requirePermission('delete-rooms'),
   error: ({ error, c }) => {
     for (let cause: unknown = error; cause instanceof Error; cause = cause.cause) {
       const code: unknown = Reflect.get(cause, 'code')

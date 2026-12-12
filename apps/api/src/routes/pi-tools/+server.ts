@@ -1,7 +1,7 @@
 import { defineRoute, forbidden } from '@southneuhof/sprindle'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
-import { resolveIdentity } from '../../authorization'
+import { loadIdentity } from '../../authorization'
 import { getQuestionContext, questionSchema } from '../../knowledge/context'
 import { piOwnerId } from '../(authenticated)/pi/owner'
 import { piReadSchema, readAppData } from '../(authenticated)/pi/read'
@@ -9,7 +9,7 @@ import { piReadSchema, readAppData } from '../(authenticated)/pi/read'
 export const POST = defineRoute({
   action: async ({ c }) => {
     const ownerId = await piOwnerId()
-    const owner = ownerId ? await resolveIdentity(ownerId) : null
+    const owner = ownerId ? await loadIdentity(ownerId) : null
     if (!owner) throw forbidden('Pi owner is unavailable.')
     const server = new McpServer({ name: 'kos-owner-tools', version: '1.0.0' })
     server.registerTool(

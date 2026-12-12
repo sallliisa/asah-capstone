@@ -1,6 +1,6 @@
 import { forbidden } from '@southneuhof/sprindle'
 import { eq } from 'drizzle-orm'
-import type { FileRequestArgs, RouteParameters } from '@southneuhof/sprindle'
+import type { RequestArgs } from '@southneuhof/sprindle'
 import { getDb } from '../../../db'
 import { requireOrgIdentity } from '../../../identity'
 import { users } from '../users/users.table'
@@ -14,7 +14,7 @@ export async function notificationOwnerId() {
   return owner?.status === 'active' ? owner.id : null
 }
 
-export async function requireNotificationOwner(args: Pick<FileRequestArgs<RouteParameters, object>, 'c' | 'identity'>) {
+export async function requireNotificationOwner(args: Pick<RequestArgs, 'c' | 'identity'>) {
   const actor = await requireOrgIdentity(args)
   if (actor.userId !== await notificationOwnerId()) throw forbidden('Notifications are available to the configured owner.')
   return actor.userId

@@ -1,27 +1,17 @@
-import { createUserSchema, userPublicSchema, usersFilterSchema, userUpdateSchema } from '@southneuhof/api/src/routes/(authenticated)/users/schema.ts'
 import { z } from 'zod/v4'
-import { collectionQueryFields } from '@/framework/hono/collectionQuery'
-import { rpc } from '@/framework/rpc'
-import { checkedHonoCreateSchema, checkedHonoRecordSchema, checkedHonoUpdateSchema } from '@/framework/schema'
+import { api, type ApiBody } from '@/framework/api'
 
-const roleSelection = z.union([z.string().trim().min(1), z.object({ id: z.string().trim().min(1) }).transform(({ id }) => id)])
+const createBody = api.bodySchema('POST', '/users/create').strip()
+const roleId = z.string().trim().min(1)
+const roleSelection = z.union([roleId, z.object({ id: roleId }).transform(({ id }) => id)])
 
-export const createUserFormSchema = checkedHonoCreateSchema(
-  rpc.users,
-  createUserSchema.extend({
-    roleIds: z.array(roleSelection).pipe(createUserSchema.shape.roleIds),
-  })
-)
+export const createUserFormSchema = createBody.extend({
+  name: z.string().trim().pipe(createBody.shape.name),
+  email: z.string().trim().pipe(createBody.shape.email),
+  roleIds: z
+    .array(roleSelection)
+    .pipe(createBody.shape.roleIds)
+    .refine((ids) => new Set(ids).size === ids.length, 'Roles must be unique.'),
+}) satisfies z.ZodType<ApiBody<'POST', '/users/create'>>
 
-export const userRecordSchema = checkedHonoRecordSchema(rpc.users, userPublicSchema)
-export const userUpdateFormSchema = checkedHonoUpdateSchema(rpc.users, userUpdateSchema)
-export const usersQuerySchema = usersFilterSchema.extend({
-  ...collectionQueryFields,
-  sort_by: z.enum(['name', 'email']).optional(),
-})
-
-export const usersFilterDraftSchema = z.object({
-  accountType: z.union([usersFilterSchema.shape.accountType, z.literal('')]).transform((value) => value || undefined),
-  statusCode: z.union([usersFilterSchema.shape.statusCode, z.literal('')]).transform((value) => value || undefined),
-  rent: z.union([usersFilterSchema.shape.rent, z.literal('')]).transform((value) => value || undefined),
-})
+export const userUpdateFormSchema = api.bodySchema('PATCH', '/users/update/{id}').strip()

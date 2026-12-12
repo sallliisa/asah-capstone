@@ -1,3 +1,4 @@
+import type { Scope } from './$types'
 import { update, validationError } from '@southneuhof/sprindle'
 import { and, eq, SQL } from 'drizzle-orm'
 import { getDb } from '../../../../../db'
@@ -7,11 +8,10 @@ import { validateAssignment } from '../../validate-assignment'
 import { rooms } from '../../rooms.table'
 import { roomSelectSchema } from '../../schema'
 
-export const PATCH = update({
-  authorize: requirePermission('update-rooms'),
+export const PATCH = update<Scope>({
+  ...requirePermission('update-rooms'),
   run: ({ state }) => {
-    if (state.where !== undefined && !(state.where instanceof SQL)) throw validationError('Unsupported room scope.')
-    const where = and(eq(rooms.id, state.id), state.where)
+    const where = and(eq(rooms.id, state.id), ...state.where as SQL[])
     return getDb().transaction(async (tx) => {
       const [room] = await tx.select().from(rooms).where(where).for('update')
       if (!room) return undefined

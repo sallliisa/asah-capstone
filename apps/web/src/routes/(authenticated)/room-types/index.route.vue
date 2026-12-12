@@ -4,5 +4,5 @@ import { roomTypes } from './room-types.resource'
 </script>
 
 <template>
-  <ListView v-bind="roomTypes.list()" title="Tipe kamar" />
+  <ListView :resource="roomTypes" title="Tipe kamar" />
 </template>

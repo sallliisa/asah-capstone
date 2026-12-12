@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { defineComponent } from 'vue'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
   router: { push: vi.fn(), resolve: vi.fn() },
@@ -17,12 +17,14 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@/assets/corporate/common/Logo.vue', () => ({ default: { name: 'Logo' } }))
-vi.mock('@southneuhof/loom/components/base/Card.vue', () => ({ default: { name: 'Card' } }))
-vi.mock('@southneuhof/loom/components/base/Toast.vue', () => ({ default: { name: 'Toast' } }))
-vi.mock('@southneuhof/loom/components/base/Button.vue', () => ({ default: { name: 'Button' } }))
-vi.mock('@southneuhof/loom/components/base/Spinner.vue', () => ({ default: { name: 'Spinner' } }))
-vi.mock('@southneuhof/loom/components/inputs/TextInput.vue', () => ({ default: { name: 'TextInput' } }))
-vi.mock('@southneuhof/loom/components/inputs/PasswordInput.vue', () => ({ default: { name: 'PasswordInput' } }))
+vi.mock('@southneuhof/loom-m3-vue', () => ({ Card: { name: 'Card' }, Button: { name: 'Button' } }))
+vi.mock('@southneuhof/loom', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@southneuhof/loom')>()),
+  Toast: { name: 'Toast' },
+  Loader: { name: 'Loader' },
+  TextInput: { name: 'TextInput' },
+  PasswordInput: { name: 'PasswordInput' },
+}))
 
 vi.mock('@/framework/identity', () => ({
   refreshIdentity: mocks.refreshIdentity,
@@ -35,12 +37,6 @@ vi.mock('@/utils/post-login-redirect', () => ({
 
 vi.mock('@/router/navigation', () => ({
   resolvePostLoginRoute: mocks.resolvePostLoginRoute,
-}))
-
-vi.mock('@/framework/rpc', () => ({
-  rpc: {
-    api: { auth: { 'sign-in': { email: { $post: mocks.signIn } }, 'sign-out': { $post: mocks.signOut } } },
-  },
 }))
 
 const visualStub = (name: string) => defineComponent({ name, template: '<div><slot /></div>' })
@@ -59,13 +55,6 @@ const buttonStub = defineComponent({
 
 import Login from './index.route.vue'
 
-function response(ok: boolean, payload: unknown) {
-  return {
-    ok,
-    json: vi.fn().mockResolvedValue(payload),
-  }
-}
-
 function mountLogin() {
   return mount(Login, {
     global: {
@@ -74,7 +63,7 @@ function mountLogin() {
         Card: visualStub('Card'),
         Toast: visualStub('Toast'),
         Button: buttonStub,
-        Spinner: visualStub('Spinner'),
+        Loader: visualStub('Loader'),
         TextInput: inputStub('TextInput'),
         PasswordInput: inputStub('PasswordInput'),
       },
@@ -85,13 +74,19 @@ function mountLogin() {
 describe('login route', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.signOut.mockResolvedValue(undefined)
+    mocks.signOut.mockResolvedValue(Response.json({ success: true }))
+    vi.stubGlobal('fetch', async (request: Request) => {
+      if (new URL(request.url).pathname === '/api/auth/sign-out') return mocks.signOut()
+      return mocks.signIn(await request.json())
+    })
     mocks.consumeRedirect.mockReturnValue('/settings/users')
     mocks.resolvePostLoginRoute.mockReturnValue({ name: 'users' })
   })
 
+  afterEach(() => vi.unstubAllGlobals())
+
   it('sends credentials, refreshes identity, and navigates once without storage', async () => {
-    mocks.signIn.mockResolvedValue(response(true, { user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
+    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
     mocks.refreshIdentity.mockResolvedValue({
       userId: 'user-1',
       user: { id: 'user-1', name: 'Alice', email: 'alice@example.com', username: null, statusCode: 'active' },
@@ -106,7 +101,7 @@ describe('login route', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(mocks.signIn).toHaveBeenCalledWith({ json: { email: 'alice@example.com', password: 'secret' } })
+    expect(mocks.signIn).toHaveBeenCalledWith({ email: 'alice@example.com', password: 'secret' })
     expect(mocks.refreshIdentity).toHaveBeenCalledOnce()
     expect(mocks.resolvePostLoginRoute).toHaveBeenCalledWith(mocks.router, '/settings/users')
     expect(mocks.router.push).toHaveBeenCalledExactlyOnceWith({ name: 'users' })
@@ -117,7 +112,7 @@ describe('login route', () => {
   })
 
   it('shows a controlled credential error and leaves state untouched after a failed sign-in response', async () => {
-    mocks.signIn.mockResolvedValue(response(false, { message: 'Invalid credentials' }))
+    mocks.signIn.mockResolvedValue(Response.json({ error: 'invalid_credentials', message: 'Invalid credentials' }, { status: 401 }))
 
     const wrapper = mountLogin()
     await wrapper.find('form').trigger('submit')
@@ -133,7 +128,7 @@ describe('login route', () => {
   })
 
   it('shows a controlled permission error and cleans up after a failed permission response', async () => {
-    mocks.signIn.mockResolvedValue(response(true, { user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
+    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
     mocks.refreshIdentity.mockRejectedValue(new Error('Identity lookup failed'))
 
     const wrapper = mountLogin()
@@ -167,7 +162,7 @@ describe('login route', () => {
   })
 
   it('allows an authenticated identity without system permissions', async () => {
-    mocks.signIn.mockResolvedValue(response(true, { user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
+    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
     mocks.refreshIdentity.mockResolvedValue({
       userId: 'user-1',
       user: { id: 'user-1', name: 'Alice', email: 'alice@example.com', username: null, statusCode: 'active' },
@@ -189,7 +184,7 @@ describe('login route', () => {
   })
 
   it('rejects a missing destination without persisting or navigating', async () => {
-    mocks.signIn.mockResolvedValue(response(true, { user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
+    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
     mocks.refreshIdentity.mockResolvedValue({
       userId: 'user-1',
       user: { id: 'user-1', name: 'Alice', email: 'alice@example.com', username: null, statusCode: 'active' },
@@ -213,7 +208,7 @@ describe('login route', () => {
   })
 
   it('keeps the primary error when session cleanup fails', async () => {
-    mocks.signIn.mockResolvedValue(response(true, { user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
+    mocks.signIn.mockResolvedValue(Response.json({ user: { id: 'user-1', name: 'Alice', email: 'alice@example.com' } }))
     mocks.refreshIdentity.mockRejectedValue(new Error('Identity lookup failed'))
     mocks.signOut.mockRejectedValue(new Error('cleanup details must stay hidden'))
 

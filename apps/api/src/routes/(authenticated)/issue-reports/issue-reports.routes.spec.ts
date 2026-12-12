@@ -73,8 +73,8 @@ it('keeps occupant reports private and validates the owner repair link before sa
   await db.update(rooms).set({ occupantId: null }).where(eq(rooms.id, firstRoom.id))
   const secondList = await request('/issue-reports/list', 'GET', second.cookie)
   expect(secondList.status).toBe(200)
-  const listPayload = z.object({ data: z.array(issueReportPublicSchema), total: z.number() }).parse(await secondList.json())
-  expect(listPayload.total).toBe(1)
+  const listPayload = z.object({ data: z.array(issueReportPublicSchema), meta: z.object({ total: z.number() }) }).parse(await secondList.json())
+  expect(listPayload.meta.total).toBe(1)
   expect(listPayload.data.map(({ id }) => id)).toEqual([secondReport.id])
 
   const detailPath = `/issue-reports/detail/${firstReport.id}`

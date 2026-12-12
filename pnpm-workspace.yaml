@@ -12,3 +12,5 @@ minimumReleaseAgeExclude:
   - '@southneuhof/wisp-core@0.4.2'
   - '@southneuhof/wisp-vue-ui@0.4.2'
   - '@southneuhof/wisp-vue@0.4.2'
+  - '@southneuhof/loom-m3-core@0.1.1'
+  - '@southneuhof/loom-m3-vue@0.1.1'

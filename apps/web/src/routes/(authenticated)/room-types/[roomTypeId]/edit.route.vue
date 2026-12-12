@@ -9,5 +9,5 @@ const roomTypeId = computed(() => route.params.roomTypeId)
 </script>
 
 <template>
-  <FormView v-bind="roomTypes.update({ id: roomTypeId })" title="Edit tipe kamar" />
+  <FormView :resource="roomTypes" mode="edit" :id="roomTypeId" title="Edit tipe kamar" />
 </template>

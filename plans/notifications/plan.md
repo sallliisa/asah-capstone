@@ -16,15 +16,12 @@ subscription registration/removal, explicit sign-out cleanup, the internal job
 endpoint, the VPS job runner, standard inbox, unread counts, device controls,
 manifest, and service worker. Current work is final checks and delivery proof.
 
-Production must provide WEB_PUSH_PUBLIC_KEY, WEB_PUSH_PRIVATE_KEY,
-WEB_PUSH_SUBJECT, JOB_SECRET, and owner identity. The owner can be resolved
-from CARTA_ADMIN_EMAIL or pinned with NOTIFICATION_OWNER_USER_ID. Generated
-local keys stay in ignored apps/api/.env. Do not commit those values.
+For push delivery, set `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, and
+`WEB_PUSH_SUBJECT` in the live API environment. Set `CARTA_ADMIN_EMAIL`
+or specify the owner with `NOTIFICATION_OWNER_USER_ID`. Keep keys out of Git.
 
-For the VPS scheduler, APP_API_URL is the API base, including /api for the
-Vercel app target. Run pnpm --filter @southneuhof/api jobs:run each minute using
-server-side environment configuration. Production scheduler installation waits
-for VPS access. The local server also runs the existing minute worker.
+The [local API service](../../deploy/README.md) starts the minute worker.
+It runs the notification job directly. Do not schedule a second copy.
 
 Real iPhone subscription permission, delivery, and notification taps require
 the owner's device. No mocked provider result establishes those outcomes.

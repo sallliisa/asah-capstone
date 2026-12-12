@@ -1,4 +1,4 @@
 import { update } from '@southneuhof/sprindle'
 import { requirePermission } from '../../../../../identity'
 
-export const PATCH = update({ authorize: requirePermission('update-room-types') })
+export const PATCH = update({ ...requirePermission('update-room-types') })

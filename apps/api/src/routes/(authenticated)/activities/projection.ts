@@ -1,5 +1,5 @@
 import { getDb } from '../../../db'
-import { publicRecord } from '../../../storage/assets'
+import { storedAsset } from '../../../storage/assets'
 import { activityCategories } from '../activity-categories/activity-categories.table'
 import { recurringPlans } from '../recurring-plans/recurring-plans.table'
 import { rooms } from '../rooms/rooms.table'
@@ -18,8 +18,9 @@ export async function readActivityLabels() {
 }
 
 export function presentActivity(record: typeof activities.$inferSelect, labels: Awaited<ReturnType<typeof readActivityLabels>>) {
-  return publicRecord(activityPublicSchema, {
+  return activityPublicSchema.parse({
     ...record,
+    receipt: record.receipt ? storedAsset(record.receipt) : null,
     tenantName: record.tenantId ? labels.tenants.get(record.tenantId) ?? null : null,
     categoryName: labels.categories.get(record.categoryId),
     roomName: record.roomId ? labels.rooms.get(record.roomId) ?? null : null,

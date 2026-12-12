@@ -1,6 +1,6 @@
 import { afterAll, afterEach, expect, it, vi } from 'vitest'
 import { eq, inArray } from 'drizzle-orm'
-import { sessions } from '../../auth/auth.entity'
+import { sessions } from '../../auth/auth.table'
 import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
 import { createSystemSession } from '../../../testing/session'

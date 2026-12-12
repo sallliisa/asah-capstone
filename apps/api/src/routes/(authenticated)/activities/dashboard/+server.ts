@@ -1,9 +1,12 @@
-import { defineRoute } from '@southneuhof/sprindle'
+import { z } from 'zod/v4'
+import { listMetaSchema, defineRoute } from '@southneuhof/sprindle'
 import { requirePermission } from '../../../../identity'
-import { activityDashboardQuerySchema } from '../schema'
+import { activityDashboardQuerySchema, activityDashboardSchema } from '../schema'
 import { readCashDashboard } from './projection'
 
 export const GET = defineRoute({
-  authorize: requirePermission('view-activities'),
-  action: async ({ c }) => ({ data: [await readCashDashboard(activityDashboardQuerySchema.parse(c.req.query()))], total: 1 }),
+  ...requirePermission('view-activities'),
+  query: activityDashboardQuerySchema,
+  response: z.object({ data: z.array(activityDashboardSchema), meta: listMetaSchema }),
+  action: async ({ query }) => ({ data: [await readCashDashboard(query)], meta: { page: 1, pageSize: 1, total: 1 } }),
 })

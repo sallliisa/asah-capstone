@@ -1,48 +1,49 @@
-import { defineDetail, defineForm, defineResource, defineTable } from '@southneuhof/loom'
-import { activities } from '../activities/activities.resource'
-import { recurringPlans } from '../recurring-plans/recurring-plans.resource'
-import { activityCategoriesActions } from './activity-categories.actions'
-import { activityCategoriesCreateSchema, activityCategoriesRecordSchema, activityCategoriesUpdateSchema } from './activity-categories.schema'
+import { defineResource } from '@southneuhof/loom'
+import { z } from 'zod/v4'
+import { api, collectionQueryFields } from '@/framework/api'
+import { activityCategoryRoutes } from '@/framework/routeAccess'
 
-const labels = { name: 'Name' }
-const table = defineTable({ schema: activityCategoriesRecordSchema, labels, columns: { name: { sortable: true } } })
-const detail = defineDetail({ schema: activityCategoriesRecordSchema, labels, fields: { name: {} } })
-const fields = { name: { renderer: 'text' } } as const
-const createForm = defineForm({ schema: activityCategoriesCreateSchema, labels, fields })
-const updateForm = defineForm({ schema: activityCategoriesUpdateSchema, labels, fields })
-const categoryDetailRoute = (record: { id: string }) => ({ name: 'activity-categories-detail', params: { categoryId: record.id } }) as const
-async function refreshCategoryConsumers() {
-  await Promise.all([activities.invalidate(), recurringPlans.invalidate()])
-}
+const recordSchema = api.recordSchema('/activity-categories/detail/{id}')
+const loadDetail = api.record('/activity-categories/detail/{id}')
+const createSchema = api.bodySchema('POST', '/activity-categories/create')
+const updateSchema = api.bodySchema('PATCH', '/activity-categories/update/{id}')
+const invalidates = ['activities', 'recurring-plans']
 
 export const activityCategories = defineResource({
   key: 'activity-categories',
-  identity: (record: { id: string }) => record.id,
-  list: { permission: 'view-activity-categories', route: { name: 'activity-categories' }, table: { ...table, load: activityCategoriesActions.list } },
+  identity: (record: z.output<typeof recordSchema>) => record.id,
+  fields: { name: { label: 'Name', input: { renderer: 'text' } } },
+  list: {
+    ...activityCategoryRoutes.list,
+    querySchema: z.object({ ...collectionQueryFields, sort: z.enum(['name', 'createdAt']).optional() }),
+    load: api.collection('/activity-categories/list'),
+    columns: { name: { sortable: true } },
+  },
   create: {
-    permission: 'create-activity-categories',
-    route: { name: 'activity-categories-create' },
-    form: { ...createForm, submit: activityCategoriesActions.create },
-    afterSubmit: refreshCategoryConsumers,
-    defaultTo: categoryDetailRoute,
+    ...activityCategoryRoutes.create,
+    schema: createSchema,
+    fields: ['name'],
+    submit: (body: z.output<typeof createSchema>) => api.call('POST', '/activity-categories/create', { body }),
+    invalidates,
   },
   detail: {
-    permission: 'view-activity-categories',
-    route: { name: 'activity-categories-detail', params: (id) => ({ categoryId: id }) },
+    ...activityCategoryRoutes.detail,
     title: 'Activity Category',
-    detail: () => ({ ...detail, load: activityCategoriesActions.detail }),
+    load: loadDetail,
+    fields: ['name'],
   },
   update: {
-    permission: 'update-activity-categories',
-    route: { name: 'activity-categories-edit', params: (id) => ({ categoryId: id }) },
-    load: activityCategoriesActions.detail,
-    form: ({ id, record }) => ({
-      ...updateForm,
-      initialData: { name: record.name },
-      submit: (output: (typeof activityCategoriesUpdateSchema)['_output']) => activityCategoriesActions.update(id, output),
-    }),
-    afterSubmit: refreshCategoryConsumers,
-    defaultTo: categoryDetailRoute,
+    ...activityCategoryRoutes.update,
+    schema: updateSchema,
+    fields: ['name'],
+    load: loadDetail,
+    toDraft: ({ name }) => ({ name }),
+    submit: (body: z.output<typeof updateSchema>, { id }) => api.call('PATCH', '/activity-categories/update/{id}', { params: { path: { id } }, body }),
+    invalidates,
   },
-  delete: { permission: 'delete-activity-categories', run: (record) => activityCategoriesActions.delete(record.id) },
+  delete: {
+    permission: api.permission('DELETE', '/activity-categories/delete/{id}'),
+    run: ({ id }) => api.call('DELETE', '/activity-categories/delete/{id}', { params: { path: { id } } }),
+    invalidates,
+  },
 })

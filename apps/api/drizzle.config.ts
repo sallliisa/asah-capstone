@@ -1,6 +1,6 @@
 import { defineConfig } from 'drizzle-kit'
 
-const connectionString = process.env.CARTA_DATABASE_PURPOSE === 'test'
+const connectionString = ['test', 'e2e'].includes(process.env.CARTA_DATABASE_PURPOSE ?? '')
   ? process.env.DATABASE_URL
   : process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL
 
@@ -9,7 +9,7 @@ if (!connectionString) {
 }
 
 export default defineConfig({
-  schema: ['./src/routes/**/*.entity.ts', './src/routes/**/*.table.ts'],
+  schema: './src/routes/**/*.table.ts',
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {

@@ -1,3 +1,4 @@
+import { z } from 'zod/v4'
 import { createHash } from 'node:crypto'
 import { defineRoute } from '@southneuhof/sprindle'
 
@@ -20,6 +21,7 @@ const scriptHash = createHash('sha256').update(start).digest('base64')
 const csp = `default-src 'none'; script-src 'self' 'sha256-${scriptHash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'`
 
 export const GET = defineRoute({
+  response: { schema: z.string(), contentType: 'text/html' },
   action: ({ c }): Response => {
     c.header('Content-Security-Policy', csp)
     return c.html(`<!doctype html>

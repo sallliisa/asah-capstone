@@ -4,5 +4,5 @@ import { activityCategories } from './activity-categories.resource'
 </script>
 
 <template>
-  <FormView v-bind="activityCategories.create()" title="Tambah kategori kegiatan" />
+  <FormView :resource="activityCategories" mode="create" title="Tambah kategori kegiatan" />
 </template>

@@ -9,6 +9,7 @@ The [final review](capstone-final-review.md) records the agreed scope. The
 [working notes](capstone-working-notes.md) record the discussion. Each design
 owns its feature rules. Git contains the earlier delivery checkpoints.
 
+The [local deployment guide](../deploy/README.md) describes the live site.
 The [24 November local verification record](../docs/capstone/verification.md)
 covers the Settings permission fixes, dashboard additions, interactive API
 reference, and tenant issue reports. The production checkpoint below records
@@ -17,16 +18,16 @@ the earlier deployment.
 | Order | Workstream | Owning designs | Current delivery |
 |---|---|---|---|
 | 1 | Tenant activity history | [Activities](activities/design.md), [Rooms](rooms/design.md) | Implemented. Database checks prove historical attribution, moves, corrections, and former-tenant selection. Final authenticated form interaction remains unverified. |
-| 2 | Notifications and PWA | [Notifications](notifications/design.md) | Implemented and deployed. VPS minute timer runs successfully. Installed-iPhone permission, registration, visible delivery, and opening the Activity from the push all pass. Temporary test records were removed. |
+| 2 | Notifications and PWA | [Notifications](notifications/design.md) | The local API runs the minute worker. Installed-iPhone permission, registration, visible delivery, and opening the Activity from the push all pass. Temporary test records were removed. |
 | 3 | Tenant attention model | [Tenant assessment](room-detector/design.md), [delivery plan](room-detector/implementation-plan.md) | Implemented, deployed on the VPS, and connected to saved app results. The experimental model misses its C-recall target and two repair-burst cases. These limits remain published. |
 | 4 | Dashboard and DS analysis | [Dashboard](dashboard/design.md) | Financial filters, tenant projections, and executed analysis are implemented. Local signed-in rendering was observed; final production filter and form interaction remains unverified. |
 | 5 | Pi through Wisp | [Pi chat](pi-chat/design.md) | Production owner session handoff, native generation, read tools, and Wisp conversation reopening pass. Final browser origin and iPhone panel checks remain unverified. |
 | 6 | Intent classifier and RAG | [Intent classifier](intent-classifier/design.md), [RAG](rag/design.md) | VPS classifier, Workers AI, active Vectorize corpus, private context selection, native tool calls, citations, live cash reads, and saved routing audits pass. |
 
-## Current production checkpoint, 17 November 2026
+## Historical production checkpoint, 17 November 2026
 
-The canonical app is https://asah-capstone-nu.vercel.app. Tested deployment
-dpl_BTbjWADLzhtdKD5sYUSHnN5mdxNR is promoted. Its source commit is 4094d6f.
+The team promoted deployment dpl_BTbjWADLzhtdKD5sYUSHnN5mdxNR on the former
+host. Its source commit was 4094d6f.
 Existing database, storage, and login secrets were preserved. Production now
 explicitly sets CARTA_ADMIN_EMAIL for the existing notification owner; the
 authenticated inbox and push public-key checks pass.

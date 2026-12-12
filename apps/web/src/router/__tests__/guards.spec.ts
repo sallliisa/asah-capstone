@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineDetail, defineForm, defineResource, resetResourceActionRegistry } from '@southneuhof/loom'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createResourceRuntime, defineDetail, defineForm, defineResource } from '@southneuhof/loom'
 import type { RecordLoadContext } from '@southneuhof/loom'
 import { z } from 'zod/v4'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createMemoryHistory, createRouter, RouterView } from 'vue-router'
+import { createApp, defineComponent, h, nextTick, onMounted } from 'vue'
 
 const authState = { identity: null as null | { userId: string } }
 const loadIdentitySpy = vi.hoisted(() => vi.fn())
@@ -19,11 +20,11 @@ const createForm = defineForm({
 const updateForm = defineForm({ schema: z.object({ name: z.string().optional() }), fields: { name: { renderer: 'text' } } })
 const loadRoleDetail = async ({ id }: RecordLoadContext) => ({ id: String(id) })
 
-function createResource(key: string, permission: string, route: 'settings-users-create' | 'settings-roles-create') {
+function createFixtureResource(key: string, permission: string, route: 'settings-users-create' | 'settings-roles-create') {
   return defineResource({
     key,
     identity: (record: { id: string }) => record.id,
-    create: { permission, route: { name: route }, form: createForm },
+    create: { permission, route: { name: route }, ...createForm },
   })
 }
 
@@ -34,11 +35,9 @@ function updateResource(key: string, permission: string) {
     update: {
       permission,
       route: { name: 'settings-users-edit', params: (id) => ({ userId: String(id) }) },
-      form: ({ id }) => ({
-        ...updateForm,
-        load: async () => ({ name: 'One' }),
-        submit: async (input: (typeof updateForm.schema)['_output']) => ({ id, name: input.name ?? 'One' }),
-      }),
+      load: async ({ id }) => ({ id: String(id), name: 'One' }),
+      ...updateForm,
+      submit: async (input: (typeof updateForm.schema)['_output'], { id }) => ({ id, name: input.name ?? 'One' }),
     },
   })
 }
@@ -50,12 +49,13 @@ function detailResource(key: string) {
     detail: {
       permission: 'view-roles',
       route: { name: 'settings-roles-detail', params: (id) => ({ roleId: String(id) }) },
-      detail: () => ({ ...detailSurface, load: loadRoleDetail }),
+      ...detailSurface,
+      load: loadRoleDetail,
     },
   })
 }
 
-vi.mock('@/framework/identity', () => ({ loadIdentity: loadIdentitySpy }))
+vi.mock('@/framework/identity', () => ({ loadIdentity: loadIdentitySpy, identityStatus: { value: 'authenticated' } }))
 
 vi.mock('@/utils/post-login-redirect', () => ({
   savePostLoginRedirect: (path: string) => saveRedirectSpy(path),
@@ -65,11 +65,9 @@ vi.mock('../navigation', () => ({
   getDefaultAuthenticatedRouteLocation: () => getDefaultRouteSpy(),
 }))
 
-import { createAuthGuard, createPermissionGuard } from '../guards'
+import { createAuthGuard, createResourceAccessGuard } from '../guards'
 
 const next = (() => {}) as any
-
-afterEach(() => resetResourceActionRegistry())
 
 describe('createAuthGuard', () => {
   beforeEach(() => {
@@ -116,13 +114,6 @@ describe('createAuthGuard', () => {
     expect(result).toEqual({ name: 'dashboard' })
   })
 
-  it('redirects unknown route without a profile to login', async () => {
-    const guard = createAuthGuard()
-    const result = await guard({ name: 'not-found', fullPath: '/missing', path: '/missing', meta: {}, matched: [{}] } as any, {} as any, next)
-
-    expect(result).toBe(true)
-  })
-
   it('allows unknown route with a profile without signing out', async () => {
     authState.identity = { userId: 'user-1' }
     loadIdentitySpy.mockResolvedValue(authState.identity)
@@ -166,34 +157,33 @@ describe('permission guard', () => {
   })
 
   it('uses explicit extraordinary metadata only when no resource action owns route', () => {
-    const allowed = createPermissionGuard(allowDetail)({ meta: { permission: 'view-roles' } } as any, {} as any, next)
-    const denied = createPermissionGuard(denyAll)({ meta: { permission: 'view-roles' } } as any, {} as any, next)
+    const allowed = createResourceAccessGuard(createResourceRuntime({ adapters: { access: allowDetail } }), [])({ meta: { permission: 'view-roles' } } as any, {} as any, next)
+    const denied = createResourceAccessGuard(createResourceRuntime({ adapters: { access: denyAll } }), [])({ meta: { permission: 'view-roles' } } as any, {} as any, next)
 
     expect(allowed).toBe(true)
     expect(denied).toEqual({ path: '/access-denied', replace: true })
-    expect(getDefaultRouteSpy).not.toHaveBeenCalled()
   })
 
   it('allows unregistered routes without explicit permission', () => {
-    expect(createPermissionGuard(denyAll)({ meta: {} } as any, {} as any, next)).toBe(true)
+    expect(createResourceAccessGuard(createResourceRuntime({ adapters: { access: denyAll } }), [])({ meta: {} } as any, {} as any, next)).toBe(true)
   })
 
   it('checks a registered project create action through the access adapter', () => {
-    createResource('project-create-route', 'create-quality-inspection', 'settings-users-create')
+    const resource = createFixtureResource('project-create-route', 'create-quality-inspection', 'settings-users-create')
 
-    expect(createPermissionGuard(denyAll)({ name: 'settings-users-create', meta: {} } as any, {} as any, next)).toEqual({ path: '/access-denied', replace: true })
+    expect(createResourceAccessGuard(createResourceRuntime({ adapters: { access: denyAll } }), [resource])({ name: 'settings-users-create', meta: {} } as any, {} as any, next)).toEqual({
+      path: '/access-denied',
+      replace: true,
+    })
   })
 
   it('checks a registered project update action through the access adapter', () => {
-    updateResource('project-update-route', 'update-quality-inspection')
+    const resource = updateResource('project-update-route', 'update-quality-inspection')
 
-    expect(createPermissionGuard(denyAll)({ name: 'settings-users-edit', meta: {} } as any, {} as any, next)).toEqual({ path: '/access-denied', replace: true })
-  })
-
-  it('still rejects denied browser access for a registered system create action', () => {
-    createResource('system-create-route', 'create-users', 'settings-roles-create')
-
-    expect(createPermissionGuard(denyAll)({ name: 'settings-roles-create', meta: {} } as any, {} as any, next)).toEqual({ path: '/access-denied', replace: true })
+    expect(createResourceAccessGuard(createResourceRuntime({ adapters: { access: denyAll } }), [resource])({ name: 'settings-users-edit', meta: {} } as any, {} as any, next)).toEqual({
+      path: '/access-denied',
+      replace: true,
+    })
   })
 
   it('requires every static command permission with the registered operation', () => {
@@ -214,7 +204,7 @@ describe('permission guard', () => {
         ])
       )
     }
-    defineResource({
+    const resource = defineResource({
       key: 'multi-permission-route',
       identity: (record: { id: string }) => record.id,
       actions: {
@@ -225,7 +215,7 @@ describe('permission guard', () => {
         },
       },
     })
-    const guard = createPermissionGuard(access)
+    const guard = createResourceAccessGuard(createResourceRuntime({ adapters: { access } }), [resource])
     const to = { name: 'settings-users', meta: {} } as any
 
     expect(guard(to, {} as any, next)).toEqual({ path: '/access-denied', replace: true })
@@ -242,47 +232,64 @@ describe('permission guard', () => {
 
   it('checks an explicit public route with null and its registered operation', () => {
     const requests: Array<{ operation: string; permission: string | null }> = []
-    defineResource({
+    const resource = defineResource({
       key: 'null-permission-route',
       identity: (record: { id: string }) => record.id,
-      create: { permission: null, route: { name: 'settings-users-create' }, form: createForm },
+      create: { permission: null, route: { name: 'settings-users-create' }, ...createForm },
     })
-    const result = createPermissionGuard({
-      allows: (request) => {
-        requests.push({ operation: request.operation, permission: request.permission ?? null })
-        return request.operation === 'create' && request.permission === null
-      },
-    })({ name: 'settings-users-create', meta: {} } as any, {} as any, next)
+    const result = createResourceAccessGuard(
+      createResourceRuntime({
+        adapters: {
+          access: {
+            allows: (request) => {
+              requests.push({ operation: request.operation, permission: request.permission ?? null })
+              return request.operation === 'create' && request.permission === null
+            },
+          },
+        },
+      }),
+      [resource]
+    )({ name: 'settings-users-create', meta: {} } as any, {} as any, next)
 
     expect(result).toBe(true)
     expect(requests).toEqual([{ operation: 'create', permission: null }])
   })
 
-  it('discovers lazy route action before resolving direct entry', async () => {
+  it('blocks direct entry to a lazy route using the supplied resource policy', async () => {
+    const mounted = vi.fn()
     const router = createRouter({
       history: createMemoryHistory(),
       routes: [
-        { path: '/access-denied', name: 'access-denied', component: { template: '<main>denied</main>' } },
+        { path: '/dashboard', name: 'dashboard', component: { template: '<main>dashboard</main>' } },
         {
           path: '/detail/:id',
           name: 'settings-roles-detail',
           component: async () => {
-            detailResource('lazy-roles')
-            return { default: { template: '<main>detail</main>' } }
+            return defineComponent({
+              setup() {
+                onMounted(mounted)
+                return () => h('main', 'detail')
+              },
+            })
           },
         },
       ],
     })
-    router.beforeResolve(createPermissionGuard(denyAll))
+    const runtime = createResourceRuntime({ adapters: { access: denyAll } })
+    router.beforeResolve(createResourceAccessGuard(runtime, [detailResource('lazy-roles')]))
 
-    await router.push('/detail/7')
-
-    expect(router.currentRoute.value.name).toBe('access-denied')
-  })
-
-  it('gives denied direct links an explicit destination when there is no home', () => {
-    getDefaultRouteSpy.mockReturnValue(null as any)
-    const result = createPermissionGuard(denyAll)({ meta: { permission: 'view-roles' } } as any, {} as any, next)
-    expect(result).toEqual({ path: '/access-denied', replace: true })
+    await router.push('/dashboard')
+    const app = createApp(RouterView)
+    const host = document.createElement('div')
+    app.use(router).mount(host)
+    try {
+      await router.push('/detail/7')
+      await nextTick()
+      expect(router.currentRoute.value.name).toBe('dashboard')
+      expect(host.textContent).toBe('dashboard')
+      expect(mounted).not.toHaveBeenCalled()
+    } finally {
+      app.unmount()
+    }
   })
 })

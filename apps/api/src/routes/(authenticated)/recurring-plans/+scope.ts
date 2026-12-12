@@ -1,3 +1,4 @@
+import { defaultTaskTarget } from '../activities/schema'
 import { users } from '../users/users.table'
 import { defineScope } from '@southneuhof/sprindle'
 import { getDb } from '../../../db'
@@ -25,7 +26,7 @@ export default defineScope({
     schema: recurringPlanPublicSchema,
     run: async (record, { context }) => {
       const labels = await context.planLabels()
-      return recurringPlanPublicSchema.parse({ ...record, tenantName: record.tenantId ? labels.tenants.get(record.tenantId) ?? null : null, roomName: record.roomId ? labels.rooms.get(record.roomId) ?? null : null, categoryName: labels.categories.get(record.categoryId) })
+      return recurringPlanPublicSchema.parse({ ...record, effectiveTaskTarget: record.taskTarget ?? defaultTaskTarget(record), tenantName: record.tenantId ? labels.tenants.get(record.tenantId) ?? null : null, roomName: record.roomId ? labels.rooms.get(record.roomId) ?? null : null, categoryName: labels.categories.get(record.categoryId) })
     },
   },
 })

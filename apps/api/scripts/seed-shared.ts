@@ -1,8 +1,9 @@
 import { and, eq, inArray, sql } from 'drizzle-orm'
 import { getDb } from '../src/db'
 import { authorizationModules, type PermissionCode } from '../src/authorization/catalog'
-import { createAuth } from '../src/routes/auth/auth'
-import { accounts } from '../src/routes/auth/auth.entity'
+import { invalidateIdentityCache } from '../src/authorization/identity-cache'
+import { getSignUpAuth } from '../src/routes/auth/auth'
+import { accounts } from '../src/routes/auth/auth.table'
 import { permissions } from '../src/routes/(authenticated)/permissions/permissions.table'
 import { rolePermissions, roleAssignments, roles } from '../src/routes/(authenticated)/roles/roles.table'
 import { users } from '../src/routes/(authenticated)/users/users.table'
@@ -10,7 +11,6 @@ import { users } from '../src/routes/(authenticated)/users/users.table'
 const seedEmail = process.env.CARTA_ADMIN_EMAIL ?? 'admin@example.com'
 const seedPassword = process.env.CARTA_ADMIN_PASSWORD ?? 'demo-password'
 
-/** Stable non-login actor used by all public customer-feedback writes. */
 const PUBLIC_INTAKE_USER_ID = 'public-intake-user'
 type CatalogPermission = (typeof authorizationModules)[number]['permissions'][number]
 const catalogPermissions = authorizationModules.flatMap((module) => [...module.permissions]) as CatalogPermission[]
@@ -97,7 +97,6 @@ export async function seedAuthorization() {
       target: [rolePermissions.roleId, rolePermissions.permissionId],
       set: { active: true },
     })
-
   const [occupant] = await db.select({ id: roles.id }).from(roles).where(eq(roles.roleCode, 'occupant'))
   if (occupant) {
     const occupantGrants = permissionRows
@@ -107,13 +106,14 @@ export async function seedAuthorization() {
       target: [rolePermissions.roleId, rolePermissions.permissionId],
     })
   }
+  invalidateIdentityCache()
 }
 
 export async function seedAdministrator(): Promise<string> {
   const db = getDb()
   let admin = (await db.select({ id: users.id }).from(users).where(eq(users.email, seedEmail)).limit(1))[0]
   if (!admin) {
-    const result = await createAuth({ allowSignUp: true }).api.signUpEmail({
+    const result = await getSignUpAuth().api.signUpEmail({
       body: {
         name: 'Carta Administrator',
         email: seedEmail,

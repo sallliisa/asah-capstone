@@ -1,4 +1,7 @@
-# CloudflareOS production connection
+# CloudflareOS connection record, November 2026
+
+This record describes the former host. Use the [local deployment guide](README.md)
+for the current app address and API routes.
 
 17 November 2026. Native integration is verified. Browser origin and iPhone
 layout acceptance remain open.
@@ -43,7 +46,7 @@ and link issues. The context library exposes the base skill to the agent.
 It cannot expose the app's private workflow sources because they were not
 uploaded there.
 
-To restore setup on a new workspace, connect the same endpoint through the native
+For a new workspace, use the current app origin with `/api/pi-tools`. Use the native
 MCP connector, choose only the two named tools, bind the resource as KOS_TOOLS,
 and install the base skill in a private Skills collection. Existing chats keep
 their original binding snapshot; start a new chat after connection changes.

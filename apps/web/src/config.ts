@@ -1,5 +1,5 @@
 const config = {
-  name: 'Frontend Vue App',
+  name: 'Kos De Mansion',
 }
 
 export default config

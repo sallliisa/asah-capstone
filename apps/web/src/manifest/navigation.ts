@@ -1,3 +1,4 @@
+import { permission } from '../framework/api/permissions'
 import { defineNavigation, type NavigationDirect, type NavigationEntry, type NavigationIcon, type NavigationModule } from './contract'
 
 export const navigation = defineNavigation([
@@ -7,7 +8,7 @@ export const navigation = defineNavigation([
     title: 'Dashboard',
     icon: 'home',
     description: 'Dashboard',
-    routes: [{ to: { name: 'dashboard' }, permission: 'view-rooms', title: 'Dashboard', icon: 'home' }],
+    routes: [{ to: { name: 'dashboard' }, permission: permission('GET', '/rooms/list'), title: 'Dashboard', icon: 'home' }],
   },
   {
     kind: 'group',
@@ -16,9 +17,9 @@ export const navigation = defineNavigation([
     icon: 'database-2',
     description: 'Kamar dan kategori kegiatan',
     routes: [
-      { to: { name: 'rooms' }, permission: 'view-rooms', title: 'Kamar', icon: 'door-open' },
-      { to: { name: 'room-types' }, permission: 'view-room-types', title: 'Tipe kamar', icon: 'hotel' },
-      { to: { name: 'activity-categories' }, permission: 'view-activity-categories', title: 'Kategori kegiatan', icon: 'price-tag-3' },
+      { to: { name: 'rooms' }, permission: permission('GET', '/rooms/list'), title: 'Kamar', icon: 'door-open' },
+      { to: { name: 'room-types' }, permission: permission('GET', '/room-types/list'), title: 'Tipe kamar', icon: 'hotel' },
+      { to: { name: 'activity-categories' }, permission: permission('GET', '/activity-categories/list'), title: 'Kategori kegiatan', icon: 'price-tag-3' },
     ],
   },
   {
@@ -28,11 +29,11 @@ export const navigation = defineNavigation([
     icon: 'briefcase-4',
     description: 'Kegiatan dan keuangan',
     routes: [
-      { to: { name: 'notifications' }, permission: 'view-activities', title: 'Notifikasi', icon: 'inbox' },
-      { to: { name: 'issue-reports' }, permission: 'view-issue-reports', title: 'Laporan kendala', icon: 'inbox' },
-      { to: { name: 'activities' }, permission: 'view-activities', title: 'Kegiatan', icon: 'calendar-event' },
-      { to: { name: 'income-expenses' }, permission: 'view-activities', title: 'Pemasukan dan pengeluaran', icon: 'wallet-3' },
-      { to: { name: 'recurring-plans' }, permission: 'view-recurring-plans', title: 'Jadwal berulang', icon: 'repeat' },
+      { to: { name: 'notifications' }, permission: permission('GET', '/notifications/list'), title: 'Notifikasi', icon: 'inbox' },
+      { to: { name: 'issue-reports' }, permission: permission('GET', '/issue-reports/list'), title: 'Laporan kendala', icon: 'inbox' },
+      { to: { name: 'activities' }, permission: permission('GET', '/activities/list'), title: 'Kegiatan', icon: 'calendar-event' },
+      { to: { name: 'income-expenses' }, permission: permission('GET', '/activities/list'), title: 'Keuangan', icon: 'wallet-3' },
+      { to: { name: 'recurring-plans' }, permission: permission('GET', '/recurring-plans/list'), title: 'Jadwal berulang', icon: 'repeat' },
     ],
   },
   {
@@ -42,9 +43,9 @@ export const navigation = defineNavigation([
     icon: 'settings',
     description: 'Pengaturan',
     routes: [
-      { to: { name: 'settings-users' }, permission: 'list-users', title: 'Pengguna', icon: 'user-3' },
-      { to: { name: 'settings-roles' }, permission: 'list-roles', title: 'Peran', icon: 'shield-user' },
-      { to: { name: 'settings-permissions' }, permission: 'list-permissions', title: 'Izin akses', icon: 'key-2' },
+      { to: { name: 'settings-users' }, permission: permission('GET', '/users/list'), title: 'Pengguna', icon: 'user-3' },
+      { to: { name: 'settings-roles' }, permission: permission('GET', '/roles/list'), title: 'Peran', icon: 'shield-user' },
+      { to: { name: 'settings-permissions' }, permission: permission('GET', '/permissions/list'), title: 'Izin akses', icon: 'key-2' },
     ],
   },
 ] as const satisfies readonly NavigationModule[])

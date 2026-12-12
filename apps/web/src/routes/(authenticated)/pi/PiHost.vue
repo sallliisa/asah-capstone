@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
-import { piSessionSchema } from '@southneuhof/api/src/routes/(authenticated)/pi/schema.ts'
-import { rpc } from '@/framework/rpc'
+import { api, ApiError } from '@/framework/api'
 import { identity } from '@/framework/identity'
 import { rememberPiEndpoint, waitForPiCleanup } from './session'
 
 const WispHost = defineAsyncComponent(() => import('./WispHost.vue'))
-const connection = ref<(typeof piSessionSchema)['_output']>()
+const session = api.recordSchema('/pi/session', 'POST')
+const connection = ref<ReturnType<typeof session.parse>>()
 const message = ref('')
 let revision = 0
 watch(
@@ -18,14 +18,12 @@ watch(
     if (!userId) return
     await waitForPiCleanup()
     try {
-      const response = await rpc.pi.session.$post()
+      const data = await api.call('POST', '/pi/session')
       if (current !== revision) return
-      if (response.status === 403) return
-      const body = await response.json()
-      if (!response.ok || !('data' in body)) throw new Error('Pi is unavailable.')
-      connection.value = piSessionSchema.parse(body.data)
+      connection.value = session.parse(data)
       rememberPiEndpoint(connection.value.url)
-    } catch {
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 403) return
       if (current === revision) message.value = 'Pi is unavailable.'
     }
   },

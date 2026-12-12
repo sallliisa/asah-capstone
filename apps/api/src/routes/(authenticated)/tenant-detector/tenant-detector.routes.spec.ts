@@ -123,6 +123,10 @@ it('guards tenant finance results and derives assessment history from activity r
     vi.setSystemTime(new Date('2040-01-01T05:00:00.000Z'))
     await getDb().update(users).set({ statusCode: 'non_active' }).where(eq(users.id, occupant.userId))
     await getDb().update(tenantDetectorState).set({ pending: false, lastAttempt: null, dailyDate: '2000-01-01' }).where(eq(tenantDetectorState.tenantId, occupant.userId))
+    expect(await processTenantDetector()).toMatchObject({ saved: 0 })
+    expect((await getDb().select().from(tenantDetectorState).where(eq(tenantDetectorState.tenantId, occupant.userId)))[0])
+      .toMatchObject({ dailyDate: '2000-01-01', pending: false, latestPredictionId: persisted.id })
+    await getDb().update(users).set({ statusCode: 'active' }).where(eq(users.id, occupant.userId))
     expect(await processTenantDetector()).toMatchObject({ saved: 1 })
     expect((await getDb().select().from(tenantDetectorState).where(eq(tenantDetectorState.tenantId, occupant.userId)))[0].dailyDate).toBe('2040-01-01')
   } finally { vi.useRealTimers() }

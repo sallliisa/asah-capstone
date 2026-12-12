@@ -23,7 +23,7 @@ export const tenantDetectorPredictions = pgTable('tenant_detector_predictions', 
   featureVersion: text('feature_version').notNull(),
   input: jsonb('input').notNull(),
   result: jsonb('result').notNull(),
-  grade: text('grade'),
+  grade: text('grade', { enum: ['A', 'B', 'C'] }),
   score: doublePrecision('score'),
 }, (table) => [uniqueIndex('tenant_detector_prediction_input').on(table.tenantId, table.asOfDate, table.inputHash, table.modelVersion)])
 

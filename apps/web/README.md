@@ -1,6 +1,6 @@
 # Carta Web
 
-Carta template admin: dashboard plus settings users/roles/permissions.
+Kos De Mansion uses Carta for the dashboard, boarding house operations, and account settings.
 Run `pnpm setup:local` from the repository root, then edit `apps/web/.env`.
 Check readiness with `pnpm module:preflight -- --needs web,browser`.
 Change `WEB_PORT` and `VITE_API_URL` only in `apps/web/.env`; the sample values
@@ -10,18 +10,17 @@ The current web and resource architecture is documented in
 [`docs/architecture/web-application-architecture.md`](../../docs/architecture/web-application-architecture.md).
 The approved Loom resource contract is in
 [`docs/resource_system_overhaul/ARCHITECTURE.md`](../../docs/resource_system_overhaul/ARCHITECTURE.md).
-Resources use raw operation schemas, separate form/table/detail definitions,
-and one-object `defineResource` declarations. Read those contracts before
-changing a module or scaffold.
+Declare shared `fields` and operations in one `defineResource` object.
+Pass the object to the view with `:resource`.
 
 ## Tech Stack
 
 - Vue 3 (`script setup`, async components)
-- Vite 4
+- Vite
 - TypeScript
 - Vue Router (HTML5 history)
 - Pinia
-- Tailwind CSS + PostCSS
+- Tailwind CSS with the Vite plugin
 - Vitest + Vue Test Utils
 - Oxlint + ESLint fallback + Oxfmt
 
@@ -39,26 +38,16 @@ route.
 ## API routing
 
 Browser API requests use the current origin and the `/api` prefix. The shared
-transport in `src/framework/rpc.ts` applies the prefix to RPC and service calls.
+transport in `src/framework/api/client.ts` applies the prefix to OpenAPI requests.
 Do not add the prefix to each route or send API calls with a separate `fetch`.
 Direct uploads still use the signed storage URL.
 
-The root `vercel.json` forwards `/api/:path*` to the API service and all other
-paths to the web service. The API entry point applies the prefix to the compiled
-route manifest, including new routes. Auth routes already have this prefix.
+On the [live server](../../deploy/README.md), Nginx forwards `/api/` requests
+to the local API and serves the static web build. The API entry point adds
+the prefix to routes that need it. Auth routes already have this prefix.
 
-For local development, `VITE_API_URL` selects the API server used by the Vite
-proxy. Browser requests still use `/api`. Production uses the Vercel forwarding
-rule and does not use `VITE_API_URL`.
-
-## Acceptance fixture
-
-`src/framework/acceptance/QueryOwnershipFixture.vue` is a permanent contract
-test, not demo code, and it is deliberately unreachable from navigation. It
-proves independent per-table query namespaces, an explicit namespace for a
-duplicated resource, synchronous and asynchronous loaders behind one contract,
-local query state that never touches the URL, and exceptional `read` and
-`behavior` fields next to ordinary ones.
+During development, `VITE_API_URL` selects the API server for the Vite proxy.
+Browser requests still use `/api`.
 
 ## Requirements
 
@@ -78,46 +67,29 @@ Or run the web app directly from `apps/web` with the package scripts defined in 
 ## Available Scripts
 
 - `dev` - start Vite dev server
-- `build` - refresh the API route source, run the type check, and build for production
-- `build-only` - build the Vite bundle without type checking or API route source refresh
+- `build` - sync the API contract, run the type check, and build for production
+- `build-only` - sync the API contract and build the Vite bundle
 - `preview` - preview production build with the port from `apps/web/.env`
-- `test` - run unit tests with Vitest (`jsdom`)
+- `test` - sync the API contract and run unit tests with Vitest
 - `test:unit` - same as `test`
-- `test:browser` - run the registered surface parity tests in a browser
-- `type-check` - refresh API route source, generate file-route types, and run `vue-tsc`
+- `api:sync` - generate client types and runtime schemas from OpenAPI
+- `type-check` - sync the API contract, generate file-route types, and run `vue-tsc`
 - `lint` - run Oxlint, the ESLint fallback, and Oxfmt
-- `format` - format supported files with Oxfmt
 - `format:check` - check formatting with Oxfmt
 
-Normal type-check and build run
-`pnpm --filter @southneuhof/api routes:build` before web validation. The API
-route producer writes `apps/api/.sprindle/routes.ts`, which is the SDK contract
-and shares its inferred handler types with runtime generation. API development
-keeps this source current through its normal route watcher. The web type-check
-also compares route imports with the actual TypeScript 6 resolution from
-`tsconfig.vitest.json`. On disagreement it reports the importer, import text,
-API target, web target, and config.
-## Environment Variables
+## API contract
 
-- `GOOGLE_MAP_API_KEY`: used by map components
-- `VITE_API_URL`: API base URL for app services
-- `VITE_APP_BYPASS_ALL_PERMISSIONS`: set to `true` to bypass permission checks
+Set `source` in `carta.api.json` to an OpenAPI 3.1 JSON document. Use a path
+relative to `apps/web` or an HTTP(S) URL. Set `CARTA_OPENAPI_SOURCE` to override
+it for a command. The default source is `../api/.carta/openapi.json`. The sync
+command builds the default contract if the API package is present and the file
+is missing. Vite reads the contract at startup and watches local sources in
+development. Remote sources refresh when a command starts. See the
+[Carta HTTP wire protocol](../../docs/architecture/carta-wire-protocol.md) to
+pair this app with a different backend.
 
-Vite is configured with:
+## Environment variables
 
-```ts
-envPrefix: ['VITE_', 'GOOGLE_MAP_API_KEY']
-```
-
-## Runtime Configuration Notes
-
-- API base URL comes from `VITE_API_URL`
-- Permission bypass comes from `VITE_APP_BYPASS_ALL_PERMISSIONS`
-- Company code is set in `src/company.ts`
-
-## Module checks
-
-Run the affected API or web tests, type checks, lint, and the module source
-checker. Run browser parity when a change affects browser-rendered component
-contracts. The repository architecture document lists the current verification
-commands.
+- `WEB_PORT` sets the local web port.
+- `VITE_API_URL` sets the Vite proxy target for development and preview.
+- `VITE_GEOAPIFY_API_KEY` enables location search on the map.

@@ -4,7 +4,7 @@ Gunakan aplikasi untuk mengatur kamar, jadwal, pembayaran, dan pengingat. Gunaka
 
 ## Siapkan kamar dan penghuni
 
-1. Buka [Kos De Mansion](https://asah-capstone-nu.vercel.app) dan masuk dengan akun pemilik.
+1. Buka [Kos De Mansion](https://capstone.southneuhof.tech) dan masuk dengan akun pemilik.
 2. Di **Room Types**, buat tipe kamar dan isi tarifnya.
 3. Di **Settings → Users**, pilih akun penghuni dengan peran **Occupant** atau buat akun baru.
 4. Di **Rooms**, buat kamar dengan kode unik. Pilih tipe kamar dan penghuninya.

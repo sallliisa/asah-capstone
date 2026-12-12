@@ -1,3 +1,4 @@
+import type { Scope } from './$types'
 import { validateTenant } from '../../../../../tenant-reference'
 import { validateActivityCategory } from '../../../activity-categories/references'
 import { update, validationError } from '@southneuhof/sprindle'
@@ -12,12 +13,11 @@ import { generatePlanOccurrences, occurrenceDate } from '../../generate'
 import { recurringPlans } from '../../recurring-plans.table'
 import { recurringPlanStateSchema } from '../../schema'
 
-export const PATCH = update({
-  authorize: requirePermission('update-recurring-plans'),
+export const PATCH = update<Scope>({
+  ...requirePermission('update-recurring-plans'),
   run: async (args) => {
     const { state } = args
-    if (state.where !== undefined && !(state.where instanceof SQL)) throw validationError('Unsupported recurring plan scope.')
-    const where = and(eq(recurringPlans.id, state.id), state.where)
+    const where = and(eq(recurringPlans.id, state.id), ...state.where as SQL[])
     const recipientId = await notificationOwnerId()
     return getDb().transaction(async (tx) => {
       const original = (await tx.select().from(recurringPlans).where(where).for('update'))[0]
@@ -26,7 +26,7 @@ export const PATCH = update({
       const merged = recurringPlanStateSchema.parse({ ...original, ...values })
       const tenantChanged = merged.tenantId !== original.tenantId
       const categoryChanged = merged.categoryId !== original.categoryId
-      if (tenantChanged) await requirePermission('view-users')(args)
+      if (tenantChanged) await requirePermission('view-users').authorize(args)
       const issues = (await Promise.all([
         tenantChanged ? validateTenant(merged.tenantId) : undefined,
         merged.roomId !== original.roomId ? validateRoom(merged.roomId) : undefined,
@@ -53,7 +53,7 @@ export const PATCH = update({
           if (latest || cursor.occurrenceIndex > 0 || tenantChanged) {
             const earliest = occurrenceDate(latest && latest > today ? latest : today, 1, 'day', 1)
             if (!startChanged) startDate = cursor.nextOccurrenceDate > earliest ? cursor.nextOccurrenceDate : earliest
-            if (startDate < earliest) throw validationError([{ field: 'startDate', message: `The revised schedule must begin on or after ${earliest}.` }])
+            if (startDate < earliest) throw validationError([{ path: ['startDate'], message: `The revised schedule must begin on or after ${earliest}.` }])
           }
           cursor = { occurrenceIndex: 0, nextOccurrenceDate: startDate }
         }

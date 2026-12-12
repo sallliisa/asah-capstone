@@ -109,7 +109,7 @@ export async function readAppData(owner: OrgIdentity, input: z.output<typeof rea
   const due = agenda?.due === 'overdue' ? lt(activityDueDate, anchor) : agenda?.due === 'upcoming' ? gt(activityDueDate, anchor) : eq(activityDueDate, anchor)
   const query = activityQuerySchema.parse({
     page: input.page,
-    limit: input.limit,
+    pageSize: input.limit,
     search: input.search,
     roomId: input.roomId,
     tenantId: input.tenantId,

@@ -1,127 +1,101 @@
-import {
-  activityCreateSchema,
-  activityEditSchema,
-  activityPublicSchema,
-  financialKindSchema,
-  paymentStatusSchema,
-  workStatusSchema,
-} from '@southneuhof/api/src/routes/(authenticated)/activities/schema.ts'
 import { z } from 'zod/v4'
-import { collectionQueryFields } from '@/framework/hono/collectionQuery'
-import { rpc } from '@/framework/rpc'
-import { checkedHonoCreateSchema, checkedHonoRecordSchema, checkedHonoUpdateSchema } from '@/framework/schema'
+import { api, collectionQueryFields } from '@/framework/api'
 
-export const activitiesRecordSchema = checkedHonoRecordSchema(rpc.activities, activityPublicSchema)
+export const activitiesRecordSchema = api.recordSchema('/activities/detail/{id}')
+const createBody = api.bodySchema('POST', '/activities/create')
+const updateBody = api.bodySchema('PATCH', '/activities/update/{id}')
+const record = activitiesRecordSchema.shape
 
 const draftFields = {
-  name: activityCreateSchema.shape.name,
-  description: activityCreateSchema.shape.description,
-  categoryId: activityCreateSchema.shape.categoryId,
-  roomId: activityCreateSchema.shape.roomId,
-  tenantId: activityCreateSchema.shape.tenantId,
-  financialKind: activityCreateSchema.shape.financialKind,
+  name: z.string().trim().pipe(createBody.shape.name),
+  description: createBody.shape.description,
+  categoryId: createBody.shape.categoryId,
+  roomId: createBody.shape.roomId,
+  financialKind: record.financialKind.default('none'),
   amount: z.number().nullable().default(null),
-  paymentDate: activityCreateSchema.shape.paymentDate,
-  receipt: activityPublicSchema.shape.receipt.default(null),
+  paymentDate: createBody.shape.paymentDate,
+  receipt: record.receipt.default(null),
+  scheduled: z.boolean().default(false),
+  dueDate: z.iso.date().nullish(),
+  taskTarget: createBody.shape.taskTarget,
 }
 
-const createDraft = z.object({
-  ...draftFields,
-  dueDate: activityCreateSchema.shape.dueDate.nullable(),
-  taskTarget: activityCreateSchema.shape.taskTarget,
-})
-
-function createInput({ dueDate, taskTarget, ...draft }: z.output<typeof createDraft>, context: z.RefinementCtx, scheduled: boolean) {
-  const value = {
-    ...draft,
-    amount: draft.financialKind === 'none' ? null : draft.amount,
-    paymentDate: scheduled || draft.financialKind === 'none' ? null : (draft.paymentDate ?? activityToday()),
-    receipt: scheduled || draft.financialKind === 'none' ? null : draft.receipt,
-    ...(scheduled ? { dueDate: dueDate ?? undefined, taskTarget: draft.financialKind === 'none' ? undefined : taskTarget } : {}),
-  }
-  const result = activityCreateSchema.safeParse(value)
-  if (!result.success) {
-    for (const issue of result.error.issues) context.addIssue({ code: 'custom', message: issue.message, path: issue.path })
-    return z.NEVER
-  }
-  return value
-}
-
-const createDraftSchema = createDraft.transform((draft, context) => createInput(draft, context, false))
-const scheduleDraftSchema = createDraft.refine((draft) => Boolean(draft.dueDate), { path: ['dueDate'], message: 'Enter a due date.' }).transform((draft, context) => createInput(draft, context, true))
-
-const updateDraftSchema = z
+export const activitiesCreateSchema = z
   .object({
     ...draftFields,
-    tenantId: activityEditSchema.shape.tenantId,
-    workStatus: workStatusSchema,
-    tenantNote: activityEditSchema.shape.tenantNote,
-    paymentStatus: paymentStatusSchema.nullable().default(null),
-    dueDate: activityEditSchema.shape.dueDate,
-    taskTarget: activityEditSchema.shape.taskTarget,
+    tenantId: createBody.shape.tenantId,
   })
-  .transform((draft, context) => {
-    const value = {
+  .transform(({ scheduled, dueDate, taskTarget, ...draft }, context): z.input<typeof createBody> => {
+    const financial = draft.financialKind !== 'none'
+    if (scheduled && !dueDate) context.addIssue({ code: 'custom', message: 'Enter a due date.', path: ['dueDate'] })
+    if (!scheduled && financial && draft.amount === null) context.addIssue({ code: 'custom', message: 'A settled payment requires an amount.', path: ['amount'] })
+    return {
       ...draft,
-      amount: draft.financialKind === 'none' ? null : draft.amount,
-      paymentStatus: draft.financialKind === 'none' ? null : draft.paymentStatus,
-      paymentDate: draft.financialKind !== 'none' && draft.paymentStatus === 'settled' ? (draft.paymentDate ?? activityToday()) : null,
-      receipt: draft.financialKind === 'none' ? null : draft.receipt,
-      taskTarget: draft.taskTarget && draft.financialKind === 'none' ? ('work' as const) : draft.taskTarget,
+      amount: financial ? draft.amount : null,
+      paymentDate: scheduled || !financial ? null : (draft.paymentDate ?? activityToday()),
+      receipt: scheduled || !financial ? null : draft.receipt,
+      dueDate: scheduled ? (dueDate ?? undefined) : undefined,
+      taskTarget: scheduled && financial ? taskTarget : undefined,
     }
-    const result = activityEditSchema.safeParse(value)
-    if (!result.success) {
-      for (const issue of result.error.issues) context.addIssue({ code: 'custom', message: issue.message, path: issue.path })
-      return z.NEVER
-    }
-    return value
   })
+  .pipe(createBody)
 
-export const activitiesCreateSchema = checkedHonoCreateSchema(rpc.activities, createDraftSchema)
-export const activitiesScheduleSchema = checkedHonoCreateSchema(rpc.activities, scheduleDraftSchema)
-export const activitiesUpdateSchema = checkedHonoUpdateSchema(rpc.activities, updateDraftSchema)
+export const activitiesUpdateSchema = z
+  .object({
+    ...draftFields,
+    tenantId: updateBody.shape.tenantId,
+    previousTenantId: record.tenantId.optional(),
+    workStatus: record.workStatus,
+    tenantNote: updateBody.shape.tenantNote,
+    paymentStatus: record.paymentStatus.default(null),
+  })
+  .transform(({ scheduled, dueDate, taskTarget, previousTenantId, tenantNote, ...draft }, context): z.input<typeof updateBody> => {
+    const financial = draft.financialKind !== 'none'
+    if (scheduled && !dueDate) context.addIssue({ code: 'custom', message: 'Enter a due date.', path: ['dueDate'] })
+    return {
+      ...draft,
+      tenantNote: draft.tenantId !== undefined && draft.tenantId !== previousTenantId ? tenantNote : undefined,
+      amount: financial ? draft.amount : null,
+      paymentStatus: financial ? draft.paymentStatus : null,
+      paymentDate: financial && draft.paymentStatus === 'settled' ? (draft.paymentDate ?? activityToday()) : null,
+      receipt: financial ? draft.receipt : null,
+      dueDate: scheduled ? (dueDate ?? undefined) : undefined,
+      taskTarget: scheduled ? (financial ? taskTarget : 'work') : undefined,
+    }
+  })
+  .pipe(updateBody)
+
+export const activitiesQuerySchema = z.object({
+  ...collectionQueryFields,
+  sort: z.enum(['name', 'dueDate', 'occurrenceDate', 'paymentDate', 'amount', 'createdAt']).optional(),
+  financialOnly: z.union([z.boolean(), z.enum(['true', 'false']).transform((value) => value === 'true')]).optional(),
+  currentTenancies: z.literal('true').optional(),
+  openTasks: z.literal('true').optional(),
+  financialKind: record.financialKind.optional(),
+  paymentStatus: z.enum(['draft', 'settled']).optional(),
+  workStatus: record.workStatus.optional(),
+  roomId: z.string().optional(),
+  categoryId: z.string().optional(),
+  paymentFrom: z.iso.date().optional(),
+  paymentTo: z.iso.date().optional(),
+})
+export const activitiesListQuerySchema = activitiesQuerySchema.omit({ financialOnly: true })
 
 const optionalFilter = z
   .string()
   .nullish()
   .transform((value) => value || undefined)
-export const activitiesQuerySchema = z.object({
-  ...collectionQueryFields,
-  sort_by: z.enum(['name', 'dueDate', 'occurrenceDate', 'paymentDate', 'amount', 'createdAt']).optional(),
-  financialOnly: z.union([z.boolean(), z.enum(['true', 'false']).transform((value) => value === 'true')]).optional(),
-  currentTenancies: z.literal('true').optional(),
-  financialKind: financialKindSchema.optional(),
-  paymentStatus: paymentStatusSchema.optional(),
-  workStatus: workStatusSchema.optional(),
-  roomId: z.string().optional(),
-  tenantId: z.string().optional(),
-  categoryId: z.string().optional(),
-  paymentFrom: z.iso.date().optional(),
-  paymentTo: z.iso.date().optional(),
-})
-export const activitiesListQuerySchema = activitiesQuerySchema.omit({ financialOnly: true }).extend({
-  openTasks: z.literal('true').optional(),
-})
-
 export const activityFiltersSchema = z
   .object({
-    currentTenancies: z
-      .union([z.literal('true'), z.literal('')])
-      .optional()
-      .transform((value) => value || undefined),
+    currentTenancies: optionalFilter,
     financialKind: optionalFilter,
     paymentStatus: optionalFilter,
     workStatus: optionalFilter,
     roomId: optionalFilter,
-    tenantId: optionalFilter,
     categoryId: optionalFilter,
     paymentFrom: optionalFilter,
     paymentTo: optionalFilter,
-    openTasks: z
-      .literal('true')
-      .or(z.literal(''))
-      .nullish()
-      .transform((value) => value || undefined),
+    openTasks: optionalFilter,
   })
   .transform((values, context) => {
     const result = activitiesListQuerySchema.safeParse(values)
@@ -136,10 +110,6 @@ export function activityToday() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
 }
 
-export function activityCreateInitialData(preset: unknown) {
-  if (preset === 'expense') {
-    const today = activityToday()
-    return { financialKind: 'expense', paymentDate: today } as const
-  }
-  return { financialKind: 'none' } as const
+export function activityCreateInitialData(preset: unknown): Partial<z.input<typeof activitiesCreateSchema>> {
+  return preset === 'expense' ? { financialKind: 'expense', paymentDate: activityToday(), scheduled: false } : { financialKind: 'none', scheduled: preset === 'schedule' }
 }

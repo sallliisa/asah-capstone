@@ -20,3 +20,5 @@ evals
 services/models
 analysis
 deploy
+
+**/.carta/

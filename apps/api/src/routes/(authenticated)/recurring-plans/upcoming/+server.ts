@@ -1,4 +1,4 @@
-import { defineRoute } from '@southneuhof/sprindle'
+import { listMetaSchema, defineRoute } from '@southneuhof/sprindle'
 import { and, eq, lte } from 'drizzle-orm'
 import { z } from 'zod/v4'
 import { getDb } from '../../../../db'
@@ -13,7 +13,8 @@ import { recurringPlans } from '../recurring-plans.table'
 import { recurringPlanSelectSchema, upcomingPlanSchema } from '../schema'
 
 export const GET = defineRoute({
-  authorize: requirePermission('view-recurring-plans'),
+  ...requirePermission('view-recurring-plans'),
+  response: z.object({ data: z.array(upcomingPlanSchema), meta: listMetaSchema }),
   action: async () => {
     const today = businessDate()
     const through = addCalendarDays(today, 6)
@@ -43,6 +44,6 @@ export const GET = defineRoute({
       }
     }
     upcoming.sort((a, b) => a.expectedDate.localeCompare(b.expectedDate) || a.planId.localeCompare(b.planId))
-    return { data: upcoming.slice(0, 8), total: upcoming.length }
+    return { data: upcoming.slice(0, 8), meta: { page: 1, pageSize: 8, total: upcoming.length } }
   },
 })

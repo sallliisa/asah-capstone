@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { RouteLocationNormalized } from 'vue-router'
 import { legacyViewRedirect, normalizeHashUrl, normalizeLegacyHashLocation } from '../legacy-urls'
 
-const location = (query: Record<string, string | string[]>) => ({ query }) as unknown as RouteLocationNormalized
+const location = (query: Record<string, string | string[]>) => ({ path: '/', query }) as unknown as RouteLocationNormalized
 
 describe('legacy hash URLs', () => {
   it('rewrites a hash route to its history-mode path', () => {
@@ -31,6 +31,16 @@ describe('legacy hash URLs', () => {
   })
 })
 
+describe('old record paths', () => {
+  it.each(['roles', 'users'])('redirects old %s bookmarks and keeps their query and hash', (feature) => {
+    const path = `/settings/${feature}/7`
+    const query = { tab: ['summary', 'metadata'], flag: null }
+    const hash = '#activity'
+    expect(legacyViewRedirect({ ...location({}), path, query, hash })).toEqual({ path: `${path}/detail`, query, hash })
+    expect(legacyViewRedirect({ ...location({}), path: `/settings/${feature}/create` })).toBeUndefined()
+  })
+})
+
 describe('legacy roles query-state URLs', () => {
   it('ignores routes without the legacy view parameter', () => {
     expect(legacyViewRedirect(location({}))).toBeUndefined()
@@ -38,7 +48,7 @@ describe('legacy roles query-state URLs', () => {
 
   it('redirects every known view to its route', () => {
     expect(legacyViewRedirect(location({ roles_view: 'list' }))).toEqual({ path: '/settings/roles', query: {} })
-    expect(legacyViewRedirect(location({ roles_view: 'detail', roles_id: '7' }))).toEqual({ path: '/settings/roles/7', query: {} })
+    expect(legacyViewRedirect(location({ roles_view: 'detail', roles_id: '7' }))).toEqual({ path: '/settings/roles/7/detail', query: {} })
     expect(legacyViewRedirect(location({ roles_view: 'update', roles_id: '7' }))).toEqual({ path: '/settings/roles/7/edit', query: {} })
   })
 
@@ -62,7 +72,7 @@ describe('legacy roles query-state URLs', () => {
 
   it('accepts repeated query parameters', () => {
     expect(legacyViewRedirect(location({ roles_view: ['detail'], roles_id: ['7'] }))).toEqual({
-      path: '/settings/roles/7',
+      path: '/settings/roles/7/detail',
       query: {},
     })
   })
@@ -71,7 +81,7 @@ describe('legacy roles query-state URLs', () => {
 describe('legacy users query-state URLs', () => {
   it('redirects the views the users screen supported', () => {
     expect(legacyViewRedirect(location({ users_view: 'list' }))).toEqual({ path: '/settings/users', query: {} })
-    expect(legacyViewRedirect(location({ users_view: 'detail', users_id: '7' }))).toEqual({ path: '/settings/users/7', query: {} })
+    expect(legacyViewRedirect(location({ users_view: 'detail', users_id: '7' }))).toEqual({ path: '/settings/users/7/detail', query: {} })
     expect(legacyViewRedirect(location({ users_view: 'update', users_id: '7' }))).toEqual({ path: '/settings/users/7/edit', query: {} })
   })
 

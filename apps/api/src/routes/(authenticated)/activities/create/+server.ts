@@ -1,3 +1,4 @@
+import type { Scope } from './$types'
 import { validateTenant } from '../../../../tenant-reference'
 import { validateActivityCategory } from '../../activity-categories/references'
 import { create } from '@southneuhof/sprindle'
@@ -6,17 +7,17 @@ import { requirePermission } from '../../../../identity'
 import { validateRoom } from '../../../../room-reference'
 import { activities } from '../activities.table'
 import { businessDate } from '../dates'
-import { activityCreateSchema, activityInsertSchema, activityStateSchema, defaultTaskTarget } from '../schema'
+import { activityInsertSchema, activityStateSchema, defaultTaskTarget } from '../schema'
 import { queueActivityNotifications } from '../../notifications/deliver'
 import { notificationOwnerId } from '../../notifications/owner'
 
-export const POST = create({
-  authorize: requirePermission('create-activities'),
+export const POST = create<Scope>({
+  ...requirePermission('create-activities'),
   validate: [({ state }) => validateTenant(state.input.tenantId), ({ state }) => validateRoom(state.input.roomId), ({ state }) => validateActivityCategory(state.input.categoryId)],
   run: async (args) => {
     const { state } = args
-    const input = activityCreateSchema.parse(state.input)
-    if (input.tenantId) await requirePermission('view-users')(args)
+    const input = state.input
+    if (input.tenantId) await requirePermission('view-users').authorize(args)
     const today = businessDate()
     const scheduled = input.dueDate !== undefined
     const paymentStatus = input.financialKind === 'none' ? null : scheduled ? 'draft' : 'settled'

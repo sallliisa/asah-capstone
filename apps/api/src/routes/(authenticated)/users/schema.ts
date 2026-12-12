@@ -1,39 +1,31 @@
-import {
-  createInsertSchema,
-  createSelectSchema,
-  createUpdateSchema,
-} from 'drizzle-orm/zod'
 import { z } from 'zod/v4'
 import { detectorResultSchema } from '../tenant-detector/schema'
-import { users } from './users.table'
+import { storedAssetSchema } from '../../../schema'
 
 export const userStatusCodeSchema = z.enum(['active', 'non_active', 'expired', 'expiring_soon'])
 export const usersFilterSchema = z.object({
+  id: z.string().optional(),
   accountType: z.literal('tenant').optional(),
   statusCode: userStatusCodeSchema.optional(),
   rent: z.enum(['unpaid', 'overdue', 'paid-late', 'no-unpaid']).optional(),
 })
 export type UserStatusCode = z.infer<typeof userStatusCodeSchema>
 
-export const userCreateSchema = createInsertSchema(users).omit({
-  id: true,
-  emailVerified: true,
-  image: true,
-  createdAt: true,
-  updatedAt: true,
-}).extend({ statusCode: userStatusCodeSchema.optional() })
+export const userSelectSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  emailVerified: z.boolean(),
+  image: z.union([storedAssetSchema, z.string()]).nullable(),
+  statusCode: userStatusCodeSchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+})
 
-export const userUpdateSchema = createUpdateSchema(users).omit({
-  id: true,
-  email: true,
-  emailVerified: true,
-  image: true,
-  createdAt: true,
-  updatedAt: true,
-}).extend({ statusCode: userStatusCodeSchema.optional() })
-
-export const userSelectSchema = createSelectSchema(users).extend({ statusCode: userStatusCodeSchema })
 export const userPublicSchema = userSelectSchema.extend({ tenantAttentionGrade: detectorResultSchema.shape.grade.optional() })
+
+export const userCreateSchema = userSelectSchema.pick({ name: true, email: true, statusCode: true }).partial({ statusCode: true })
+export const userUpdateSchema = userCreateSchema.omit({ email: true }).partial()
 
 export const createUserSchema = z.object({
   name: z.string().trim().min(1).max(160),

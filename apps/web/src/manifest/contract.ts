@@ -25,8 +25,8 @@ export type NavigationModule = {
   name: string
   title: string
   icon: NavigationIcon
-  description?: string
-} & ({ kind: 'module' | 'group'; routes: readonly NavigationEntry[] } | { kind: 'standalone'; routes: readonly [NavigationDirect] })
+  description: string
+} & ({ kind: 'module' | 'group'; pathPrefix?: string; routes: readonly NavigationEntry[] } | { kind: 'standalone'; routes: readonly [NavigationDirect] })
 export function defineNavigation<const TNavigation extends readonly NavigationModule[]>(navigation: TNavigation): TNavigation {
   return navigation
 }

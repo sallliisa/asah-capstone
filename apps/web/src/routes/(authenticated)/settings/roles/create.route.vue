@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { FormView } from '@southneuhof/loom'
-import { roles } from './roles.resource'
+import { roles as resource } from './roles.resource'
 </script>
 
 <template>
-  <FormView v-bind="roles.create()" title="Tambah peran" />
+  <FormView :resource="resource" mode="create" title="Tambah peran" />
 </template>

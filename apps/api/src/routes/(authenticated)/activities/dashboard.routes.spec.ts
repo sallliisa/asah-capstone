@@ -79,11 +79,11 @@ it('archives a departing tenant across dashboard reads and keeps their unpaid re
     expect(upcomingPlans).toEqual(expect.arrayContaining([expect.objectContaining({ planId: plans[1].id, tenantName: currentName })]))
     expect((await db.select().from(rooms).where(eq(rooms.id, room.id)))[0].occupantId).toBeNull()
     expect((await db.select().from(recurringPlans).where(eq(recurringPlans.id, plans[0].id)))[0].active).toBe(false)
-    expect((await read(`/activities/list?tenantId=${departing.id}`)).total).toBe(2)
+    expect((await read(`/activities/list?tenantId=${departing.id}`)).meta.total).toBe(2)
     const archived = await read(`/users/list?search=${prefix}&accountType=tenant&statusCode=non_active&rent=unpaid`)
-    expect(archived.total).toBe(1)
+    expect(archived.meta.total).toBe(1)
     expect(archived.data[0].id).toBe(departing.id)
-    expect((await read(`/users/list?search=${prefix}&accountType=tenant&statusCode=non_active`)).total).toBe(1)
+    expect((await read(`/users/list?search=${prefix}&accountType=tenant&statusCode=non_active`)).meta.total).toBe(1)
   } finally {
     vi.useRealTimers()
     await db.delete(activities).where(inArray(activities.tenantId, ids))
@@ -98,7 +98,7 @@ it('reports actual month cash, fills days, and keeps work and payment follow-up 
   vi.useFakeTimers({ toFake: ['Date'] })
   try {
     vi.setSystemTime(new Date('2026-11-09T18:00:00.000Z'))
-    const read = async () => z.object({ data: z.array(activityDashboardSchema), total: z.number() }).parse(await (await request('/activities/dashboard?limit=1&page=99', manager.cookie)).json()).data[0]!
+    const read = async () => z.object({ data: z.array(activityDashboardSchema), meta: z.object({ total: z.number() }) }).parse(await (await request('/activities/dashboard?pageSize=1&page=99', manager.cookie)).json()).data[0]!
     const before = await read()
     await create(manager.cookie, { financialKind: 'income', amount: 1000, paymentDate: '2026-11-01' })
     await create(manager.cookie, { financialKind: 'expense', amount: 200, paymentDate: '2026-11-10' })
@@ -178,8 +178,8 @@ it('projects active future occurrences from the cursor with calendar month ancho
     }
     const response = await request('/recurring-plans/upcoming', manager.cookie)
     expect(response.status).toBe(200)
-    const result = z.object({ data: z.array(upcomingPlanSchema), total: z.number() }).parse(await response.json())
-    expect(result.total).toBeGreaterThanOrEqual(8)
+    const result = z.object({ data: z.array(upcomingPlanSchema), meta: z.object({ total: z.number() }) }).parse(await response.json())
+    expect(result.meta.total).toBeGreaterThanOrEqual(8)
     expect(result.data).toHaveLength(8)
     expect(result.data.filter((row) => row.name === `${prefix}-daily`).map((row) => row.expectedDate)).toEqual(['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'])
     expect(result.data.find((row) => row.name === `${prefix}-month`)).toMatchObject({ expectedDate: '2026-11-30' })
