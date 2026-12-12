@@ -73,6 +73,38 @@ function installStorage() {
 }
 
 describe('ListView', () => {
+  it('opens matching branches when search results arrive and permits collapse', async () => {
+    const { view, query } = mountControlledListView({
+      table: {
+        schema: tableProps.schema, columns: tableProps.columns, query: {},
+        load: async () => ({ data: [{ name: 'Group' }] }),
+      },
+      tree: {
+        rowKey: 'name', treeColumn: 'name', expandOnSearch: true,
+        children: (row: { name: string }) => row.name === 'Group' ? [{ name: 'Admin' }] : [],
+      },
+    })
+    try {
+      await flush()
+      expect(view.text()).toContain('Group')
+      expect(view.text()).not.toContain('Admin')
+      query.value = { search: 'Admin' }
+      await flush()
+      expect(view.all('tbody tr')).toHaveLength(2)
+      view.find<HTMLButtonElement>('button[aria-expanded="true"]')!.click()
+      await flush()
+      expect(view.all('tbody tr')).toHaveLength(1)
+      query.value = { search: 'Adm' }
+      await flush()
+      expect(view.all('tbody tr')).toHaveLength(2)
+      query.value = {}
+      await flush()
+      expect(view.all('tbody tr')).toHaveLength(1)
+    } finally {
+      view.unmount()
+    }
+  })
+
   it('renders a context slot with the list', async () => {
     const view = mountCore(
       ListView,
@@ -479,7 +511,7 @@ describe('ListView', () => {
     filter.dispatchEvent(new Event('input'))
     await flush()
     expect(contexts.at(-1)).toMatchObject({ active: 'no', search: 'admin', pageSize: 25, page: 1 })
-    expect(document.querySelector('[aria-label="Active filters"]')?.textContent).toBe('Aktif')
+    expect(document.querySelector('[data-slot="popover-content"] [role="status"]')?.textContent).toBe('1 active')
 
     const appliedCount = updates.length
     ;[...document.querySelectorAll('button')].find((button) => button.textContent === 'Apply filters')!.click()
@@ -872,7 +904,7 @@ describe('ListView', () => {
       const status = view.find<HTMLInputElement>('input[aria-label="Status"]')!
       const trigger = view.find<HTMLButtonElement>('button[aria-label="Filter"]')!
       const popover = () => document.querySelector('[data-slot="popover-content"]')
-      const activeFilters = () => popover()?.querySelector('[aria-label="Active filters"]')
+      const activeFilters = () => popover()?.querySelector('[role="status"]')
 
       expect(status.placeholder).toBe('Work order status')
       status.value = 'open'
@@ -901,7 +933,7 @@ describe('ListView', () => {
 
       trigger.click()
       await flush()
-      expect(activeFilters()?.textContent).toBe('Depot')
+      expect(activeFilters()?.textContent).toBe('1 active')
 
       status.value = 'invalid'
       status.dispatchEvent(new Event('input', { bubbles: true }))
