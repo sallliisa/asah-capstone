@@ -163,7 +163,7 @@ onBeforeUnmount(async () => {
   user-select: none;
 }
 .navigation-label > span {
-  max-width: min(11.25rem, calc(100vw - 13rem));
+  max-width: min(11.25rem, calc(100vw - 9rem));
   overflow: hidden;
   text-overflow: ellipsis;
 }

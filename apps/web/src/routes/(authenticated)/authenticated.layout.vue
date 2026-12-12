@@ -32,7 +32,7 @@ const wide = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg')
     <div class="relative z-[2] hidden h-full items-center overflow-hidden px-5 lg:col-start-1 lg:row-start-1 lg:flex">
       <Wordmark class="text-[1.75rem]" />
     </div>
-    <GlobalToolbar class="lg:col-start-2 lg:row-start-1 lg:mr-12" />
+    <GlobalToolbar class="lg:col-start-2 lg:row-start-1" />
     <Sidebar class="lg:col-start-1 lg:row-start-1 lg:row-end-3" />
     <MobileNavigation v-if="!wide" />
     <PiHost />

@@ -48,17 +48,9 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
-.wisp-chat-launcher.wisp-bottom-5 {
-  inset: 0.75rem 1.5rem auto auto;
-  transform: none;
-  translate: none;
-}
 @media (max-width: 1023px) {
-  .wisp-chat-launcher.wisp-bottom-5 {
-    inset: auto auto calc(var(--mobile-navigation-bottom) + (var(--mobile-navigation-pill-height) - 2.75rem) / 2) max(1rem, env(safe-area-inset-left));
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    z-index: 7;
+  .wisp-bottom-5 {
+    bottom: var(--mobile-navigation-clearance);
   }
   .wisp-floating {
     bottom: var(--mobile-navigation-clearance);
