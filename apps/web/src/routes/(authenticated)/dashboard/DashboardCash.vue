@@ -215,22 +215,6 @@ onBeforeUnmount(() => clearInterval(interval))
 </template>
 
 <style scoped>
-section :deep([data-slot='tabs-indicator']) {
-  display: none;
-}
-@container (max-width: 44rem) {
-  section :deep([data-slot='tabs-list']) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-  }
-  section :deep([data-slot='tabs-trigger']) {
-    min-width: 0;
-    min-height: 2.75rem;
-    white-space: normal;
-    padding-inline: 0.375rem;
-  }
-}
 .cash-filters :deep([data-slot='date-picker']),
 .cash-filters :deep([data-slot='date-picker'] [data-slot='popover-anchor']) {
   min-width: 0;
