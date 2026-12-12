@@ -215,6 +215,9 @@ onBeforeUnmount(() => clearInterval(interval))
 </template>
 
 <style scoped>
+section :deep([data-slot='tabs']) {
+  --md-sys-color-surface-container: var(--md-sys-color-surface-container-lowest);
+}
 .cash-filters :deep([data-slot='date-picker']),
 .cash-filters :deep([data-slot='date-picker'] [data-slot='popover-anchor']) {
   min-width: 0;

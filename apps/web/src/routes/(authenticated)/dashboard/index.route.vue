@@ -508,7 +508,7 @@ onBeforeUnmount(() => clearInterval(interval))
 .record-link {
   @apply font-medium text-on-surface underline decoration-outline-variant underline-offset-2 hover:decoration-current [overflow-wrap:anywhere];
 }
-.property-dashboard :is(a, button, [tabindex]):focus-visible {
+.property-dashboard :is(a, button, [tabindex]):not([role='tab']):focus-visible {
   @apply outline outline-2 outline-offset-2 outline-primary;
 }
 .task-count {
