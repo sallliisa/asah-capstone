@@ -4,7 +4,7 @@ import UserIdentity from './UserIdentity.vue'
 import { activityRoutes, listRoleAssignments } from '@/framework/routeAccess'
 import { useRoute } from 'vue-router'
 import { Card } from '@southneuhof/loom-m3-vue'
-import { Detail, DetailView, ViewTabs, type RoutedTabItem } from '@southneuhof/loom'
+import { DetailView, ViewTabs, type RoutedTabItem } from '@southneuhof/loom'
 import AppRouterView from '@/components/routing/AppRouterView.vue'
 import { users as resource } from '../users.resource'
 
@@ -23,10 +23,9 @@ const tabs = computed(
 <template>
   <div class="flex flex-col gap-2">
     <DetailView :resource="resource" :id="userId">
-      <template #body="{ record, detail }">
-        <Card variant="outlined" class="bg-surface-container grid items-start gap-4 p-4 sm:grid-cols-2">
+      <template #body="{ record }">
+        <Card variant="outlined" class="bg-surface-container p-4">
           <UserIdentity :key="record.id" :user="record" />
-          <Detail v-bind="detail" :fields="{ statusCode: detail.fields.statusCode, createdAt: detail.fields.createdAt, updatedAt: detail.fields.updatedAt }" />
         </Card>
       </template>
     </DetailView>
