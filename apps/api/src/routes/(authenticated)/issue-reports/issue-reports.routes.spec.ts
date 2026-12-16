@@ -56,19 +56,30 @@ it('keeps occupant reports private and validates the owner repair link before sa
   ]).returning()
   roomIds.push(firstRoom.id, secondRoom.id)
 
-  const submit = (cookie: string, roomId: string, title: string) => request('/issue-reports/create', 'POST', cookie, {
-    roomId, title, description: 'The fixture needs repair.',
+  const evidenceAsset = {
+    kind: 'file',
+    id: 'uploads/shower-leak.jpg',
+    url: 'http://localhost/files/object?key=uploads%2Fshower-leak.jpg',
+    name: 'shower-leak.jpg',
+    mimeType: 'image/jpeg',
+  }
+  const submit = (cookie: string, roomId: string, title: string, evidence?: object) => request('/issue-reports/create', 'POST', cookie, {
+    roomId, title, description: 'The fixture needs repair.', ...(evidence ? { evidence } : {}),
   })
   const invalid = await submit(first.cookie, secondRoom.id, 'Invalid room')
   expect(invalid.status).toBe(400)
+  expect((await submit(first.cookie, firstRoom.id, 'Invalid evidence', { ...evidenceAsset, id: 'external/leak.jpg' })).status).toBe(400)
   expect(await db.select().from(issueReports).where(eq(issueReports.reporterId, first.userId))).toEqual([])
 
-  const created = await submit(first.cookie, firstRoom.id, 'Shower leak')
+  const created = await submit(first.cookie, firstRoom.id, 'Shower leak', evidenceAsset)
   expect(created.status).toBe(201)
   const firstReport = await reportDetails(created)
+  expect(firstReport.evidence).toMatchObject({ kind: 'file', id: 'uploads/shower-leak.jpg', name: 'shower-leak.jpg', mimeType: 'image/jpeg' })
+  expect((await db.select({ evidence: issueReports.evidence }).from(issueReports).where(eq(issueReports.id, firstReport.id)))[0]?.evidence).toBe('uploads/shower-leak.jpg')
   const secondCreated = await submit(second.cookie, secondRoom.id, 'Broken door')
   expect(secondCreated.status).toBe(201)
   const secondReport = await reportDetails(secondCreated)
+  expect(secondReport.evidence).toBeNull()
 
   await db.update(rooms).set({ occupantId: null }).where(eq(rooms.id, firstRoom.id))
   const secondList = await request('/issue-reports/list', 'GET', second.cookie)
@@ -101,9 +112,9 @@ it('keeps occupant reports private and validates the owner repair link before sa
   const updated = await request(updatePath, 'PATCH', owner.cookie, { status: 'resolved', activityId: sameRoomRepair.id })
   expect(updated.status).toBe(200)
   expect(await reportDetails(await request(detailPath, 'GET', owner.cookie))).toMatchObject({
-    status: 'resolved', activityId: sameRoomRepair.id, activityName: 'Replace shower valve',
+    status: 'resolved', activityId: sameRoomRepair.id, activityName: 'Replace shower valve', evidence: expect.objectContaining({ id: 'uploads/shower-leak.jpg' }),
   })
   expect(await reportDetails(await request(detailPath, 'GET', first.cookie))).toMatchObject({
-    status: 'resolved', activityId: null, activityName: null, roomName: `${firstRoom.roomCode} · First room`,
+    status: 'resolved', activityId: null, activityName: null, roomName: `${firstRoom.roomCode} · First room`, evidence: expect.objectContaining({ id: 'uploads/shower-leak.jpg' }),
   })
 })

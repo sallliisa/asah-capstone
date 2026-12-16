@@ -11,6 +11,7 @@ export const issueReports = pgTable('issue_reports', {
   roomId: text('room_id').notNull().references(() => rooms.id, { onDelete: 'restrict' }),
   title: varchar('title', { length: 160 }).notNull(),
   description: varchar('description', { length: 2000 }).notNull(),
+  evidence: text('evidence'),
   status: text('status').$type<IssueReportStatus>().notNull().default('open'),
   activityId: text('activity_id').references(() => activities.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at', { mode: 'string' }).notNull().defaultNow(),

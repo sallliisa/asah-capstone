@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useCollection, useResource, Icon, type CollectionLoadContext } from '@southneuhof/loom'
 import { Button, Card, Popover, PopoverContent, PopoverTrigger } from '@southneuhof/loom-m3-vue'
 import { api } from '@/framework/api'
+import { roomRoutes } from '@/framework/routeAccess'
 import { permissions } from '@/stores/permissions'
 import { activities } from '../activities/activities.resource'
 import { recurringPlans } from '../recurring-plans/recurring-plans.resource'
@@ -12,6 +13,8 @@ import TenantGradeChip from '../tenant-detector/TenantGradeChip.vue'
 import { isTenantGrade, tenantGradeLabels } from '../tenant-detector/grade-display'
 import DashboardCash from './DashboardCash.vue'
 import DashboardRoom from './DashboardRoom.vue'
+
+definePage({ meta: { permission: roomRoutes.list.permission } })
 
 const listRooms = api.collection('/rooms/list')
 const loadTenantPriorities = api.collection('/tenant-detector/list')

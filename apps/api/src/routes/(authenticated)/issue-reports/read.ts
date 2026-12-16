@@ -1,6 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm'
 import { getDb } from '../../../db'
 import type { OrgIdentity } from '../../../identity'
+import { storedAsset } from '../../../storage/assets'
 import { activities } from '../activities/activities.table'
 import { rooms } from '../rooms/rooms.table'
 import { users } from '../users/users.table'
@@ -25,6 +26,7 @@ export function issueReportReadQuery(actor: OrgIdentity) {
     id: issueReports.id,
     title: issueReports.title,
     description: issueReports.description,
+    evidence: issueReports.evidence,
     status: issueReports.status,
     roomName: sql<string>`${rooms.roomCode} || ' · ' || ${rooms.name}`,
     reporterName: users.name,
@@ -38,7 +40,11 @@ export function issueReportReadQuery(actor: OrgIdentity) {
     .leftJoin(activities, canViewReportActivities(actor) ? eq(activities.id, issueReports.activityId) : sql`false`)
 }
 
+export function presentIssueReport<T extends { evidence: string | null }>(record: T): Omit<T, 'evidence'> & { evidence: ReturnType<typeof storedAsset> | null } {
+  return { ...record, evidence: record.evidence ? storedAsset(record.evidence) : null }
+}
+
 export async function readIssueReport(id: string, actor: OrgIdentity) {
   const [record] = await issueReportReadQuery(actor).where(and(eq(issueReports.id, id), issueReportReadScope(actor)))
-  return record
+  return record ? presentIssueReport(record) : undefined
 }

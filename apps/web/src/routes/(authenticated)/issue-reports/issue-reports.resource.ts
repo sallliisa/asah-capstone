@@ -13,9 +13,9 @@ const updateSchema = api.bodySchema('PATCH', '/issue-reports/update/{id}')
 const loadRepairs = api.collection('/issue-reports/repair-activities')
 const canLink = () => permissions().can(api.permission('GET', '/activities/list'))
 const statusOptions = {
-  open: { label: 'Open', color: 'info' },
-  in_progress: { label: 'In progress', color: 'warning' },
-  resolved: { label: 'Resolved', color: 'success' },
+  open: { label: 'Terbuka', color: 'info' },
+  in_progress: { label: 'Sedang dikerjakan', color: 'warning' },
+  resolved: { label: 'Selesai', color: 'success' },
 } as const
 const statusChoices = Object.entries(statusOptions).map(([id, { label }]) => ({ id, name: label }))
 
@@ -23,24 +23,25 @@ export const issueReports = defineResource({
   key: 'issue-reports',
   identity: (record: z.output<typeof recordSchema>) => record.id,
   fields: {
-    title: { label: 'Issue', input: appInputPresets.title },
-    description: { label: 'Description', input: appInputPresets.description },
-    roomName: { label: 'Room' },
+    title: { label: 'Judul kendala', input: appInputPresets.title },
+    description: { label: 'Keterangan', input: appInputPresets.description },
+    evidence: { label: 'Foto bukti', display: { renderer: 'image' }, input: { renderer: 'image' } },
+    roomName: { label: 'Kamar' },
     roomId: {
-      label: 'Room',
+      label: 'Kamar',
       input: {
         renderer: 'select',
         props: { source: { key: 'rooms', operation: 'issue-report-options', load: api.collection('/issue-reports/rooms') }, pick: 'id', view: 'name' },
       },
     },
-    reporterName: { label: 'Reported by' },
+    reporterName: { label: 'Pelapor' },
     status: {
       label: 'Status',
       display: { renderer: 'chip', props: { options: statusOptions } },
       input: { renderer: 'radio', props: { data: statusChoices, pick: 'id', view: 'name' } },
     },
-    activityId: { label: 'Corrective repair' },
-    createdAt: { label: 'Reported at', display: appDisplayPresets.createdAt },
+    activityId: { label: 'Kegiatan perbaikan' },
+    createdAt: { label: 'Dilaporkan pada', display: appDisplayPresets.createdAt },
   },
   list: {
     ...issueReportRoutes.list,
@@ -51,14 +52,16 @@ export const issueReports = defineResource({
   create: {
     ...issueReportRoutes.create,
     schema: createSchema,
-    fields: ['roomId', 'title', 'description'],
+    fields: ['roomId', 'title', 'description', 'evidence'],
+    submitLabel: 'Kirim laporan',
+    submittingLabel: 'Mengirim…',
     submit: (body: z.output<typeof createSchema>) => api.call('POST', '/issue-reports/create', { body }),
   },
   detail: {
     ...issueReportRoutes.detail,
-    title: 'Issue Report',
+    title: 'Detail laporan kendala',
     load: loadDetail,
-    fields: ['title', 'roomName', 'reporterName', 'status', 'description', 'createdAt'],
+    fields: ['title', 'roomName', 'reporterName', 'status', 'description', 'evidence', 'createdAt'],
   },
   update: {
     ...issueReportRoutes.update,
@@ -73,6 +76,8 @@ export const issueReports = defineResource({
     },
     load: loadDetail,
     toDraft: ({ status, activityId }) => ({ status, ...(canLink() && { activityId }) }),
+    submitLabel: 'Simpan',
+    submittingLabel: 'Menyimpan…',
     submit: (body: z.output<typeof updateSchema>, { id }) => api.call('PATCH', '/issue-reports/update/{id}', { params: { path: { id } }, body }),
   },
 })

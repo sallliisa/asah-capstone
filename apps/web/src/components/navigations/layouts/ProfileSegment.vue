@@ -8,6 +8,7 @@ import { api } from '@/framework/api'
 import { errorMessage } from '@/utils/error-message'
 import { useColorPreference } from '@/stores/colorpreference'
 import { clearIdentity, identity } from '@/framework/identity'
+import { clearPostLoginRedirect } from '@/utils/post-login-redirect'
 import { Icon } from '@southneuhof/loom'
 import { Button, Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@southneuhof/loom-m3-vue'
 
@@ -23,6 +24,7 @@ async function signOut() {
     await disablePush().catch(() => {})
     await api.call('POST', '/api/auth/sign-out')
     await clearPiSession()
+    clearPostLoginRedirect()
     clearIdentity()
     await router.replace({ name: 'auth-login' })
   } catch (error) {

@@ -36,6 +36,10 @@ export function consumePostLoginRedirect(): string | null {
   return normalizeInternalRoute(storedPath)
 }
 
+export function clearPostLoginRedirect(): void {
+  safeGetSessionStorage()?.removeItem(POST_LOGIN_REDIRECT_KEY)
+}
+
 export function getCurrentHashRouteForRedirect(): string | null {
   const hash = window.location.hash || ''
   if (hash.startsWith('#/')) {

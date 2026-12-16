@@ -10,7 +10,7 @@ const route = useRoute('issue-reports-detail')
   <DetailView :resource="issueReports" :id="route.params.reportId">
     <template #description="{ record }">
       <RouterLink v-if="record?.activityId" :to="{ name: 'activities-detail', params: { activityId: record.activityId } }" class="text-primary underline">
-        Corrective repair · {{ record.activityName }}
+        Kegiatan perbaikan · {{ record.activityName }}
       </RouterLink>
     </template>
   </DetailView>

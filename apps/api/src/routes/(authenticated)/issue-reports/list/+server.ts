@@ -4,7 +4,7 @@ import { and, count, desc, eq, ilike } from 'drizzle-orm'
 import { getDb } from '../../../../db'
 import { requireOrgIdentity, requirePermission } from '../../../../identity'
 import { issueReports } from '../issue-reports.table'
-import { issueReportReadQuery, issueReportReadScope } from '../read'
+import { issueReportReadQuery, issueReportReadScope, presentIssueReport } from '../read'
 import { issueReportListQuerySchema, issueReportPublicSchema } from '../schema'
 
 export const GET = defineRoute({
@@ -23,6 +23,6 @@ export const GET = defineRoute({
       issueReportReadQuery(actor).where(where).orderBy(desc(issueReports.createdAt), desc(issueReports.id)).limit(pageSize).offset((page - 1) * pageSize),
       getDb().select({ value: count() }).from(issueReports).where(where),
     ])
-    return { data, meta: { total: total[0].value, page, pageSize } }
+    return { data: data.map(presentIssueReport), meta: { total: total[0].value, page, pageSize } }
   },
 })
