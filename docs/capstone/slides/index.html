@@ -57,7 +57,7 @@
         <div class="problem-right">
           <h2 class="display problem-headline">Seberapa banyak yang sanggup diingat satu orang?</h2>
           <p class="problem-copy">
-            Pemilik Kos De Mansion mengelola 40 kamar dengan buku tulis. Jadwal sewa bulanan, servis AC, dan pajak mengandalkan ingatan, sehingga tagihan menunggak dan pekerjaan yang belum selesai harus dicari satu per satu. De Mansion Desk menggantikan cara itu dengan jadwal berulang, pelacakan kegiatan dan pembayaran, laporan kendala, serta penilaian penghuni.
+            Pemilik Kos De Mansion mengelola 40 kamar dengan buku tulis. Jadwal sewa bulanan, servis AC, dan pajak mengandalkan ingatan, sehingga tagihan menunggak dan pekerjaan yang belum selesai harus dicari satu per satu. De Mansion Desk menggantikan cara itu dengan jadwal berulang, catatan pekerjaan dan pembayaran, laporan kendala, serta penilaian penghuni.
           </p>
         </div>
       </div>
@@ -218,7 +218,7 @@
           <div>
             <div class="ops-col-title">Kegiatan dan keuangan</div>
             <p class="ops-note">
-              Progres pekerjaan dan status pelunasan dilacak terpisah pada setiap kegiatan beserta bukti pembayarannya. Saat penghuni pindah kamar atau keluar, riwayat catatannya tetap tersimpan.
+              Progres pekerjaan dan status bayar dicatat terpisah pada tiap kegiatan, disertai bukti pembayaran. Saat penghuni pindah kamar atau keluar, riwayatnya tetap tersimpan.
             </p>
           </div>
           <div class="ops-shots">
@@ -349,14 +349,14 @@
               <div class="ai-stat-num">1,0</div>
               <div>
                 <div class="ai-stat-title">Precision RAG (recall 0,79)</div>
-                <p class="ai-stat-desc">Pencarian pada dokumen panduan kos memakai BGE-M3 dan Vectorize. Setiap jawaban menyertakan nama dokumen sumbernya.</p>
+                <p class="ai-stat-desc">Dokumen panduan kos dicari memakai BGE-M3 dan Vectorize. Setiap jawaban menyertakan nama dokumen sumbernya.</p>
               </div>
             </div>
             <div class="ai-stat-row">
               <div class="ai-stat-num">12 / 12</div>
               <div>
-                <div class="ai-stat-title">Pembatasan topik kos</div>
-                <p class="ai-stat-desc">Jawaban dibatasi pada data aplikasi serta panduan kos, dan seluruh 12 pertanyaan uji di luar topik ditolak.</p>
+                <div class="ai-stat-title">Pertanyaan di luar topik ditolak</div>
+                <p class="ai-stat-desc">Chatbot hanya menjawab soal kos dari data aplikasi dan panduan. Seluruh 12 pertanyaan uji di luar topik ditolak.</p>
               </div>
             </div>
           </div>
@@ -379,15 +379,15 @@
             <h3 class="status-col-title">Sudah berjalan</h3>
             <ul class="status-items">
               <li>
-                <div class="status-item-title">Fitur utama di aplikasi online</div>
+                <div class="status-item-title">Aplikasi sudah online</div>
                 <p class="status-item-desc">
-                  Pengelolaan kamar, jadwal berulang, kegiatan, keuangan, notifikasi, laporan kendala, dan chatbot sudah berjalan di <a class="link" href="https://capstone.southneuhof.tech">capstone.southneuhof.tech</a>.
+                  Kamar, jadwal berulang, kegiatan, keuangan, notifikasi, laporan kendala, dan chatbot sudah bisa dipakai di <a class="link" href="https://capstone.southneuhof.tech">capstone.southneuhof.tech</a>.
                 </p>
               </li>
               <li>
-                <div class="status-item-title">Siap dipakai lintas layar</div>
+                <div class="status-item-title">Bisa dibuka di HP dan desktop</div>
                 <p class="status-item-desc">
-                  Tampilan dan alur utama sudah dicek di browser HP, tablet, dan desktop, disertai dokumentasi API dan panduan penggunaan.
+                  Tampilannya sudah dicek di browser HP, tablet, dan desktop. Dokumentasi API dan panduan pemilik juga sudah tersedia.
                 </p>
               </li>
             </ul>
@@ -396,15 +396,15 @@
             <h3 class="status-col-title">Keterbatasan</h3>
             <ul class="status-items">
               <li>
-                <div class="status-item-title">Evaluasi memakai data simulasi</div>
+                <div class="status-item-title">Masih memakai data simulasi</div>
                 <p class="status-item-desc">
-                  Analisis operasional, model penilaian penghuni, dan intent classifier masih diuji pada data simulasi. Akurasinya pada kondisi asli perlu diukur ulang setelah data kos terkumpul.
+                  Analisis kas, model penilaian penghuni, dan intent classifier masih diuji memakai data simulasi. Akurasinya pada kondisi asli baru bisa diukur setelah data kos terkumpul.
                 </p>
               </li>
               <li>
-                <div class="status-item-title">Menunggu demo bersama pemilik</div>
+                <div class="status-item-title">Belum diuji langsung oleh pemilik</div>
                 <p class="status-item-desc">
-                  Demo dan uji coba bersama pemilik Kos De Mansion dijadwalkan pada 24 sampai 31 Desember 2026 untuk mencocokkan alur aplikasi dengan kebiasaan harian kos.
+                  Demo dan uji coba bersama pemilik Kos De Mansion dijadwalkan pada 24 sampai 31 Desember 2026.
                 </p>
               </li>
             </ul>
@@ -414,7 +414,7 @@
       <div class="status-conclusion">
         <div class="meta-label">Kesimpulan</div>
         <p class="status-conclusion-text">
-          De Mansion Desk siap didemonstrasikan ke pemilik Kos De Mansion untuk menggantikan pencatatan buku tulis pada jadwal, keuangan, dan laporan kendala.
+          Aplikasi siap didemonstrasikan ke pemilik Kos De Mansion untuk menggantikan catatan buku tulis pada jadwal rutin, keuangan, dan laporan kendala.
         </p>
       </div>
     </div>
@@ -431,7 +431,7 @@
           <li>
             <span class="docs-key">Aplikasi</span>
             <span class="docs-url"><a class="link" href="https://capstone.southneuhof.tech">capstone.southneuhof.tech</a></span>
-            <span class="docs-desc">Aplikasi web yang dijalankan di browser untuk pemilik dan penghuni</span>
+            <span class="docs-desc">Halaman web untuk pemilik dan penghuni</span>
           </li>
           <li>
             <span class="docs-key">Layanan model</span>
@@ -488,7 +488,7 @@
           <div class="rollout-step">
             <div class="rollout-month">Bulan 2</div>
             <div>
-              <div class="rollout-title">Pemakaian paralel</div>
+              <div class="rollout-title">Dipakai bareng buku tulis</div>
               <p class="rollout-desc">
                 Jalankan aplikasi berdampingan dengan buku tulis selama satu bulan penuh untuk mencocokkan catatan keuangan dan jadwal berulang.
               </p>
@@ -497,7 +497,7 @@
           <div class="rollout-step">
             <div class="rollout-month">Bulan 3</div>
             <div>
-              <div class="rollout-title">Transisi dan kalibrasi</div>
+              <div class="rollout-title">Serah terima dan uji ulang model</div>
               <p class="rollout-desc">
                 Serah terima hosting, backup database, dan akun pemilik, lalu uji ulang model penilaian penghuni memakai data asli kos.
               </p>
