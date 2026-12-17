@@ -44,7 +44,7 @@
           <h1>Setup kamar dan penghuni</h1>
         </div>
 
-        <p>Buka <strong>https://capstone.southneuhof.tech</strong> lalu login memakai akun pemilik. Isi data awal dengan urutan berikut:</p>
+        <p>Buka <a href="https://capstone.southneuhof.tech"><strong>https://capstone.southneuhof.tech</strong></a> lalu login memakai akun pemilik. Isi data awal dengan urutan berikut:</p>
         <ol>
           <li>Buka <strong>Data utama &gt; Tipe kamar</strong>, klik <strong>+ Create</strong>, lalu isi nama tipe dan tarif bulanan.</li>
           <li>Buka <strong>Pengaturan &gt; Pengguna</strong>, klik <strong>+ Create</strong> untuk membuat akun penghuni, lalu centang peran <strong>Occupant</strong>.</li>
@@ -91,7 +91,7 @@
           <div>
             <h2 style="margin-top: 0">Hunian kamar dan tugas</h2>
             <ul>
-              <li><strong>Klik nomor kamar</strong> untuk melihat nama penghuni, nilai prioritas (arti grade A, B, C ada di halaman 8), dan ringkasan alasannya.</li>
+              <li><strong>Klik nomor kamar</strong> untuk melihat nama penghuni, nilai penilaian penghuni (arti A, B, C ada di halaman 8), dan ringkasan alasannya.</li>
               <li><strong>Klik status di legenda</strong> atau kotak di <strong>Penghuni yang perlu ditinjau</strong> untuk menyorot kamar yang sesuai. Klik lagi untuk melepas filter.</li>
               <li><strong>Tugas terbuka</strong> menampilkan pekerjaan dan tagihan yang belum selesai. Label merah <strong>Lewat tenggat</strong> menandakan jatuh tempo sudah lewat.</li>
               <li>Arahkan kursor atau klik kode kamar bergaris titik di daftar tugas untuk melihat nama penghuninya.</li>
@@ -121,7 +121,7 @@
       <div class="page-body">
         <div class="section-header">
           <h1>Kegiatan dan keuangan</h1>
-          <p class="lead">Semua pekerjaan dan transaksi dicatat di <strong>Kegiatan</strong> dan direkap di <strong>Keuangan</strong>.</p>
+          <p class="lead">Progres pekerjaan dan pelunasan pembayaran dilacak di <strong>Kegiatan</strong>, lalu direkap di <strong>Keuangan</strong>.</p>
         </div>
 
         <figure class="shot shot-xxs">
@@ -143,7 +143,7 @@
               <li>Pilih <strong>Jadwalkan sekali</strong> untuk tugas yang punya tanggal jatuh tempo. Status awalnya <strong>Terjadwal</strong> dan pembayarannya <strong>Belum lunas</strong>.</li>
               <li><strong>Status pekerjaan</strong> dan <strong>Status pembayaran</strong> terpisah. Membatalkan pekerjaan tidak melunasi pembayaran.</li>
               <li>Saat uang masuk atau keluar, buka kegiatan lalu klik <strong>Edit</strong>. Ubah <strong>Status pembayaran</strong> ke <strong>Lunas</strong>, lalu isi nominal, tanggal bayar, dan foto bukti jika ada.</li>
-              <li>Jika nominal belum diketahui, biarkan kosong dan jangan diisi nol.</li>
+              <li>Jika nominal belum diketahui, biarkan kosong.</li>
             </ul>
           </div>
         </div>
@@ -215,7 +215,7 @@
         </table>
         <p>Kolom <strong>Buka tugas sebelum jatuh tempo (hari)</strong> menentukan berapa hari lebih awal tugas muncul, misalnya 7 hari untuk sewa bulanan.</p>
 
-        <h2>Notifikasi dan <em>push notification</em></h2>
+        <h2>Notifikasi di perangkat</h2>
         <figure class="shot shot-xs">
           <div class="shot-frame">
             <img src="./screenshots/09-notifications.png" alt="Halaman Notifikasi" />
@@ -250,7 +250,7 @@
           <li>Klik tombol bulat di bagian bawah layar untuk membuka chat.</li>
           <li>Chatbot hanya membaca data aplikasi dan dokumen panduan kos, lalu menyertakan sumber data atau dokumen panduannya pada jawaban.</li>
           <li>Untuk melunasi pembayaran, mengubah jadwal, atau mengedit kamar, tetap lakukan lewat formulir aplikasi.</li>
-          <li>History chat tersimpan sehingga percakapan lama bisa dibuka lagi.</li>
+          <li>Riwayat chat tersimpan sehingga percakapan lama bisa dibuka lagi.</li>
         </ul>
 
         <h2>Contoh pertanyaan</h2>
@@ -263,8 +263,8 @@
           </thead>
           <tbody>
             <tr>
-              <td>"Siapa yang belum lunas sewa bulan ini?"</td>
-              <td>Daftar tagihan sewa berstatus Belum lunas dan kode kamarnya.</td>
+              <td>"Siapa yang menunggak sewa?"</td>
+              <td>Daftar tunggakan sewa bulan sebelumnya yang masih Belum lunas, terpisah dari tagihan bulan berjalan.</td>
             </tr>
             <tr>
               <td>"Total pengeluaran perbaikan bulan Desember?"</td>
@@ -272,7 +272,7 @@
             </tr>
             <tr>
               <td>"Kenapa Kamar 103 dapat nilai C?"</td>
-              <td>Fakta tunggakan, keterlambatan bayar, dan perbaikan pada periode penilaiannya.</td>
+              <td>Catatan tunggakan, keterlambatan bayar, dan perbaikan pada periode penilaiannya.</td>
             </tr>
             <tr>
               <td>"Bagaimana prosedur saat penghuni keluar kamar?"</td>
@@ -296,7 +296,7 @@
 
         <h2 style="margin-top: 2px">Untuk penghuni (akun Occupant)</h2>
         <ol>
-          <li>Buka <strong>https://capstone.southneuhof.tech</strong> lalu login memakai akun dari pemilik kos.</li>
+          <li>Buka <a href="https://capstone.southneuhof.tech"><strong>https://capstone.southneuhof.tech</strong></a> lalu login memakai akun dari pemilik kos.</li>
           <li>Klik <strong>Laporkan kendala</strong>, pilih kamar, lalu isi judul dan keterangan kerusakan.</li>
           <li>Lampirkan <strong>Foto bukti</strong> (maksimal 10 MB) jika ada, lalu klik <strong>Kirim laporan</strong>.</li>
           <li>Pantau statusnya di daftar <strong>Laporan kendala</strong> (<strong>Terbuka</strong>, <strong>Sedang dikerjakan</strong>, atau <strong>Selesai</strong>).</li>
@@ -327,8 +327,8 @@
     <section class="page">
       <div class="page-body">
         <div class="section-header">
-          <h1>Arti penilaian penghuni (grade A, B, C)</h1>
-          <p class="lead">Urutan prioritas pemeriksaan berdasarkan ketepatan bayar sewa, perbaikan insidental, dan pembersihan tambahan dalam 12 bulan terakhir.</p>
+          <h1>Arti penilaian penghuni (nilai A, B, C)</h1>
+          <p class="lead">Urutan pengecekan berdasarkan ketepatan bayar sewa, perbaikan di luar jadwal, dan pembersihan tambahan dalam 12 bulan terakhir.</p>
         </div>
 
         <table>
@@ -349,7 +349,7 @@
             </tr>
             <tr>
               <td><span class="chip chip-c">C · Cek lebih dulu</span></td>
-              <td>Prioritas cek paling atas, misalnya ada tunggakan sewa atau beberapa sinyal sekaligus.</td>
+              <td>Perlu dicek paling dulu, misalnya ada tunggakan sewa atau perbaikan berulang.</td>
             </tr>
             <tr>
               <td><span class="chip chip-neutral">Data belum cukup</span></td>
@@ -369,13 +369,13 @@
           <div class="card">
             <h3>Syarat penilaian</h3>
             <ul>
-              <li>History catatan penghuni minimal 90 hari.</li>
+              <li>Riwayat catatan penghuni minimal 90 hari.</li>
               <li>Minimal 3 tagihan sewa sudah jatuh tempo.</li>
               <li>Nominal sewa dan biaya perbaikan yang sudah dibayar sudah terisi.</li>
             </ul>
           </div>
           <div class="note" style="margin: 0">
-            Nilai A, B, atau C hanya urutan prioritas cek. Pembersihan rutin dan servis AC berkala tidak menaikkan prioritas. Buka <strong>Kegiatan terkait</strong> untuk melihat catatan lengkapnya.
+            Nilai A, B, atau C hanya urutan pengecekan. Pembersihan rutin dan servis AC berkala tidak membuat nilai naik ke B atau C. Buka <strong>Kegiatan terkait</strong> untuk melihat catatan lengkapnya.
           </div>
         </div>
       </div>
