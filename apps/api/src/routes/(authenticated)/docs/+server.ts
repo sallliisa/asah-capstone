@@ -29,7 +29,7 @@ export const GET = defineRoute({
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kos De Mansion API reference</title>
+  <title>De Mansion Desk API reference</title>
   <link rel="stylesheet" href="./docs/swagger-ui.css">
 </head>
 <body>

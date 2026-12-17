@@ -30,7 +30,7 @@ const wide = useBreakpoints(breakpointsTailwind).greaterOrEqual('lg')
     style="--app-toolbar-height: 3.5rem"
   >
     <div class="relative z-[2] hidden h-full items-center overflow-hidden px-5 lg:col-start-1 lg:row-start-1 lg:flex">
-      <Wordmark class="text-[1.75rem]" />
+      <Wordmark class="text-[1.375rem]" />
     </div>
     <GlobalToolbar class="lg:col-start-2 lg:row-start-1" />
     <Sidebar class="lg:col-start-1 lg:row-start-1 lg:row-end-3" />

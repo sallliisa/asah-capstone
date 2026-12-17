@@ -9,13 +9,18 @@ export async function notificationOwnerId() {
   const ownerId = process.env.NOTIFICATION_OWNER_USER_ID
   const email = process.env.CARTA_ADMIN_EMAIL
   if (!ownerId && !email) return null
-  const owner = (await getDb().select({ id: users.id, status: users.statusCode }).from(users)
-    .where(ownerId ? eq(users.id, ownerId) : eq(users.email, email ?? '')).limit(1))[0]
+  const owner = (
+    await getDb()
+      .select({ id: users.id, status: users.statusCode })
+      .from(users)
+      .where(ownerId ? eq(users.id, ownerId) : eq(users.email, email ?? ''))
+      .limit(1)
+  )[0]
   return owner?.status === 'active' ? owner.id : null
 }
 
 export async function requireNotificationOwner(args: Pick<RequestArgs, 'c' | 'identity'>) {
   const actor = await requireOrgIdentity(args)
-  if (actor.userId !== await notificationOwnerId()) throw forbidden('Notifications are available to the configured owner.')
+  if (!actor.permissions.has('view-activities')) throw forbidden('Missing permission "view-activities".')
   return actor.userId
 }

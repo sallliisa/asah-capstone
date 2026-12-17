@@ -12,12 +12,14 @@ import { createUserFormSchema, userUpdateFormSchema } from './users.schema'
 const recordSchema = api.recordSchema('/users/detail/{id}')
 const loadDetail = api.record('/users/detail/{id}')
 const usersFilterSchema = z.object({
+  roleId: z.string().optional(),
   accountType: z.literal('tenant').optional(),
   statusCode: recordSchema.shape.statusCode.optional(),
   rent: z.enum(['unpaid', 'overdue', 'paid-late', 'no-unpaid']).optional(),
 })
 const querySchema = usersFilterSchema.extend({ ...collectionQueryFields, sort: z.enum(['name', 'email']).optional() })
 const usersFilterDraftSchema = z.object({
+  roleId: z.union([usersFilterSchema.shape.roleId, z.literal('')]).transform((value) => value || undefined),
   accountType: z.union([usersFilterSchema.shape.accountType, z.literal('')]).transform((value) => value || undefined),
   statusCode: z.union([usersFilterSchema.shape.statusCode, z.literal('')]).transform((value) => value || undefined),
   rent: z.union([usersFilterSchema.shape.rent, z.literal('')]).transform((value) => value || undefined),
@@ -30,6 +32,7 @@ const radioOptions = { pick: 'id', view: 'name' } as const
 export const userFilters: ListFilters<(typeof querySchema)['_output'], (typeof usersFilterDraftSchema)['_input']> = {
   schema: usersFilterDraftSchema,
   fields: {
+    roleId: { label: 'Peran', renderer: 'text' },
     accountType: {
       ...radio,
       label: 'Jenis pengguna',
@@ -57,15 +60,17 @@ export const userFilters: ListFilters<(typeof querySchema)['_output'], (typeof u
       },
     }),
   },
-  queryKeys: ['accountType', 'statusCode', 'rent'],
+  queryKeys: ['roleId', 'accountType', 'statusCode', 'rent'],
+  inlineKeys: ['roleId'],
   toDraft: (query) => ({
+    roleId: usersFilterSchema.shape.roleId.safeParse(query.roleId).data,
     accountType: usersFilterSchema.shape.accountType.safeParse(query.accountType).data,
     statusCode: usersFilterSchema.shape.statusCode.safeParse(query.statusCode).data,
     rent: usersFilterSchema.shape.rent.safeParse(query.rent).data,
   }),
 }
 
-const loadRoleOptions = api.collection('/roles/list')
+export const loadRoleOptions = api.collection('/roles/list')
 
 export const users = defineResource({
   key: 'users',

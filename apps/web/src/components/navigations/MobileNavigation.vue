@@ -58,7 +58,7 @@ onBeforeUnmount(async () => {
                 <DialogTitle class="sr-only">Menu</DialogTitle>
                 <DialogDescription class="sr-only">Menu links</DialogDescription>
                 <div class="flex items-center border-b border-outline-variant px-6 pb-4 pt-6">
-                  <Wordmark class="text-2xl" />
+                  <Wordmark class="text-xl" />
                 </div>
                 <nav aria-label="Mobile navigation" class="menu-list space-y-5 px-3 py-4">
                   <section v-for="module in navigation" :key="module.name">

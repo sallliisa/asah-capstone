@@ -8,7 +8,7 @@ const recordSchema = api.recordSchema('/room-types/detail/{id}')
 const createSchema = api.bodySchema('POST', '/room-types/create')
 const updateSchema = api.bodySchema('PATCH', '/room-types/update/{id}')
 const loadDetail = api.record('/room-types/detail/{id}')
-const editableFields = ['name', 'cost']
+const editableFields = ['name', 'cost'] as const
 
 export const roomTypes = defineResource({
   key: 'room-types',

@@ -8,6 +8,7 @@ export const usersFilterSchema = z.object({
   accountType: z.literal('tenant').optional(),
   statusCode: userStatusCodeSchema.optional(),
   rent: z.enum(['unpaid', 'overdue', 'paid-late', 'no-unpaid']).optional(),
+  roleId: z.string().optional(),
 })
 export type UserStatusCode = z.infer<typeof userStatusCodeSchema>
 

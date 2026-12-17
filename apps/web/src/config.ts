@@ -1,5 +1,5 @@
 const config = {
-  name: 'Kos De Mansion',
+  name: 'De Mansion Desk',
 }
 
 export default config

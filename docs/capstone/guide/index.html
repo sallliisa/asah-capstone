@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Panduan Penggunaan De Mansion Desk</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <section class="cover-page">
+      <div class="cover-top">
+        <div class="cover-brand">
+          <img class="cover-mark" src="/apps/web/public/carta.svg" alt="De Mansion Desk" />
+          <span class="cover-brand-name">De Mansion Desk</span>
+        </div>
+      </div>
+
+      <div class="cover-hero">
+        <h1 class="cover-title">Panduan<br />Penggunaan<br /><span class="cover-product">De Mansion Desk</span></h1>
+        <p class="cover-sub">Untuk pemilik dan penghuni Kos De Mansion.</p>
+      </div>
+
+      <div class="cover-toc">
+        <div class="cover-toc-label">Daftar isi</div>
+        <ul class="cover-toc-list">
+          <li><span>Setup kamar dan penghuni</span><span class="cover-toc-page">2</span></li>
+          <li><span>Dashboard</span><span class="cover-toc-page">3</span></li>
+          <li><span>Kegiatan dan keuangan</span><span class="cover-toc-page">4</span></li>
+          <li><span>Jadwal berulang dan notifikasi</span><span class="cover-toc-page">5</span></li>
+          <li><span>Chatbot</span><span class="cover-toc-page">6</span></li>
+          <li><span>Laporan kendala (penghuni dan pemilik)</span><span class="cover-toc-page">7</span></li>
+          <li><span>Arti penilaian penghuni</span><span class="cover-toc-page">8</span></li>
+        </ul>
+      </div>
+
+      <div class="cover-footer">
+        <a class="cover-link" href="https://capstone.southneuhof.tech">https://capstone.southneuhof.tech</a>
+      </div>
+    </section>
+
+    <section class="page">
+      <div class="page-body">
+        <div class="section-header">
+          <h1>Setup kamar dan penghuni</h1>
+        </div>
+
+        <p>Buka <strong>https://capstone.southneuhof.tech</strong> lalu login memakai akun pemilik. Isi data awal dengan urutan berikut:</p>
+        <ol>
+          <li>Buka <strong>Data utama &gt; Tipe kamar</strong>, klik <strong>+ Create</strong>, lalu isi nama tipe dan tarif bulanan.</li>
+          <li>Buka <strong>Pengaturan &gt; Pengguna</strong>, klik <strong>+ Create</strong> untuk membuat akun penghuni, lalu centang peran <strong>Occupant</strong>.</li>
+          <li>Buka <strong>Data utama &gt; Kamar</strong>, klik <strong>+ Create</strong>, isi kode kamar, lalu pilih <strong>Tipe kamar</strong> dan <strong>Penghuni</strong> jika kamar sudah terisi.</li>
+        </ol>
+
+        <figure class="shot shot-md">
+          <div class="shot-frame">
+            <img src="./screenshots/04-rooms-list.png" alt="Daftar kamar De Mansion Desk" />
+          </div>
+        </figure>
+
+        <h2>Saat penghuni keluar atau pindah kamar</h2>
+        <ul>
+          <li>Buka kamar di <strong>Data utama &gt; Kamar</strong>, klik ikon edit, lalu kosongkan <strong>Penghuni</strong> atau ganti dengan penghuni baru. Catatan penghuni lama tetap tersimpan.</li>
+          <li>Buka <strong>Operasional &gt; Jadwal berulang</strong>, lalu matikan <strong>Aktif</strong> pada jadwal sewa penghuni lama. Buat jadwal baru untuk penghuni berikutnya supaya tagihan tidak tercampur.</li>
+        </ul>
+      </div>
+      <div class="page-footer">
+        <span>Panduan Penggunaan De Mansion Desk</span>
+        <span>Halaman 2 dari 8</span>
+      </div>
+    </section>
+
+    <section class="page">
+      <div class="page-body">
+        <div class="section-header">
+          <h1>Dashboard</h1>
+          <p class="lead">Ringkasan status semua kamar, tugas terbuka, jadwal 7 hari ke depan, dan arus kas.</p>
+        </div>
+
+        <figure class="shot shot-wide">
+          <div class="shot-frame">
+            <img src="./screenshots/02-dashboard-overview.png" alt="Dashboard De Mansion Desk dengan 40 kamar" />
+          </div>
+        </figure>
+
+        <div class="grid-pop">
+          <figure class="shot shot-pop" style="margin: 0">
+            <div class="shot-frame">
+              <img src="./screenshots/02b-dashboard-popover.png" alt="Detail singkat kamar saat nomor kamar diklik" />
+            </div>
+          </figure>
+          <div>
+            <h2 style="margin-top: 0">Hunian kamar dan tugas</h2>
+            <ul>
+              <li><strong>Klik nomor kamar</strong> untuk melihat nama penghuni, nilai prioritas (arti grade A, B, C ada di halaman 8), dan ringkasan alasannya.</li>
+              <li><strong>Klik status di legenda</strong> atau kotak di <strong>Penghuni yang perlu ditinjau</strong> untuk menyorot kamar yang sesuai. Klik lagi untuk melepas filter.</li>
+              <li><strong>Tugas terbuka</strong> menampilkan pekerjaan dan tagihan yang belum selesai. Label merah <strong>Lewat tenggat</strong> menandakan jatuh tempo sudah lewat.</li>
+              <li>Arahkan kursor atau klik kode kamar bergaris titik di daftar tugas untuk melihat nama penghuninya.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>Arus kas</h2>
+        <p>
+          Gulir ke bawah untuk melihat panel <strong>Arus kas</strong>. Atur tanggal atau pilih kamar untuk melihat total kas lunas dan empat tab grafiknya.
+          Klik angka <strong>Pemasukan</strong>, <strong>Pengeluaran</strong>, atau <strong>Kas bersih</strong> untuk membuka daftar transaksi lunasnya di menu <strong>Keuangan</strong>.
+        </p>
+
+        <figure class="shot shot-xs">
+          <div class="shot-frame">
+            <img src="./screenshots/03-dashboard-cash.png" alt="Panel Arus kas pada Dashboard" />
+          </div>
+        </figure>
+      </div>
+      <div class="page-footer">
+        <span>Panduan Penggunaan De Mansion Desk</span>
+        <span>Halaman 3 dari 8</span>
+      </div>
+    </section>
+
+    <section class="page">
+      <div class="page-body">
+        <div class="section-header">
+          <h1>Kegiatan dan keuangan</h1>
+          <p class="lead">Semua pekerjaan dan transaksi dicatat di <strong>Kegiatan</strong> dan direkap di <strong>Keuangan</strong>.</p>
+        </div>
+
+        <figure class="shot shot-xxs">
+          <div class="shot-frame">
+            <img src="./screenshots/05-activities-list.png" alt="Daftar kegiatan De Mansion Desk" />
+          </div>
+        </figure>
+
+        <div class="grid-detail">
+          <figure class="shot shot-xxs" style="margin: 0">
+            <div class="shot-frame">
+              <img src="./screenshots/05b-activity-detail.png" alt="Detail kegiatan dan status pembayaran" />
+            </div>
+          </figure>
+          <div>
+            <h2 style="margin-top: 0">Mencatat dan melunasi</h2>
+            <ul>
+              <li>Pilih <strong>+ Create</strong> untuk pekerjaan yang sudah selesai. Jika ada transaksi, statusnya langsung <strong>Lunas</strong>.</li>
+              <li>Pilih <strong>Jadwalkan sekali</strong> untuk tugas yang punya tanggal jatuh tempo. Status awalnya <strong>Terjadwal</strong> dan pembayarannya <strong>Belum lunas</strong>.</li>
+              <li><strong>Status pekerjaan</strong> dan <strong>Status pembayaran</strong> terpisah. Membatalkan pekerjaan tidak melunasi pembayaran.</li>
+              <li>Saat uang masuk atau keluar, buka kegiatan lalu klik <strong>Edit</strong>. Ubah <strong>Status pembayaran</strong> ke <strong>Lunas</strong>, lalu isi nominal, tanggal bayar, dan foto bukti jika ada.</li>
+              <li>Jika nominal belum diketahui, biarkan kosong dan jangan diisi nol.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>Menu Keuangan</h2>
+        <p>
+          Hanya transaksi <strong>Lunas</strong> yang masuk ke total kas. Di <strong>Operasional &gt; Keuangan</strong>, gunakan ikon filter untuk
+          menyaring data berdasarkan kamar, kategori, atau status pembayaran. Pilih <strong>Penghuni saat ini dan catatan umum</strong> agar catatan penghuni lama tidak ikut tampil.
+        </p>
+
+        <figure class="shot shot-xs">
+          <div class="shot-frame">
+            <img src="./screenshots/07-income-expenses.png" alt="Menu Keuangan De Mansion Desk" />
+          </div>
+        </figure>
+      </div>
+      <div class="page-footer">
+        <span>Panduan Penggunaan De Mansion Desk</span>
+        <span>Halaman 4 dari 8</span>
+      </div>
+    </section>
+
+    <section class="page">
+      <div class="page-body">
+        <div class="section-header">
+          <h1>Jadwal berulang dan notifikasi</h1>
+          <p class="lead">Atur pola tagihan atau servis satu kali di <strong>Jadwal berulang</strong>, lalu terima pengingat lewat <strong>Notifikasi</strong>.</p>
+        </div>
+
+        <figure class="shot shot-xxs">
+          <div class="shot-frame">
+            <img src="./screenshots/06-recurring-plans.png" alt="Daftar jadwal berulang" />
+          </div>
+        </figure>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%">Contoh jadwal</th>
+              <th style="width: 20%">Kategori</th>
+              <th style="width: 15%">Ulangi</th>
+              <th style="width: 15%">Transaksi</th>
+              <th style="width: 26%">Tugas selesai saat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sewa bulanan</td>
+              <td>Room Rent</td>
+              <td>1 Bulan</td>
+              <td>Pemasukan</td>
+              <td>Pembayaran dicatat</td>
+            </tr>
+            <tr>
+              <td>Servis AC rutin</td>
+              <td>Scheduled Servicing</td>
+              <td>4 Bulan</td>
+              <td>Pengeluaran</td>
+              <td>Pekerjaan selesai</td>
+            </tr>
+            <tr>
+              <td>Kebersihan koridor</td>
+              <td>Routine Cleaning</td>
+              <td>2 Minggu</td>
+              <td>Pengeluaran</td>
+              <td>Pekerjaan selesai</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Kolom <strong>Buka tugas sebelum jatuh tempo (hari)</strong> menentukan berapa hari lebih awal tugas muncul, misalnya 7 hari untuk sewa bulanan.</p>
+
+        <h2>Notifikasi dan <em>push notification</em></h2>
+        <figure class="shot shot-xs">
+          <div class="shot-frame">
+            <img src="./screenshots/09-notifications.png" alt="Halaman Notifikasi" />
+          </div>
+        </figure>
+        <ul>
+          <li>Klik <strong>Aktifkan notifikasi</strong> lalu izinkan di browser supaya pengingat masuk ke HP atau laptop. Jika tombol tidak muncul, cek izin notifikasi di pengaturan situs browser.</li>
+          <li>Menandai notifikasi dibaca hanya mengubah status baca. Pekerjaan dan pembayaran tetap diubah dari halaman detail kegiatannya.</li>
+          <li>Klik <strong>Matikan notifikasi</strong> jika browser atau HP tersebut tidak dipakai lagi.</li>
+        </ul>
+      </div>
+      <div class="page-footer">
+        <span>Panduan Penggunaan De Mansion Desk</span>
+        <span>Halaman 5 dari 8</span>
+      </div>
+    </section>
+
+    <section class="page">
+      <div class="page-body">
+        <div class="section-header">
+          <h1>Chatbot</h1>
+          <p class="lead">Asisten tanya jawab untuk mengecek data kos dan prosedur operasional (khusus pemilik).</p>
+        </div>
+
+        <figure class="shot shot-md">
+          <div class="shot-frame">
+            <img src="./screenshots/12-chatbot.png" alt="Chatbot De Mansion Desk yang terbuka di atas Dashboard" />
+          </div>
+        </figure>
+
+        <ul>
+          <li>Klik tombol bulat di bagian bawah layar untuk membuka chat.</li>
+          <li>Chatbot hanya membaca data aplikasi dan dokumen panduan kos, lalu menyertakan sumber data atau dokumen panduannya pada jawaban.</li>
+          <li>Untuk melunasi pembayaran, mengubah jadwal, atau mengedit kamar, tetap lakukan lewat formulir aplikasi.</li>
+          <li>History chat tersimpan sehingga percakapan lama bisa dibuka lagi.</li>
+        </ul>
+
+        <h2>Contoh pertanyaan</h2>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 44%">Pertanyaan</th>
+              <th style="width: 56%">Yang dicek chatbot</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>"Siapa yang belum lunas sewa bulan ini?"</td>
+              <td>Daftar tagihan sewa berstatus Belum lunas dan kode kamarnya.</td>
+            </tr>
+            <tr>
+              <td>"Total pengeluaran perbaikan bulan Desember?"</td>
+              <td>Jumlah pengeluaran perbaikan yang sudah Lunas beserta sumber datanya.</td>
+            </tr>
+            <tr>
+              <td>"Kenapa Kamar 103 dapat nilai C?"</td>
+              <td>Fakta tunggakan, keterlambatan bayar, dan perbaikan pada periode penilaiannya.</td>
+            </tr>
+            <tr>
+              <td>"Bagaimana prosedur saat penghuni keluar kamar?"</td>
+              <td>Langkah dari dokumen panduan operasional kos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="page-footer">
+        <span>Panduan Penggunaan De Mansion Desk</span>
+        <span>Halaman 6 dari 8</span>
+      </div>
+    </section>
+
+    <section class="page">
+      <div class="page-body">
+        <div class="section-header">
+          <h1>Laporan kendala</h1>
+          <p class="lead">Penghuni melapor kerusakan kamar lewat akun <strong>Occupant</strong>, lalu pemilik memperbarui status perbaikannya.</p>
+        </div>
+
+        <h2 style="margin-top: 2px">Untuk penghuni (akun Occupant)</h2>
+        <ol>
+          <li>Buka <strong>https://capstone.southneuhof.tech</strong> lalu login memakai akun dari pemilik kos.</li>
+          <li>Klik <strong>Laporkan kendala</strong>, pilih kamar, lalu isi judul dan keterangan kerusakan.</li>
+          <li>Lampirkan <strong>Foto bukti</strong> (maksimal 10 MB) jika ada, lalu klik <strong>Kirim laporan</strong>.</li>
+          <li>Pantau statusnya di daftar <strong>Laporan kendala</strong> (<strong>Terbuka</strong>, <strong>Sedang dikerjakan</strong>, atau <strong>Selesai</strong>).</li>
+        </ol>
+        <figure class="shot shot-sm">
+          <div class="shot-frame">
+            <img src="./screenshots/11-issue-reports-occupant.png" alt="Tampilan penghuni saat membuat laporan kendala" />
+          </div>
+        </figure>
+
+        <h2>Untuk pemilik</h2>
+        <p>
+          Buka <strong>Operasional &gt; Laporan kendala</strong>. Klik ikon mata untuk melihat keterangan dan foto bukti dari penghuni,
+          lalu klik ikon edit untuk mengubah <strong>Status</strong> dan menghubungkannya ke <strong>Kegiatan perbaikan</strong> yang sesuai.
+        </p>
+        <figure class="shot shot-sm">
+          <div class="shot-frame">
+            <img src="./screenshots/10-issue-reports-owner.png" alt="Tampilan pemilik di daftar laporan kendala" />
+          </div>
+        </figure>
+      </div>
+      <div class="page-footer">
+        <span>Panduan Penggunaan De Mansion Desk</span>
+        <span>Halaman 7 dari 8</span>
+      </div>
+    </section>
+
+    <section class="page">
+      <div class="page-body">
+        <div class="section-header">
+          <h1>Arti penilaian penghuni (grade A, B, C)</h1>
+          <p class="lead">Urutan prioritas pemeriksaan berdasarkan ketepatan bayar sewa, perbaikan insidental, dan pembersihan tambahan dalam 12 bulan terakhir.</p>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%">Label</th>
+              <th style="width: 76%">Arti</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="chip chip-a">A · Rutin</span></td>
+              <td>Pembayaran sewa dan catatan perawatan normal. Cukup pantau rutin seperti biasa.</td>
+            </tr>
+            <tr>
+              <td><span class="chip chip-b">B · Perlu dicek</span></td>
+              <td>Ada keterlambatan sewa atau perbaikan dalam 90 hari terakhir.</td>
+            </tr>
+            <tr>
+              <td><span class="chip chip-c">C · Cek lebih dulu</span></td>
+              <td>Prioritas cek paling atas, misalnya ada tunggakan sewa atau beberapa sinyal sekaligus.</td>
+            </tr>
+            <tr>
+              <td><span class="chip chip-neutral">Data belum cukup</span></td>
+              <td>Syarat data belum terpenuhi sehingga penghuni belum dinilai.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <figure class="shot shot-sm">
+          <div class="shot-frame">
+            <img src="./screenshots/08-tenant-profile.png" alt="Profil penghuni dan detail penilaian" />
+          </div>
+          <figcaption class="shot-caption">Buka <strong>Pengaturan &gt; Pengguna</strong> lalu pilih nama penghuni untuk melihat <strong>Kegiatan terkait</strong> dan <strong>Riwayat penilaian</strong>.</figcaption>
+        </figure>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Syarat penilaian</h3>
+            <ul>
+              <li>History catatan penghuni minimal 90 hari.</li>
+              <li>Minimal 3 tagihan sewa sudah jatuh tempo.</li>
+              <li>Nominal sewa dan biaya perbaikan yang sudah dibayar sudah terisi.</li>
+            </ul>
+          </div>
+          <div class="note" style="margin: 0">
+            Nilai A, B, atau C hanya urutan prioritas cek. Pembersihan rutin dan servis AC berkala tidak menaikkan prioritas. Buka <strong>Kegiatan terkait</strong> untuk melihat catatan lengkapnya.
+          </div>
+        </div>
+      </div>
+      <div class="page-footer">
+        <span>Panduan Penggunaan De Mansion Desk</span>
+        <span>Halaman 8 dari 8</span>
+      </div>
+    </section>
+  </body>
+</html>

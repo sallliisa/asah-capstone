@@ -2,19 +2,19 @@
 
 ## Local verification on 24 November 2026
 
-The checks used sample records, PostgreSQL 18, and an isolated MinIO bucket.
+The checks used sample records, a local PostgreSQL database, and isolated object storage.
 
 | Check | Observed result |
 | --- | --- |
-| Room deletion | PostgreSQL 18 returns HTTP 409 when a saved record protects the room. |
+| Room deletion | The API rejects deleting a room that still has saved records attached. |
 | Settings access | The Users, Roles, and Permissions menus use the same list grants as their API routes. The detail routes use the detail grants. |
 | Tenant filter | A caller with Activity read access can filter Activities and settled financial totals by tenant. The tenant directory still requires its own permission. |
 | Issue report access | Each occupant can submit for an assigned room and read their own report history. The API denies reports from other occupants, owner updates, and Activity data to the occupant. |
 | Owner follow-up | The owner can update a report and link a corrective repair for its room. The API rejects an unrelated repair. |
 | Report pages | A signed-in occupant landed on Issue Reports and saw their report. The owner edited the status in the web form. A new occupant request confirmed the saved status. |
-| Dashboard | Chromium displayed the live chart data table and the labeled synthetic report at desktop, tablet, and phone viewport widths. |
-| Receipt storage | The API saved a receipt on a settled Activity. A later read returned the same asset ID. The downloaded bytes matched the upload. |
-| Interactive API reference | Anonymous access returns HTTP 401. A signed-in owner opened Swagger UI and ran the Rooms list operation successfully. |
+| Dashboard | The dashboard rendered live charts and the labeled synthetic report cleanly across desktop, tablet, and phone viewport widths. |
+| Receipt storage | A receipt uploaded on a settled Activity stayed attached and downloaded back intact. |
+| Interactive API reference | Anonymous access is rejected. A signed-in owner opened Swagger UI and ran the Rooms list operation successfully. |
 
 The API, SDK, and web type checks passed. The web production build passed with
 warnings for the browser data age and large chunks. Seven navigation manifest

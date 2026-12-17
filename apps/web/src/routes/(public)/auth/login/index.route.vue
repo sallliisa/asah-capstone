@@ -73,7 +73,7 @@ async function login() {
     <div class="flex flex-row items-center gap-8"><Logo class="w-16" /></div>
     <div class="flex flex-col gap-4">
       <div class="text-lg">Welcome to</div>
-      <div class="text-4xl font-bold">Kos De Mansion</div>
+      <div class="text-4xl font-bold">De Mansion Desk</div>
     </div>
     <form class="flex flex-col items-center gap-4" @submit.prevent="login">
       <TextInput class="w-full" :model-value="formData.email" @update:model-value="(value) => (formData.email = String(value))" label="Email" required />

@@ -65,6 +65,20 @@ export async function seedAuthorization() {
         description: 'Full system administration.',
         active: true,
       },
+      {
+        id: 'role-developer',
+        roleCode: 'developer',
+        name: 'Developer',
+        description: 'Highest system and developer access.',
+        active: true,
+      },
+      {
+        id: 'role-owner',
+        roleCode: 'owner',
+        name: 'Owner',
+        description: 'Boarding house owner access.',
+        active: true,
+      },
     ])
     .onConflictDoUpdate({
       target: roles.roleCode,
@@ -78,18 +92,20 @@ export async function seedAuthorization() {
   const permissionRows = await db.select({ id: permissions.id, code: permissions.permissionCode }).from(permissions)
   const stalePermissionIds = permissionRows.filter((permission) => !catalogPermissionCodes.has(permission.code as PermissionCode)).map((permission) => permission.id)
   if (stalePermissionIds.length) await db.update(permissions).set({ active: false }).where(inArray(permissions.id, stalePermissionIds))
-  const seededRoleIds = ['role-administrator'] as const
+  const seededRoleIds = ['role-administrator', 'role-developer', 'role-owner'] as const
   await db
     .update(rolePermissions)
     .set({ active: false })
     .where(inArray(rolePermissions.roleId, [...seededRoleIds]))
-  const rolePermissionRows = permissionRows
-    .filter((permission) => catalogPermissionCodes.has(permission.code as PermissionCode))
-    .map((permission) => ({
-      roleId: 'role-administrator',
-      permissionId: permission.id,
-      active: true as const,
-    }))
+  const rolePermissionRows = seededRoleIds.flatMap((roleId) =>
+    permissionRows
+      .filter((permission) => catalogPermissionCodes.has(permission.code as PermissionCode))
+      .map((permission) => ({
+        roleId,
+        permissionId: permission.id,
+        active: true as const,
+      }))
+  )
   await db
     .insert(rolePermissions)
     .values(rolePermissionRows)

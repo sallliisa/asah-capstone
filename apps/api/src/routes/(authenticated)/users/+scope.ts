@@ -6,13 +6,14 @@ import { businessDate } from '../activities/dates'
 import { activityDueDate } from '../activities/query'
 import { defineScope, listQuery } from '@southneuhof/sprindle'
 import { projectImage } from '../../../storage/assets'
+import { roleAssignments, roles } from '../roles/roles.table'
 import { user } from './users.entity'
 import { userPublicSchema, usersFilterSchema } from './schema'
 import { users } from './users.table'
 
 const query = listQuery(usersFilterSchema.shape)
 
-function listWhere({ rent, accountType }: ReturnType<typeof query.parse>) {
+function listWhere({ rent, accountType, roleId }: ReturnType<typeof query.parse>) {
   const matchingRent = rent ? getDb().select({ id: activities.id }).from(activities).where(and(
     eq(activities.tenantId, users.id),
     eq(activities.categoryId, 'activity-category-room-rent'),
@@ -22,9 +23,17 @@ function listWhere({ rent, accountType }: ReturnType<typeof query.parse>) {
     rent === 'overdue' ? lt(activityDueDate, businessDate()) : undefined,
     rent === 'paid-late' ? lt(activityDueDate, activities.paymentDate) : undefined,
   )) : undefined
+  const matchingRole = roleId
+    ? getDb()
+        .select({ id: roleAssignments.id })
+        .from(roleAssignments)
+        .innerJoin(roles, and(eq(roles.id, roleAssignments.roleId), eq(roles.active, true)))
+        .where(and(eq(roleAssignments.userId, users.id), eq(roleAssignments.roleId, roleId), eq(roleAssignments.active, true)))
+    : undefined
   return and(
     accountType || rent ? hasTenantHistory : undefined,
     matchingRent ? (rent === 'no-unpaid' ? notExists(matchingRent) : exists(matchingRent)) : undefined,
+    matchingRole ? exists(matchingRole) : undefined,
   )
 }
 

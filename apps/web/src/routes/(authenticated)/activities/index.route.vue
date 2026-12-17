@@ -9,7 +9,7 @@ const { can } = useResource(activities)
 
 <template>
   <ListView :resource="activities" title="Kegiatan" :filters="activityFilters" :create-route="{ name: 'activities-create', query: { preset: undefined } }">
-    <template #resource-action>
+    <template #header-actions>
       <RouterLink v-if="can('create')" :to="{ name: 'activities-create', query: { preset: 'schedule' } }" custom v-slot="{ href, navigate }">
         <Button variant="outlined" as="a" :href="href" @click="navigate">
           <template #leading><Icon name="calendar" /></template>

@@ -189,4 +189,32 @@ describe('user credential creation route', () => {
       await getDb().delete(users).where(inArray(users.id, rows.map((row) => row.id)))
     }
   })
+
+  it('filters users by active role assignment', async () => {
+    const { cookie } = await createSystemSession(['list-users'], 'user-role-filter')
+    const roleId = id('filter-role')
+    const activeUserId = id('role-active')
+    const inactiveAssignmentUserId = id('role-inactive')
+    const otherUserId = id('role-other')
+    const db = getDb()
+    await db.insert(roles).values({ id: roleId, roleCode: roleId, name: 'Filter Role', active: true })
+    await db.insert(users).values([
+      { id: activeUserId, name: 'Assigned Active', email: `${activeUserId}@example.invalid`, statusCode: 'active' },
+      { id: inactiveAssignmentUserId, name: 'Assigned Inactive', email: `${inactiveAssignmentUserId}@example.invalid`, statusCode: 'active' },
+      { id: otherUserId, name: 'Unassigned', email: `${otherUserId}@example.invalid`, statusCode: 'active' },
+    ])
+    await db.insert(roleAssignments).values([
+      { userId: activeUserId, roleId, active: true },
+      { userId: inactiveAssignmentUserId, roleId, active: false },
+    ])
+    try {
+      const response = await app.request(`/users/list?roleId=${roleId}`, { headers: { Cookie: cookie } })
+      expect(response.status).toBe(200)
+      expect(await response.json()).toMatchObject({ data: [{ id: activeUserId }], meta: { total: 1 } })
+    } finally {
+      await db.delete(roleAssignments).where(eq(roleAssignments.roleId, roleId))
+      await db.delete(users).where(inArray(users.id, [activeUserId, inactiveAssignmentUserId, otherUserId]))
+      await db.delete(roles).where(eq(roles.id, roleId))
+    }
+  })
 })

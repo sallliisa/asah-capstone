@@ -1,6 +1,6 @@
 # Carta Web
 
-Kos De Mansion uses Carta for the dashboard, boarding house operations, and account settings.
+De Mansion Desk uses Carta for the dashboard, boarding house operations, and account settings.
 Run `pnpm setup:local` from the repository root, then edit `apps/web/.env`.
 Check readiness with `pnpm module:preflight -- --needs web,browser`.
 Change `WEB_PORT` and `VITE_API_URL` only in `apps/web/.env`; the sample values

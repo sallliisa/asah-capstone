@@ -6,33 +6,55 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { app } from '../../../app'
 import { closeDb, getDb } from '../../../db'
 import { createSystemSession } from '../../../testing/session'
+import { invalidateIdentityCache } from '../../../authorization/identity-cache'
 import { modelRequest } from '../../../model-service'
 import { activities } from '../activities/activities.table'
+import { activityCategories } from '../activity-categories/activity-categories.table'
+import { businessDate } from '../activities/dates'
 import { rooms } from '../rooms/rooms.table'
+import { users } from '../users/users.table'
+import { tenantDetectorPredictions, tenantDetectorState } from '../tenant-detector/tenant-detector.table'
 import { knowledgeChunks, knowledgeDocuments, knowledgeIndexVersions } from '../knowledge/knowledge.table'
 import { queryVectors } from '../../../knowledge/cloudflare'
 import { rerankerModel, retrievalPolicy } from '../../../knowledge/rank'
 import { piRoutingEvents } from './pi.table'
-import { rolePermissions } from '../roles/roles.table'
+import { roleAssignments, rolePermissions, roles } from '../roles/roles.table'
 
 vi.mock('../../../model-service', () => ({ modelRequest: vi.fn().mockResolvedValue({ status: 'routed', intent: 'finances', confidence: 0.9, margin: 0.8, modelVersion: 'external-intent-test' }) }))
 vi.mock('../../../knowledge/cloudflare', () => ({ embeddingModel: '@cf/baai/bge-m3', embeddingDimensions: 1024, embedTexts: vi.fn().mockResolvedValue([Array(1024).fill(0)]), queryVectors: vi.fn(), cloudflareRequest: vi.fn().mockResolvedValue({ response: [{ id: 0, score: 0.9 }] }) }))
 const versionIds: string[] = []
 const documentIds: string[] = []
-const savedEmail = process.env.CARTA_ADMIN_EMAIL
 const activityIds: string[] = []
 const roomIds: string[] = []
 const ownerIds: string[] = []
+const tenantIds: string[] = []
+const createdRoleIds: string[] = []
+
+async function grantOwnerRole(userId: string) {
+  const db = getDb()
+  let role = (await db.select({ id: roles.id }).from(roles).where(eq(roles.roleCode, 'owner')).limit(1))[0]
+  if (!role) {
+    const id = `test-role-owner-${crypto.randomUUID()}`
+    await db.insert(roles).values({ id, roleCode: 'owner', name: 'Owner', active: true })
+    createdRoleIds.push(id)
+    role = { id }
+  }
+  await db.insert(roleAssignments).values({ userId, roleId: role.id, active: true })
+  invalidateIdentityCache()
+}
 
 afterAll(async () => {
-  if (savedEmail === undefined) delete process.env.CARTA_ADMIN_EMAIL
-  else process.env.CARTA_ADMIN_EMAIL = savedEmail
   if (versionIds.length) await getDb().delete(knowledgeChunks).where(inArray(knowledgeChunks.versionId, versionIds))
   if (versionIds.length) await getDb().delete(knowledgeIndexVersions).where(inArray(knowledgeIndexVersions.id, versionIds))
   if (documentIds.length) await getDb().delete(knowledgeDocuments).where(inArray(knowledgeDocuments.id, documentIds))
   if (ownerIds.length) await getDb().delete(piRoutingEvents).where(inArray(piRoutingEvents.ownerId, ownerIds))
+  if (ownerIds.length) await getDb().delete(roleAssignments).where(inArray(roleAssignments.userId, ownerIds))
+  if (createdRoleIds.length) await getDb().delete(roles).where(inArray(roles.id, createdRoleIds))
   if (activityIds.length) await getDb().delete(activities).where(inArray(activities.id, activityIds))
+  if (tenantIds.length) await getDb().delete(tenantDetectorState).where(inArray(tenantDetectorState.tenantId, tenantIds))
+  if (tenantIds.length) await getDb().delete(tenantDetectorPredictions).where(inArray(tenantDetectorPredictions.tenantId, tenantIds))
   if (roomIds.length) await getDb().delete(rooms).where(inArray(rooms.id, roomIds))
+  if (tenantIds.length) await getDb().delete(users).where(inArray(users.id, tenantIds))
   await closeDb()
 })
 
@@ -42,7 +64,7 @@ it('routes through a model-selected private context and applies the configured o
   const owner = await createSystemSession(['view-activities', 'create-activities'], 'pi-tools-owner')
   ownerIds.push(owner.userId)
   const other = await createSystemSession(['view-activities'], 'pi-tools-other')
-  process.env.CARTA_ADMIN_EMAIL = `${owner.userId}@example.invalid`
+  await grantOwnerRole(owner.userId)
   const room = (
     await getDb()
       .insert(rooms)
@@ -104,6 +126,8 @@ it('routes through a model-selected private context and applies the configured o
     const denied = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'agenda' } } }))
     expect(denied.isError).toBe(true)
   } finally {
+    await getDb().delete(roleAssignments).where(eq(roleAssignments.userId, owner.userId))
+    invalidateIdentityCache()
     await client.close()
   }
 })
@@ -111,7 +135,7 @@ it('routes through a model-selected private context and applies the configured o
 it('returns passages only from the active corpus and permitted area even when the vector provider returns other matches', async () => {
   const owner = await createSystemSession([], 'pi-rag-owner')
   ownerIds.push(owner.userId)
-  process.env.CARTA_ADMIN_EMAIL = `${owner.userId}@example.invalid`
+  await grantOwnerRole(owner.userId)
   const activeId = crypto.randomUUID()
   const candidateId = crypto.randomUUID()
   versionIds.push(activeId, candidateId)
@@ -184,4 +208,165 @@ it('returns passages only from the active corpus and permitted area even when th
     .parse(await response.json())
   expect(result.data.retrieval.passages.map((passage) => passage.passageId)).toEqual([published])
   expect(result.data.retrieval.passages[0].text).toBe('Current published guidance')
+  await getDb().delete(roleAssignments).where(eq(roleAssignments.userId, owner.userId))
+  invalidateIdentityCache()
+})
+
+it('summarizes rent arrears separately from unrecorded current-month drafts, returns room grades, and filters drafts by dueFrom/dueTo', async () => {
+  const owner = await createSystemSession(['view-activities', 'view-rooms', 'view-users'], 'pi-rent-owner')
+  ownerIds.push(owner.userId)
+  await grantOwnerRole(owner.userId)
+  const db = getDb()
+  await db.insert(activityCategories).values({ id: 'activity-category-room-rent', name: 'Room Rent' }).onConflictDoNothing()
+  const tenant = (
+    await db
+      .insert(users)
+      .values({ name: 'Rent Summary Tenant', email: `rent-tenant-${crypto.randomUUID()}@example.invalid`, statusCode: 'active' })
+      .returning()
+  )[0]
+  tenantIds.push(tenant.id)
+  const room = (
+    await db
+      .insert(rooms)
+      .values({ roomCode: `R-${crypto.randomUUID().slice(0, 8)}`, name: 'Rent Room', occupantId: tenant.id })
+      .returning()
+  )[0]
+  roomIds.push(room.id)
+  const today = businessDate()
+  const currentMonth = today.slice(0, 7)
+  const priorAnchor = new Date(`${currentMonth}-01T00:00:00.000Z`)
+  priorAnchor.setUTCMonth(priorAnchor.getUTCMonth() - 1)
+  const priorMonth = priorAnchor.toISOString().slice(0, 7)
+  const prediction = (
+    await db
+      .insert(tenantDetectorPredictions)
+      .values({
+        tenantId: tenant.id,
+        asOfDate: today,
+        sourceRevision: 1,
+        inputHash: crypto.randomUUID(),
+        modelVersion: 'test-model',
+        featureVersion: 'test-features',
+        input: {},
+        result: { status: 'eligible', grade: 'C', score: 0.8 },
+        grade: 'C',
+        score: 0.8,
+      })
+      .returning()
+  )[0]
+  await db
+    .insert(tenantDetectorState)
+    .values({
+      tenantId: tenant.id,
+      sourceRevision: 2,
+      pending: false,
+      latestPredictionId: prediction.id,
+    })
+    .onConflictDoUpdate({
+      target: tenantDetectorState.tenantId,
+      set: { sourceRevision: 2, pending: false, latestPredictionId: prediction.id },
+    })
+  const inserted = await db
+    .insert(activities)
+    .values([
+      {
+        name: 'Prior Unpaid Rent',
+        roomId: room.id,
+        tenantId: tenant.id,
+        categoryId: 'activity-category-room-rent',
+        financialKind: 'income',
+        amount: 1500000,
+        paymentStatus: 'draft',
+        dueDate: `${priorMonth}-08`,
+        taskTarget: 'payment',
+      },
+      {
+        name: 'Prior Cancelled Rent',
+        roomId: room.id,
+        tenantId: tenant.id,
+        categoryId: 'activity-category-room-rent',
+        financialKind: 'income',
+        amount: 1500000,
+        workStatus: 'cancelled',
+        paymentStatus: 'draft',
+        dueDate: `${priorMonth}-05`,
+        taskTarget: 'payment',
+      },
+      {
+        name: 'Current Month Draft Rent',
+        roomId: room.id,
+        tenantId: tenant.id,
+        categoryId: 'activity-category-room-rent',
+        financialKind: 'income',
+        amount: 1500000,
+        paymentStatus: 'draft',
+        dueDate: `${currentMonth}-10`,
+        taskTarget: 'payment',
+      },
+    ])
+    .returning()
+  activityIds.push(...inserted.map(({ id }) => id))
+  const client = new Client({ name: 'kos-rent-proof', version: '1.0.0' })
+  const transport = new StreamableHTTPClientTransport(new URL('http://localhost/pi-tools'), {
+    fetch: async (input, init) => app.fetch(new Request(input, init)),
+  })
+  try {
+    await client.connect(transport)
+    const summaryRaw = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'rent-summary', roomId: room.id, months: 2 } } }))
+    expect(summaryRaw.isError).not.toBe(true)
+    const summary = JSON.parse(summaryRaw.content[0].text)
+    expect(summary.currentMonthState).toBe('unrecorded')
+    expect(summary.priorMonthsUnpaid).toMatchObject({
+      totalBills: 1,
+      roomCount: 1,
+      totalAmount: 1500000,
+      items: [{ id: inserted[0].id, roomCode: room.roomCode, tenantName: tenant.name, attentionGrade: 'C', month: priorMonth, amount: 1500000 }],
+    })
+    expect(summary.currentMonthSummary).toMatchObject({
+      month: currentMonth,
+      totalBills: 1,
+      settledCount: 0,
+      draftCount: 1,
+      draftAmount: 1500000,
+    })
+    expect(summary.monthlyTrend).toEqual([
+      { month: currentMonth, totalBills: 1, settledCount: 0, draftCount: 1, settledAmount: 0, draftAmount: 1500000 },
+      { month: priorMonth, totalBills: 1, settledCount: 0, draftCount: 1, settledAmount: 0, draftAmount: 1500000 },
+    ])
+    const roomsRaw = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'rooms', roomId: room.id } } }))
+    expect(JSON.parse(roomsRaw.content[0].text).data).toMatchObject([
+      { id: room.id, occupantId: tenant.id, attentionGrade: 'C', assessmentAsOfDate: today, assessmentStale: true },
+    ])
+    const draftsRaw = textResult.parse(
+      await client.callTool({
+        name: 'readAppData',
+        arguments: {
+          request: {
+            operation: 'activities',
+            roomId: room.id,
+            categoryId: 'activity-category-room-rent',
+            paymentStatus: 'draft',
+            dueFrom: `${priorMonth}-01`,
+            dueTo: `${priorMonth}-28`,
+            openTasks: true,
+          },
+        },
+      })
+    )
+    expect(JSON.parse(draftsRaw.content[0].text)).toMatchObject({
+      total: 1,
+      data: [{ id: inserted[0].id, categoryName: 'Room Rent' }],
+    })
+    const invalidRange = textResult.parse(
+      await client.callTool({
+        name: 'readAppData',
+        arguments: { request: { operation: 'activities', dueFrom: `${currentMonth}-15`, dueTo: `${currentMonth}-01` } },
+      })
+    )
+    expect(invalidRange.isError).toBe(true)
+  } finally {
+    await getDb().delete(roleAssignments).where(eq(roleAssignments.userId, owner.userId))
+    invalidateIdentityCache()
+    await client.close()
+  }
 })

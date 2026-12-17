@@ -3,7 +3,7 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 self.addEventListener('push', (event) => {
   let payload = {}
   try { payload = event.data ? event.data.json() : {} } catch { payload = {} }
-  event.waitUntil(self.registration.showNotification(payload.title || 'Kos De Mansion', {
+  event.waitUntil(self.registration.showNotification(payload.title || 'De Mansion Desk', {
     body: payload.body || 'A new notification is available.',
     tag: payload.id || 'kos-notification',
     icon: '/web-app-manifest-192x192.png',
@@ -26,5 +26,5 @@ self.addEventListener('notificationclick', (event) => {
 })
 self.addEventListener('fetch', (event) => {
   if (event.request.mode !== 'navigate') return
-  event.respondWith(fetch(event.request).catch(() => new Response('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kos De Mansion</title><main><h1>You are offline</h1><p>Connect to the internet to open your records.</p><button onclick="location.reload()">Retry</button></main></html>', { headers: { 'Content-Type': 'text/html' } })))
+  event.respondWith(fetch(event.request).catch(() => new Response('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>De Mansion Desk</title><main><h1>You are offline</h1><p>Connect to the internet to open your records.</p><button onclick="location.reload()">Retry</button></main></html>', { headers: { 'Content-Type': 'text/html' } })))
 })

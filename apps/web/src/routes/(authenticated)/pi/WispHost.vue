@@ -33,7 +33,8 @@ onBeforeUnmount(() => {
 <template>
   <WispChat
     :chat="chat"
-    title="Pi"
+    title="Chatbot"
+    :messages="{ openChat: 'Buka Chatbot' }"
     :theme="{
       accent: 'var(--md-sys-color-primary)',
       primaryForeground: 'var(--md-sys-color-on-primary)',
@@ -48,6 +49,23 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
+.wisp-chat-launcher {
+  padding-inline: 1rem;
+}
+
+.wisp-chat-launcher::before {
+  content: '';
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.455 19 2 22.5V4a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6.455ZM5.763 17H20V5H4v13.385L5.763 17ZM11 10h2v2h-2v-2Zm-4 0h2v2H7v-2Zm8 0h2v2h-2v-2Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.455 19 2 22.5V4a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6.455ZM5.763 17H20V5H4v13.385L5.763 17ZM11 10h2v2h-2v-2Zm-4 0h2v2H7v-2Zm8 0h2v2h-2v-2Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
 @media (max-width: 1023px) {
   .wisp-bottom-5 {
     bottom: var(--mobile-navigation-clearance);

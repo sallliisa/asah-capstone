@@ -9,6 +9,11 @@ biaya sewa lama dengan tarif kamar saat ini. Catatan draft belum merupakan uang
 yang diterima atau dibayar. Catatan keuangan tidak menghitung denda atau biaya
 keterlambatan secara otomatis. Data yang belum tersedia harus dilengkapi pemilik.
 
+Rencana berulang menerbitkan tagihan sewa bulanan berstatus draft sebelum
+pembayaran dicatat. Bila pemilik menyelesaikan pencatatan pelunasan sewa bulan
+berjalan di akhir bulan, tagihan draft pada bulan berjalan menandakan periode
+bulan ini belum ditutup dan dibedakan dari tunggakan bulan-bulan sebelumnya.
+
 ## Kebersihan dan servis berkala
 
 Pembersihan rutin dilakukan kira-kira dua kali sebulan. Tanggalnya fleksibel,

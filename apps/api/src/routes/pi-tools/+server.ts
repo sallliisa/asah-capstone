@@ -24,7 +24,8 @@ export const POST = defineRoute({
     server.registerTool(
       'readAppData',
       {
-        description: 'Read authorized app records. Use agenda for open tasks due today, overdue, or upcoming. Also supports rooms, activities, schedules, settled cash, and saved tenant assessments. No writes.',
+        description:
+          'Read authorized app records (no writes). Use rent-summary first for unpaid rent or arrears (separates prior-month arrears from current-month unrecorded drafts and returns monthly settlement trends). Use rooms for room/occupant lookup with saved attention grades (A/B/C), agenda for open tasks due today/overdue/upcoming, activities (supports categoryId and dueFrom/dueTo for draft bills), schedules, finances for settled cash totals, and tenant-assessment for one tenant detail.',
         inputSchema: piReadSchema,
         annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
       },

@@ -1,5 +1,7 @@
 # Kos model service
 
+This service serves the tenant review priority model and the Indonesian intent classifier for the Kos De Mansion owner. Before this app, the owner checked tenant payment and repair history manually from paper records without automated prioritization or question routing.
+
 Use Python 3.11 and uv. The lock file pins the environment. Training stays
 outside app startup and uses one CPU thread.
 
@@ -18,9 +20,13 @@ mkdir -p data
 tar -xzf tenant-data.tar.gz -C data
 ```
 
-The presentation tenant model and its checksum
-are in `artifacts/`. The generator, lock file, manifest in evaluation.json, and
-seed reproduce the dataset. No tenant records from the app are used.
+The trained model artifacts and SHA-256 checksums are stored in `artifacts/` and
+hosted on [Google Drive](https://drive.google.com/drive/folders/1IgDBstorQ6hlxoqpbwCmxwocTbK7lida?usp=sharing)
+(`tenant-detector.joblib`, `tenant-detector.sha256`, `intent-classifier.joblib`,
+and `intent-classifier.sha256`). Download them into `services/models/artifacts/`
+to load the reviewed models locally without retraining. The generator, lock file,
+manifest in evaluation.json, and seed reproduce the dataset. No tenant records
+from the app are used.
 
 Read [the data dictionary](data-dictionary.md) for fields and partitions.
 
@@ -50,8 +56,8 @@ GET /health and POST /tenant-detector/score require the bearer token. The score
 route accepts featureVersion tenant-v1 and at most 25 tenant inputs. It returns
 eligibility, source facts, feature values, model version, abnormality, and grade.
 Unknown coverage returns no score. The service has no database credentials.
-Limit request size in the deployment reverse proxy. Install this behind HTTPS
-before remote use. VPS installation and resource measurements are still pending.
+Limit request size in the deployment reverse proxy. The service runs behind HTTPS
+at `https://models.southneuhof.tech`.
 
 ## Evaluation
 

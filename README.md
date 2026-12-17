@@ -1,6 +1,6 @@
-# Kos De Mansion
+# De Mansion Desk
 
-Kos De Mansion is a mobile web app for the owner of a boarding house. It tracks rooms and tenants, recurring work, settled payments, and receipts. The owner can review the dashboard, receive reminders, and ask Pi about records and operating procedures.
+De Mansion Desk is a web app built for the owner of Kos De Mansion, with an occupant view for reporting room issues. Before this app, the owner recorded payments in a manual book and tracked monthly rent, four-month air-conditioner servicing, and tax deadlines from memory. The app tracks rooms and tenants, recurring work, settled payments, and receipts. The owner can review the dashboard, receive reminders, and ask the chatbot about records and operating procedures.
 
 This is Asah 2026 capstone project A26-CS299. Use sample records for the demo.
 
@@ -10,6 +10,7 @@ This is Asah 2026 capstone project A26-CS299. Use sample records for the demo.
 | [Project plan](Project%20Plan%20-%20A26-CS299.md) | Business scope, team, schedule, and acceptance criteria |
 | [Project brief](docs/capstone/project-brief.md) | Business need, product, and demo plan |
 | [Owner guide](docs/capstone/panduan-pemilik.pdf) | Instructions in Indonesian |
+| [Low-fi mockup](docs/capstone/mockup-lowfi.pdf) | Initial screen layout mockup |
 | [Presentation slides](docs/capstone/presentasi-capstone.pdf) | Business need, workflow, architecture, and evaluation |
 | [Captioned demo](docs/capstone/demo-capstone.webm) | Dashboard, occupant reports, and API reference with sample data |
 | [Workstream status](plans/capstone-workstreams.md) | Implementation, verification evidence, and open checks |
@@ -19,6 +20,7 @@ This is Asah 2026 capstone project A26-CS299. Use sample records for the demo.
 | [Database migrations](apps/api/drizzle) | PostgreSQL schema and changes |
 | [Operational analysis](analysis/README.md) | Synthetic records, notebook, and findings |
 | [Model documentation](services/models/README.md) | Dataset, evaluation, serving, and model cards |
+| [AI model artifacts (Google Drive)](https://drive.google.com/drive/folders/1IgDBstorQ6hlxoqpbwCmxwocTbK7lida?usp=sharing) | Downloadable trained tenant priority and intent classifier models |
 | [Deployment runbook](deploy/README.md) | Local systemd services, Nginx, and Cloudflare Tunnel |
 
 Tenant grades set a review order for related activity and payment records. Grade A means Routine, B means Check soon, and C means Check first. The app shows insufficient data separately. The model evaluation uses synthetic records. See the [tenant model card](services/models/model-card.md) for the measured limits.

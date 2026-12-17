@@ -61,7 +61,7 @@ export const issueReports = defineResource({
     ...issueReportRoutes.detail,
     title: 'Detail laporan kendala',
     load: loadDetail,
-    fields: ['title', 'roomName', 'reporterName', 'status', 'description', 'evidence', 'createdAt'],
+    fields: { title: {}, roomName: {}, reporterName: {}, status: {}, description: {}, evidence: { renderer: 'image' }, createdAt: {} },
   },
   update: {
     ...issueReportRoutes.update,

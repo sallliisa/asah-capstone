@@ -13,7 +13,7 @@ import FinancialSummary from './FinancialSummary.vue'
     :filters="activityFilters"
     :create-route="{ name: 'activities-create', query: { preset: 'expense' } }"
   >
-    <template #context="{ query }">
+    <template #above-body="{ query }">
       <FinancialSummary :query="query" />
     </template>
   </ListView>
