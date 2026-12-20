@@ -40,7 +40,9 @@ onBeforeUnmount(() => query?.removeEventListener('change', onMediaChange))
     <GlobalToolbar class="lg:col-start-2 lg:row-start-1" />
     <Sidebar class="lg:col-start-1 lg:row-start-1 lg:row-end-3" />
     <MobileNavigation v-if="!wide" />
-    <PiHost />
+    <div class="absolute z-[5] lg:z-auto">
+      <PiHost />
+    </div>
     <div class="col-start-1 row-start-1 mb-[var(--mobile-navigation-clearance)] min-h-0 min-w-0 max-h-full overflow-x-hidden overflow-y-auto bg-surface-container-lowest lg:contents">
       <main
         tabindex="-1"
