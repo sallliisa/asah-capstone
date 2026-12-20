@@ -1,76 +1,50 @@
-# Synthetic data dictionary
+# Kamus data sintetis
 
-All IDs and histories in these files are fictional. Generate them with
-kos-generate. The raw histories cover 18 months. They are model data, not a dump
-of the application's current occupancy registry. Source contracts are the app's
-Activity, recurring-plan occurrence, user, room, and coverage fields.
+Seluruh ID dan riwayat pada dataset model bersifat fiktif dan dihasilkan oleh `kos-generate` selama 18 bulan. Skemanya mengikuti kontrak `Activity`, jadwal sewa berulang, pengguna, kamar, dan cakupan data di aplikasi, tetapi bukan ekspor dari data hunian aktif.
 
-## Files and partitions
+## File dan partisi
 
-| File | Contents |
-|---|---|
-| data/histories.jsonl | One tenant per row: split, related room group, scenario family, room context, move/multiple-room flags, coverage, raw activities, and generation review evidence. |
-| data/plans.jsonl | Expected monthly rent occurrences with tenant, room, due date, and amount. This is an expected-occurrence ledger, not an export of recurring-plan headers. |
-| data/snapshots.jsonl | Monthly as-of inputs, eligibility, feature vectors, synthetic priority label, and its independent scenario rationale. Future terminal payment/work states are removed from snapshot inputs. |
-| data/manifest.json | Seed, tenant/snapshot counts, partition counts, eligible label counts, and SHA-256 digests. |
-| intent-dataset.jsonl | Indonesian question, intent, partition, and paraphrase/template group. |
-| intent-natural.jsonl | Handwritten Indonesian question, intent, and training or validation partition. |
-| evaluations/intent-fresh-v4.jsonl | Frozen Indonesian evaluation question, expected route, and stable ID. |
+| File | Isi |
+| --- | --- |
+| `data/histories.jsonl` | Satu baris per penghuni: split, kelompok kamar terkait, keluarga skenario, konteks kamar, penanda pindah/multi-kamar, cakupan data, kegiatan mentah, dan bukti skenario. |
+| `data/plans.jsonl` | Daftar kejadian sewa bulanan yang diharapkan berisi penghuni, kamar, tanggal jatuh tempo, dan nominal. |
+| `data/snapshots.jsonl` | Input bulanan per tanggal evaluasi, status kelayakan, vektor fitur, label prioritas sintetis, dan alasan skenario terpisah. Status penyelesaian masa depan dihapus dari input. |
+| `data/manifest.json` | Seed, jumlah penghuni dan snapshot, pembagian split, jumlah label layak, dan hash SHA-256. |
+| `intent-dataset.jsonl` | Pertanyaan template Bahasa Indonesia, intent, split, dan kelompok parafrase. |
+| `intent-natural.jsonl` | Pertanyaan tulisan tangan Bahasa Indonesia, intent, dan split latih atau validasi. |
+| `evaluations/intent-fresh-v4.jsonl` | Pertanyaan uji Bahasa Indonesia yang dibekukan, rute yang diharapkan, dan ID stabil. |
 
-Every tenant and related room group stays in one 420/90/90 tenant partition.
-Monthly snapshots from a tenant are correlated. Room IDs and tenant IDs are
-context links, not numerical model inputs. The intent dataset keeps each whole
-template group in one 700/150/150 question partition.
+Setiap penghuni beserta kelompok kamar terkait ditempatkan dalam satu split (`420` latih, `90` validasi, `90` uji) agar snapshot yang berkorelasi tidak bocor antarpartisi. ID kamar dan ID penghuni hanya menjadi penaut konteks, bukan fitur numerik. Dataset intent awal juga menjaga setiap kelompok template tetap di satu split (`700/150/150` pertanyaan).
 
-## Compact Activity input
+## Input Activity ringkas
 
-| Field | Type and meaning |
-|---|---|
-| id | Stable fictional activity identity; prevents counting the same record twice. |
-| roomId | Source room identity. Shared activities without a room are excluded. |
-| categoryId | Stable master identity for corrective repairs, extra/routine cleaning, planned servicing, or monthly room rent. |
-| workStatus / completedDate | Work state and completion date. Completed-work counts use completion date, separately from money. |
-| financialKind | none, income, or expense. |
-| amount | Rupiah integer or unknown/null. Unknown amounts are not treated as known zero. |
-| paymentStatus / paymentDate | Draft/settled state and actual cash date. Future cash is not settled at an earlier snapshot. |
-| occurrenceDate | Expected date of recurring rent. Ad-hoc money has no lateness reference. |
+| Kolom | Tipe dan arti |
+| --- | --- |
+| `id` | ID kegiatan fiktif agar satu data tidak dihitung dua kali. |
+| `roomId` | ID kamar sumber. Kegiatan bersama tanpa kamar tidak dihitung. |
+| `categoryId` | ID kategori master untuk perbaikan insidental, pembersihan ekstra atau rutin, servis terjadwal, dan sewa bulanan. |
+| `workStatus` / `completedDate` | Status dan tanggal selesai pekerjaan. Jumlah pekerjaan selesai dihitung terpisah dari kas. |
+| `financialKind` | `none`, `income`, atau `expense`. |
+| `amount` | Nominal rupiah bulat atau `null` bila belum diketahui (tidak dianggap nol). |
+| `paymentStatus` / `paymentDate` | Status `draft` atau `settled` beserta tanggal bayar nyata. Pembayaran masa depan tidak dihitung pada snapshot sebelumnya. |
+| `occurrenceDate` | Tanggal jatuh tempo sewa berulang. Transaksi sekali jalan tidak memiliki referensi keterlambatan sewa. |
 
-Snapshot inputs are grouped by tenantId and asOfDate, with coverage and a
-recurrenceComplete flag. Coverage has repairsFrom, cleaningFrom, rentFrom, and
-repairCostsComplete. The usable window starts at the latest coverage date or
-the day after one calendar year before asOfDate. Eligibility needs 90 observed
-days, three due rents with known amounts, complete repair costs, and complete
-recurrence generation. Zero known incidents differs from unknown coverage.
+Snapshot dikelompokkan berdasarkan `tenantId` dan `asOfDate` beserta `coverage` (`repairsFrom`, `cleaningFrom`, `rentFrom`, `repairCostsComplete`) dan `recurrenceComplete`. Jendela observasi dimulai dari tanggal cakupan terbaru atau satu tahun kalender sebelum `asOfDate`. Data dinilai layak bila memiliki minimal 90 hari observasi, tiga tagihan sewa jatuh tempo bernominal diketahui, biaya perbaikan lengkap, dan jadwal sewa lengkap.
 
-## Features and labels
+## Fitur dan label
 
-The ordered nine features and six raw baseline features are defined in
-src/kos_models/features.py and explained in the approved
-[feature contract](../../plans/room-detector/design.md#33-feature-contract).
-Repair/extra-cleaning counts use completed work. Repair spend uses settled cash.
-Rates use 30 observed days. Rent is monthly with no grace period. A due-today
-unpaid occurrence is not overdue. Planned servicing and routine cleaning do not
-raise the numerical priority inputs. Future events are excluded.
+Sembilan fitur terurut dan enam fitur baseline didefinisikan di `src/kos_models/features.py` serta dirinci pada [kontrak fitur](../../plans/room-detector/design.md#33-feature-contract). Hitungan perbaikan dan pembersihan ekstra memakai pekerjaan selesai, sedangkan biaya perbaikan memakai kas lunas dan laju dihitung per 30 hari observasi. Sewa bersifat bulanan tanpa masa tenggang, dan tagihan jatuh tempo hari itu belum terlambat. Servis AC berkala, pembersihan rutin, dan kejadian masa depan tidak menaikkan nilai fitur.
 
-A means routine review, B means check soon, and C means check first. Labels are
-synthetic review priorities from event counts, current unpaid duration, and
-repeated settled delays. They are not model scores or proof of tenant fault.
-The generator stores its rationale independently from the feature function.
-Incomplete snapshots do not enter fitting or eligible-grade metrics. Model
-limits and errors remain in model-card.md and evaluation.json.
+Label **A** berarti rutin, **B** perlu dicek, dan **C** cek lebih dulu berdasarkan jumlah kejadian, lama tunggakan berjalan, serta keterlambatan pembayaran lunas berulang. Snapshot yang belum memenuhi syarat tidak masuk pelatihan maupun metrik evaluasi.
 
-## Intent labels
+## Label intent
 
-| Label | Requested result |
-|---|---|
-| rooms | Room/tenant conditions, maintenance history, and attention. |
-| schedules | Planned dates, upcoming activities, and notification schedules. |
-| finances | Recorded costs, income, settlement, and overdue payment facts. |
-| guidance | App instructions, concept explanations, and operating procedures. |
-| out-of-scope | Requests unrelated to kos operations or app use. |
+| Label | Sasaran pertanyaan |
+| --- | --- |
+| `rooms` | Kondisi kamar/penghuni, riwayat perawatan, dan prioritas perhatian. |
+| `schedules` | Tanggal rencana, kegiatan mendatang, dan jadwal pengingat. |
+| `finances` | Biaya, pemasukan, pelunasan, dan tunggakan yang tercatat. |
+| `guidance` | Petunjuk penggunaan aplikasi, penjelasan konsep, dan prosedur operasional. |
+| `out-of-scope` | Permintaan di luar operasional kos atau penggunaan aplikasi. |
 
-Each template has five object substitutions in its assigned split. The classifier
-uses Indonesian only. Character features cover some abbreviations and typos.
-Uncertainty calibration also uses incomplete-question validation probes. The
-runtime returns clarification for rejected questions rather than choose a private
-context. Read intent-model-card.md for coverage and class-specific limits.
+Setiap template memiliki lima variasi objek dalam split yang sama. Klasifikasi hanya melayani Bahasa Indonesia dan memakai fitur karakter untuk menangani singkatan maupun salah ketik ringan. Kalibrasi ketidakpastian ikut memanfaatkan probe pertanyaan tidak lengkap pada validasi. Pertanyaan yang ditolak dikembalikan sebagai permintaan klarifikasi alih-alih diarahkan ke konteks privat secara paksa.

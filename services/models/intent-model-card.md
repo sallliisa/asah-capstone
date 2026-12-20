@@ -1,59 +1,30 @@
-# Indonesian intent classifier
+# Kartu model klasifikasi intent Bahasa Indonesia
 
-The classifier routes one complete question to Rooms, Schedules, Finances,
-Guidance, or Out of scope. The app loads the corresponding private workflow
-after an accepted domain prediction. It asks for clarification when the
-classifier is uncertain. Split mixed requests before routing.
+Model ini mengarahkan satu pertanyaan utuh ke salah satu dari lima kelas: `rooms`, `schedules`, `finances`, `guidance`, atau `out-of-scope`. Aplikasi hanya memuat dokumen workflow privat setelah prediksi domain diterima. Bila model ragu, chatbot meminta klarifikasi. Permintaan gabungan perlu dipisah sebelum diklasifikasikan.
 
-## Training and threshold selection
+## Pelatihan dan pemilihan batas
 
-Train with `uv run kos-train-intent` from `services/models`. The trainer fits
-logistic regression with word and character TF-IDF. The model weights each
-handwritten training question three times as heavily as a template variant.
+Model dilatih dari `services/models` menggunakan `uv run kos-train-intent` dengan logistic regression serta fitur TF-IDF kata dan karakter. Setiap pertanyaan latih tulisan tangan diberi bobot tiga kali lebih besar dibanding variasi template.
 
-The original dataset contains 1,000 synthetic questions in a 700/150/150
-split. Each template group stays in one split. The natural dataset adds
-248 handwritten training questions and 74 validation questions. It covers
-colloquial room and tenant questions, product procedures, and unrelated
-questions with words that also occur in Kos workflows.
+Dataset awal berisi 1.000 pertanyaan sintetis dalam split `700/150/150` dengan kelompok template tetap berada di satu split. Dataset natural menambahkan 248 pertanyaan latih dan 74 validasi tulisan tangan yang mencakup bahasa percakapan, prosedur produk, serta pertanyaan di luar topik yang memakai kata mirip domain kos. Data validasi menentukan batas keyakinan `0,80` (margin `0`) dengan syarat nol kesalahan terima pada kedua himpunan validasi tanpa menurunkan cakupan sebelumnya. Sebanyak 114 pertanyaan tulisan tangan baru dibekukan khusus untuk pengujian.
 
-The validation sets select the confidence cutoff of 0.80 and margin cutoff
-of 0. The threshold search requires zero wrong accepted answers on both
-validation sets and maintains the previous grouped validation coverage.
-The fresh test set contains 114 handwritten prompts. The trainer uses it
-only for evaluation.
+## Hasil uji berpasangan
 
-## Paired test results
+Kedua versi diuji pada pertanyaan yang sama melalui rute lokal `POST /intent/classify`.
 
-Both models answered the same questions through the local
-`POST /intent/classify` route.
-
-| Fresh test slice | v3 correct | v4 correct |
+| Kelompok uji baru | v3 benar | v4 benar |
 | --- | ---: | ---: |
-| Rooms | 6 of 30 | 12 of 30 |
-| Guidance | 0 of 30 | 8 of 30 |
-| Schedules | 6 of 12 | 6 of 12 |
-| Finances | 4 of 12 | 6 of 12 |
-| Ambiguous, clarification required | 15 of 16 | 16 of 16 |
-| Out of scope, explicit rejection | 0 of 14 | 6 of 14 |
+| Rooms | 6 dari 30 | 12 dari 30 |
+| Guidance | 0 dari 30 | 8 dari 30 |
+| Schedules | 6 dari 12 | 6 dari 12 |
+| Finances | 4 dari 12 | 6 dari 12 |
+| Ambigu (perlu klarifikasi) | 15 dari 16 | 16 dari 16 |
+| Di luar cakupan (ditolak tegas) | 0 dari 14 | 6 dari 14 |
 
-Wrong workflow routes fell from eight to one. The remaining error also
-occurred with v3. A question about the rules for expense categories routed
-to Finances.
+Kesalahan rute workflow turun dari delapan menjadi satu (pertanyaan tentang aturan kategori pengeluaran yang masuk ke `finances`). Pada split uji berkelompok, pertanyaan yang diterima naik dari `76/150` menjadi `82/150` tanpa kesalahan terima, meski cakupan `finances` turun dari `24` menjadi `21` dari `30`. Macro F1 naik dari `0,8326` menjadi `0,9184`.
 
-On the grouped test, accepted answers increased from 76 to 82 of 150.
-Both versions had zero wrong accepted answers. Accepted Finances questions
-fell from 24 to 21 of 30 on that test. Macro F1 increased from 0.8326 to
-0.9184. The reports and frozen questions are available in
-[`intent-evaluation.json`](intent-evaluation.json),
-[`evaluations/intent-v3.json`](evaluations/intent-v3.json), and
-[`evaluations/intent-fresh-v4.jsonl`](evaluations/intent-fresh-v4.jsonl).
-Synthetic questions measure these cases only. Real-user accuracy is unmeasured.
+Laporan dan pertanyaan beku tersedia di [intent-evaluation.json](intent-evaluation.json), [evaluations/intent-v3.json](evaluations/intent-v3.json), dan [evaluations/intent-fresh-v4.jsonl](evaluations/intent-fresh-v4.jsonl).
 
 ## Runtime
 
-The private Python service checks the artifact checksum and the scikit-learn
-version before loading the artifact. The app sends the complete question to
-`POST /intent/classify`. The MCP read tool checks the owner's app permissions
-before returning workflow data. Retrieval of supporting passages has a
-separate evaluation.
+Layanan Python privat memeriksa checksum artifact serta versi scikit-learn sebelum memuat model. API meneruskan pertanyaan lengkap ke `POST /intent/classify`, sedangkan tool baca MCP memeriksa izin akses pemilik sebelum mengembalikan data workflow. Evaluasi retrieval potongan panduan dilakukan secara terpisah.

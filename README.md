@@ -184,7 +184,6 @@ Daftar berikut menghimpun dokumen, video, dan artefak pendukung yang diserahkan 
 | [Panduan pemilik](docs/capstone/panduan-pemilik.pdf) | Petunjuk bergambar dalam Bahasa Indonesia untuk pemilik dan penghuni. |
 | [Mockup low-fi](docs/capstone/mockup-lowfi.pdf) | Delapan rancangan awal layar aplikasi. |
 | [Catatan verifikasi](docs/capstone/verification.md) | Pemeriksaan bertanggal untuk aplikasi, model, dan integrasi, beserta item yang masih terbuka. |
-| [Indeks workstream](plans/capstone-workstreams.md) | Dokumen desain utama dan riwayat bukti pengerjaan. |
 | [Migrasi basis data](apps/api/drizzle) | Skema PostgreSQL dan riwayat perubahannya. |
 
 ## Memulai cepat
@@ -259,6 +258,6 @@ Repositori ini dibagi ke beberapa direktori berikut sesuai tanggung jawabnya.
 | [packages/loom](packages/loom/README.md) | Resource, tampilan, dan input frontend |
 | [packages/spool](packages/spool/README.md) | Ekspor cetak dan XLSX |
 | `packages/utilities` | Utilitas frontend bersama |
-| [plans](plans/README.md) | Desain modul dan catatan verifikasi |
+| `plans` | Desain modul dan catatan verifikasi |
 
 Untuk mulai mengembangkan fitur, baca [AGENTS.md](AGENTS.md), [glosarium Carta](CONTEXT.md), [konvensi API](.agents/skills/api-conventions/SKILL.md), [arsitektur web](docs/architecture/web-application-architecture.md), [file routing](docs/architecture/file-routing.md), dan [DESIGN.md](DESIGN.md). Saat memperbarui paket dari upstream, ikuti [prosedur sinkronisasi framework](docs/framework-sync.md#update-carta-packages-in-a-project).

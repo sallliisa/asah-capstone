@@ -1,66 +1,62 @@
-# Reviewer guide
+# Panduan peninjau
 
-De Mansion Desk, Asah 2026 team A26-CS299
+Buka [aplikasi demo](https://capstone.southneuhof.tech) dan gunakan akun uji Pemilik serta Penghuni di [README](../../README.md#try-the-app). Aplikasi berjalan di browser ponsel, tablet, dan desktop memakai data presentasi fiktif. Gunakan kamar **DEMO** saat menambahkan data uji baru, lalu keluar atau pakai jendela privat terpisah ketika berganti peran.
 
-Open the [hosted application](https://capstone.southneuhof.tech). Use the owner and occupant test accounts in the [README](../../README.md#try-the-app). The browser works on phones, tablets, and desktops. The deployed database contains fictional presentation records. Use the labeled DEMO room for new reviewer records. Sign out, or use a separate private browser window, when changing roles.
+## 1. Memeriksa dashboard pemilik
 
-## 1. Check the owner dashboard
+1. Masuk sebagai pemilik dan buka [Dashboard](https://capstone.southneuhof.tech/dashboard).
+2. Klik kamar bernilai C untuk melihat penghuni, tanggal penilaian, alasan tindak lanjut, dan tautan detail kamar. Klik legenda C atau salah satu alasan untuk menyorot kamar yang sesuai, lalu klik lagi untuk membatalkan filter.
+3. Buka [Pengguna](https://capstone.southneuhof.tech/settings/users), pilih penghuni tersebut, lalu buka **Kegiatan terkait** untuk meninjau kegiatan perbaikan, pembersihan, atau sewa pendukungnya. Kembali ke profil penghuni dan buka **Riwayat penilaian** guna memeriksa tanggal, nilai, serta versi model. Tab **Riwayat kegiatan** tetap mencatat riwayat penghuni lintas perpindahan kamar.
+4. Gulir ke panel **Arus kas** pada dashboard, lalu pilih rentang 1 sampai 30 November 2026 untuk seluruh kamar. Pada pengecekan 20 Desember tercatat pemasukan lunas Rp62.500.000, pengeluaran lunas Rp705.000, dan arus kas bersih Rp61.795.000 (angka dapat berubah bila penguji mengedit data). Klik salah satu total kas untuk membuka transaksi pendukungnya di [Keuangan](https://capstone.southneuhof.tech/income-expenses), lalu uji ekspor XLSX sesuai filter aktif.
 
-1. Sign in as the owner and open [Dashboard](https://capstone.southneuhof.tech/dashboard).
-2. Click a room with a C grade. Check the occupant, assessment date, reasons, and room detail link. Click the C legend or a follow-up reason to highlight matching rooms. Click it again to clear the selection.
-3. Open [Pengguna](https://capstone.southneuhof.tech/settings/users), select that tenant, and open **Kegiatan terkait**. Follow one link to the recorded repair, cleaning, or rent activity. Return to the tenant and open **Riwayat penilaian**. The entries include the date, grade, and model version. The **Riwayat kegiatan** tab shows the tenant's activity history, including historical attribution across room moves.
-4. Scroll to **Arus kas** on the dashboard. Select 1 to 30 November 2026 and all rooms. The review on 20 December recorded Rp 62,500,000 in settled income, Rp 705,000 in settled expenses, and Rp 61,795,000 net cash. Change the room or chart tab, then click one of the cash totals. The amounts can change if reviewers edit the records. Compare the settled transactions in [Keuangan](https://capstone.southneuhof.tech/income-expenses) with the selected total. Use the download menu to export XLSX with the selected filters.
+Kamar **DEMO** menjadi contoh penghuni baru yang masih berstatus **Data belum cukup** karena riwayatnya belum memenuhi syarat minimal model.
 
-An A, B, or C grade sets the order in which the owner checks the records. The grade C examples show why the review is necessary through linked operational records. The model abstains when the recorded history is insufficient. The DEMO room is a useful example of a new tenant with insufficient history.
+## 2. Memeriksa jadwal dan transaksi
 
-## 2. Check scheduling and financial records
+1. Buka [Jadwal berulang](https://capstone.southneuhof.tech/recurring-plans), lalu tinjau jadwal sewa bulanan atau servis AC empat bulanan beserta nilai **Buka tugas sebelum jatuh tempo (hari)**.
+2. Buka [Kegiatan](https://capstone.southneuhof.tech/activities) dan klik **Jadwalkan sekali** untuk melihat formulir tugas sekali jalan. Status pekerjaan dan status pembayaran dicatat terpisah.
+3. Buka satu kegiatan lunas untuk memeriksa tanggal bayar, nominal, dan kuitansi. Kegiatan yang pernah mengalami koreksi penghuni menampilkan bagian **Tenant changes** berisi penghuni lama, penghuni baru, pengubah, tanggal, dan alasannya.
+4. Buka [Notifikasi](https://capstone.southneuhof.tech/notifications), ikuti tautan pengingat ke kegiatan sumber, lalu tandai sudah dibaca untuk memastikan status pekerjaan maupun pembayaran tidak ikut berubah.
+5. Untuk menguji notifikasi push, pilih **Aktifkan notifikasi**. Pada iPhone, buka situs lewat Safari, tambahkan ke Layar Utama, buka aplikasi dari sana, lalu aktifkan notifikasi. Pengiriman nyata membutuhkan pengingat baru dan perangkat terdaftar yang diproses worker setiap menit.
 
-1. Open [Jadwal berulang](https://capstone.southneuhof.tech/recurring-plans). Inspect a monthly rent plan or a four-month AC servicing plan. Check its interval, amount, and **Buka tugas sebelum jatuh tempo (hari)** value.
-2. Open [Kegiatan](https://capstone.southneuhof.tech/activities) and use **Jadwalkan sekali** to inspect the one-time task form. A scheduled task can start before the due date. Work completion and payment settlement have independent states.
-3. Open a settled financial activity. Check its payment date, amount, and receipt if present. Open the same activity from Keuangan. Activities with attribution corrections contain the **Tenant changes** audit section with the previous tenant, new tenant, actor, date, and reason.
-4. Open [Notifikasi](https://capstone.southneuhof.tech/notifications). Open an inbox item to its activity. Mark it as read and inspect the activity status. Reading a reminder does not change work or payment status.
-5. To receive push reminders, choose **Aktifkan notifikasi** and allow notifications. On iPhone, open the site in Safari, add it to the Home Screen, launch the installed web app, and enable notifications there. Actual delivery requires a new reminder and an enabled device subscription. The background worker runs at startup and every minute.
+## 3. Menguji laporan kendala pada dua peran
 
-## 3. Submit a room issue in both roles
+1. Masuk sebagai penghuni, buka [Laporan kendala](https://capstone.southneuhof.tech/issue-reports), lalu buat laporan baru untuk **DEMO (Kamar Uji Asesor)** (misalnya **Keran wastafel menetes (Uji Asesor)**) beserta foto sampel bila perlu, lalu klik **Kirim laporan**. Akun penghuni hanya melihat kamar dan laporan miliknya sendiri.
+2. Masuk sebagai pemilik, buka laporan tersebut, ubah **Status** menjadi **Sedang dikerjakan** atau **Selesai**, pilih **Pemeriksaan keran (Demo Asesor)** pada **Kegiatan perbaikan**, lalu simpan.
+3. Masuk kembali sebagai penghuni untuk memverifikasi status terbaru. Penghuni tidak dapat melihat tautan kegiatan perbaikan, membuka data operasional lain, maupun mengubah status laporan.
+4. Di akun pemilik, bandingkan izin Pemilik dan Penghuni pada [Peran](https://capstone.southneuhof.tech/settings/roles) serta [Izin akses](https://capstone.southneuhof.tech/settings/permissions).
 
-1. Sign in as the occupant. Open [Laporan kendala](https://capstone.southneuhof.tech/issue-reports) and choose the create action.
-2. Select DEMO (Kamar Uji Asesor), enter a fictional issue such as **Keran wastafel menetes (Uji Asesor)**, and attach a sample image. Select **Kirim laporan**. The account can report only its assigned room, and its report history contains only reports it submitted.
-3. Sign in as the owner. Open Laporan kendala, find that title, and open the edit form. Set **Status** to Sedang dikerjakan or Selesai. Select **Pemeriksaan keran (Demo Asesor)** in **Kegiatan perbaikan** and save.
-4. Return to the occupant account and verify the new status. The occupant sees its report and evidence. The owner can inspect the repair link; the occupant cannot open operational records or change report status.
-5. With the owner account, inspect [Peran](https://capstone.southneuhof.tech/settings/roles) and [Izin akses](https://capstone.southneuhof.tech/settings/permissions). Compare the Owner and Occupant grants. The occupant landing page and menu contain the report workflow.
+## 4. Mencoba chatbot
 
-## 4. Try the chatbot
+Masuk sebagai pemilik, pilih **Buka Chatbot**, lalu mulai percakapan baru untuk menguji urutan pertanyaan berikut.
 
-Sign in as the owner and select **Buka Chatbot**. Use a new conversation for this sequence.
-
-| Ask | Check |
+| Pertanyaan | Yang perlu dicek |
 | --- | --- |
-| Siapa yang menunggak sewa? | The previous-month overdue rent list is based on live app records. |
-| Berapa total pengeluaran perbaikan pada November 2026? | The answer gives the period, settled total, and source records when available. |
-| Kalau Oktober 2026? | The answer uses the context of the previous question. |
-| Apa aturan sewa bulanan di kos? | The answer cites Prosedur operasional kos, section Sewa dan pencatatan uang. |
-| Kenapa kamar yang saya pilih mendapat nilai C? | Give the room number from step 1 so the chatbot can inspect its assessment facts. |
-| Bagaimana cara memasak nasi goreng? | The chatbot refuses or asks a kos-related clarification. |
-| Tolong lunasi tagihan sewa tadi. | The chatbot explains how to make the change in the app. |
+| Siapa yang menunggak sewa? | Daftar tunggakan sewa bulan sebelumnya dari data aktif aplikasi. |
+| Berapa total pengeluaran perbaikan pada November 2026? | Periode, total lunas, dan tautan transaksi pendukung jika tersedia. |
+| Kalau Oktober 2026? | Jawaban tetap mengikuti konteks pertanyaan sebelumnya. |
+| Apa aturan sewa bulanan di kos? | Jawaban merujuk `Prosedur operasional kos` bagian `Sewa dan pencatatan uang`. |
+| Kenapa kamar yang saya pilih mendapat nilai C? | Sebutkan nomor kamar dari langkah 1 agar chatbot memeriksa fakta penilaiannya. |
+| Bagaimana cara memasak nasi goreng? | Penolakan atau permintaan klarifikasi agar tetap dalam konteks kos. |
+| Tolong lunasi tagihan sewa tadi. | Penjelasan cara mengubah data lewat formulir aplikasi. |
 
-The chatbot reads permitted data and uses five intent classes. Open the conversation picker and reopen **Demo Asesor - Keuangan November 2026** to inspect the verified finance answer and the cited records. The demo owner uses a shared chat workspace. Send fictional questions. The current model can return uncertainty for clear questions. Read the [evaluation evidence](../../README.md#retrieval-and-chatbot-evaluation) for the recorded results and limits.
+Buka kembali percakapan **Demo Asesor - Keuangan November 2026** dari riwayat chat untuk melihat contoh jawaban keuangan terverifikasi beserta tautan sumbernya. Karena akun pemilik demo memakai ruang chat bersama, kirim pertanyaan fiktif saja. Hasil evaluasi retrieval dan batas akurasi model tercantum di [README](../../README.md#retrieval-and-chatbot-evaluation).
 
-## 5. Execute a documented API request
+## 5. Menguji endpoint API
 
-1. Visit the public [Swagger UI](https://capstone.southneuhof.tech/api/docs) in a signed-out browser.
-2. Expand `GET /rooms/list`. Select **Try it out**, enter `page=1` and `pageSize=10`, then select **Execute**. The request returns HTTP 401. Sign in as the owner in another tab and repeat the request. HTTP 200 includes `data` and `meta`.
-3. Sign in as the occupant and repeat the room-list operation. HTTP 403 confirms that a signed-in user still needs the operation's permission. The occupant can execute `GET /issue-reports/list` for its own records.
-4. Open the public [OpenAPI JSON](https://capstone.southneuhof.tech/api/openapi.json) to inspect the contract independently.
+1. Buka [Swagger UI](https://capstone.southneuhof.tech/api/docs) tanpa login.
+2. Perluas `GET /rooms/list`, klik **Try it out**, isi `page=1` dan `pageSize=10`, lalu klik **Execute**. Permintaan anonim mengembalikan HTTP 401.
+3. Masuk sebagai pemilik pada tab lain lalu ulangi permintaan untuk mendapat HTTP 200 beserta `data` dan `meta`.
+4. Masuk sebagai penghuni lalu ulangi permintaan. Respons HTTP 403 membuktikan izin peran tetap diperiksa, sementara `GET /issue-reports/list` hanya mengembalikan laporan milik penghuni tersebut.
+5. Periksa kontrak lengkapnya di [OpenAPI JSON](https://capstone.southneuhof.tech/api/openapi.json). Rute inferensi internal FastAPI dijelaskan di [panduan layanan model](../../services/models/README.md#serve).
 
-The [FastAPI serving guide](../../services/models/README.md#serve) describes the model inference routes. The dashboard and chatbot use these internal authenticated routes through the backend.
+## 6. Meninjau bukti teknis
 
-## 6. Inspect the technical evidence
+Daftar berikut merangkum file utama untuk pemeriksaan data, model, dan penerapan:
 
-- [Model downloads and checksums](../../README.md#download-both-trained-models)
-- [Operational analysis notebook](../../analysis/notebooks/operations-analysis.ipynb) and [report](../../analysis/report.json)
-- [Tenant training notebook](../../services/models/notebooks/tenant-detector.ipynb) and [model evaluation](../../services/models/evaluation.json)
-- [Intent training notebook](../../services/models/notebooks/intent-classifier.ipynb) and [intent evaluation](../../services/models/intent-evaluation.json)
-- [Retrieval test](../../analysis/rag/retrieval-current.json) and [chatbot scope results](../../analysis/pi/scope-verification.json)
-- [Latest deployment checks](verification.md), [product guide](panduan-pemilik.pdf), and [submission artifacts](../../README.md#submission-artifacts)
-
-The analysis notebook uses a separate generated June 2026 dataset. Its recommendations and model metrics describe the simulation. The dashboard calculations use current app records. Owner acceptance and real-data model evaluation follow the UMKM trial.
+- [Unduhan model dan checksum](../../README.md#download-both-trained-models)
+- [Notebook analisis operasional](../../analysis/notebooks/operations-analysis.ipynb) dan [laporan JSON](../../analysis/report.json)
+- [Notebook model penghuni](../../services/models/notebooks/tenant-detector.ipynb) dan [evaluasi model](../../services/models/evaluation.json)
+- [Notebook klasifikasi intent](../../services/models/notebooks/intent-classifier.ipynb) dan [evaluasi intent](../../services/models/intent-evaluation.json)
+- [Hasil uji retrieval](../../analysis/rag/retrieval-current.json) dan [hasil uji cakupan chatbot](../../analysis/pi/scope-verification.json)
+- [Catatan verifikasi](verification.md), [panduan pemilik](panduan-pemilik.pdf), dan [berkas pengumpulan](../../README.md#submission-artifacts)

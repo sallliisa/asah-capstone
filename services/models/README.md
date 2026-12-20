@@ -1,9 +1,8 @@
-# Kos model service
+# Layanan model kos
 
-This service serves the tenant review priority model and the Indonesian intent classifier for the Kos De Mansion owner. Before this app, the owner checked tenant payment and repair history manually from paper records without automated prioritization or question routing.
+Layanan FastAPI ini menyajikan model prioritas pengecekan penghuni dan klasifikasi intent Bahasa Indonesia untuk backend De Mansion Desk. Sebelum aplikasi dibuat, pemilik memeriksa riwayat pembayaran dan perbaikan penghuni secara manual dari catatan buku tanpa prioritas otomatis maupun pengelompokan pertanyaan.
 
-Use Python 3.11 and uv. The lock file pins the environment. Training stays
-outside app startup and uses one CPU thread.
+Gunakan Python 3.11 dan `uv` agar dependensi tetap sesuai lock file. Pelatihan dijalankan di luar waktu start aplikasi pada satu thread CPU.
 
 ```sh
 uv sync --frozen
@@ -12,36 +11,21 @@ uv run kos-generate
 uv run kos-train
 ```
 
-Run these commands from services/models. The committed `tenant-data.tar.gz`
-contains the generated tenant dataset. To extract it, run:
+Jalankan perintah di atas dari direktori `services/models`. Dataset hasil generator tersedia di `tenant-data.tar.gz` dan dapat diekstrak dengan perintah berikut.
 
 ```sh
 mkdir -p data
 tar -xzf tenant-data.tar.gz -C data
 ```
 
-The trained model artifacts and SHA-256 checksums are hosted on [Google Drive](https://drive.google.com/drive/folders/1IgDBstorQ6hlxoqpbwCmxwocTbK7lida?usp=sharing)
-(`tenant-detector.joblib`, `tenant-detector.sha256`, `intent-classifier.joblib`,
-and `intent-classifier.sha256`). Download them into `services/models/artifacts/`
-to load the reviewed models locally without retraining. The generator, lock file,
-manifest in evaluation.json, and seed reproduce the dataset. No tenant records
-from the app are used.
+Kedua file model dan checksum SHA-256 (`tenant-detector.joblib`, `tenant-detector.sha256`, `intent-classifier.joblib`, `intent-classifier.sha256`) tersedia di [Google Drive](https://drive.google.com/drive/folders/1IgDBstorQ6hlxoqpbwCmxwocTbK7lida?usp=sharing). Unduh keempat file tersebut ke `services/models/artifacts/` untuk menjalankan layanan secara lokal tanpa melatih ulang. Rincian kolom, fitur, label, dan split dijelaskan di [kamus data](data-dictionary.md).
 
-Read [the data dictionary](data-dictionary.md) for fields and partitions.
+Kalkulator fitur bersama dipakai baik saat pelatihan maupun inferensi HTTP sehingga notebook tidak menduplikasi rumus fitur lain. Label A, B, dan C dihasilkan dari aturan prioritas sintetis tanpa memakai ID penghuni atau nama kamar sebagai fitur.
 
-The raw histories contain fictional tenants, room links, coverage, event dates,
-work state, payment state, and label review evidence. Plans contain the expected
-monthly rent occurrences. Snapshots contain compact inputs, eligibility reasons,
-features, and separate priority labels. Related room groups remain in one split.
-IDs and room names are not features. These labels express synthetic owner review
-priorities. They are not evidence of tenant fault or real-world accuracy.
+<a id="serve"></a>
+## Menjalankan layanan
 
-A shared feature calculator serves training and HTTP inference. The notebook
-loads its saved experiment report. It does not contain another feature formula.
-
-## Serve
-
-Run `uv sync --frozen` from `services/models` and download both artifacts and their checksums. Use a private token specific to the local model service. On Linux, these commands load both reviewed artifacts:
+Pastikan keempat file artifact dan checksum sudah berada di `services/models/artifacts/`. Di Linux, jalankan layanan dengan token privat khusus layanan model.
 
 ```sh
 export MODEL_SERVICE_TOKEN="$(openssl rand -hex 32)"
@@ -52,7 +36,7 @@ export INTENT_MODEL_SHA256="$(cat artifacts/intent-classifier.sha256)"
 uv run uvicorn kos_models.server:app --host 127.0.0.1 --port 5195 --workers 1
 ```
 
-Use the same token in `apps/api/.env` and set `MODEL_SERVICE_URL=http://127.0.0.1:5195`. The following calls use the token in the serving shell or another shell where it is set.
+Pasang token yang sama pada `apps/api/.env` bersama `MODEL_SERVICE_URL=http://127.0.0.1:5195`. Uji endpoint menggunakan perintah berikut.
 
 ```sh
 curl --fail --silent --show-error http://127.0.0.1:5195/health \
@@ -63,33 +47,12 @@ curl --fail --silent --show-error http://127.0.0.1:5195/intent/classify \
   --data '{"question":"Berapa total pengeluaran perbaikan bulan ini?"}'
 ```
 
-GET /health and POST /tenant-detector/score require the bearer token. The score
-route accepts featureVersion tenant-v1 and at most 25 tenant inputs. It returns
-eligibility, source facts, feature values, model version, expected grade index, and grade.
-Unknown coverage returns no score. The service has no database credentials.
-The deployed API connects to the FastAPI process over the local loopback
-interface with its service token. The former public model host is retired.
-Use the hosted dashboard and chatbot to exercise the model integration.
+Seluruh rute (`GET /health`, `POST /tenant-detector/score`, dan `POST /intent/classify`) mewajibkan bearer token. `POST /tenant-detector/score` menerima `featureVersion: tenant-v1` dengan maksimal 25 data penghuni, lalu mengembalikan kelayakan data, fakta pendukung, nilai fitur, versi model, indeks skor, dan nilai A/B/C (atau tanpa skor bila cakupan data belum diketahui). Layanan ini tidak menyimpan kredensial basis data maupun dokumen panduan. Di server demo, API memanggilnya lewat loopback lokal.
 
-## Evaluation
+## Evaluasi
 
-Read [the evaluation](evaluation.json) and [the model card](model-card.md).
-`kos-train` checks the generated snapshot hash, fits the approved boosted-tree
-model, and writes the artifact and checksum. The reviewed grade cutoffs come
-from validation and the known cases. The paired comparison uses two fresh
-synthetic test sets. Retain the earlier report after each revision.
+Jalankan `uv run kos-train` untuk memverifikasi hash snapshot, melatih model Histogram gradient-boosted trees, lalu menulis file model dan checksum-nya. Rincian metrik, perbandingan kohort uji, dan batas model tersedia di [evaluation.json](evaluation.json) serta [kartu model](model-card.md).
 
-## Intent classifier
+## Klasifikasi intent
 
-Run `uv run kos-train-intent` to build the Indonesian router and its report. Read
-intent-model-card.md and intent-evaluation.json for all-class metrics, accepted
-coverage, error examples, and limits. The original intent dataset contains 1,000
-synthetic examples split by whole template groups. The natural dataset adds
-handwritten training and validation questions. The frozen test has 114
-handwritten questions.
-
-The serving commands above load the intent classifier. POST
-/intent/classify accepts one question and requires the same bearer token.
-It returns a routed intent, out-of-scope result, or uncertainty. The app owns
-private document selection and permission checks. The service has no source
-store or app database credential. Deployment templates are in ../../deploy.
+Jalankan `uv run kos-train-intent` untuk membangun router intent Bahasa Indonesia beserta laporannya. Endpoint `POST /intent/classify` menerima satu pertanyaan dan mengembalikan intent terpilih, `out-of-scope`, atau status ragu. Pemilihan dokumen privat dan pemeriksaan izin tetap dikendalikan oleh API aplikasi. Rincian metrik, contoh kesalahan, dan batasan tersedia di [intent-model-card.md](intent-model-card.md) serta [intent-evaluation.json](intent-evaluation.json).
