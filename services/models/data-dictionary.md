@@ -1,6 +1,6 @@
 # Kamus data sintetis
 
-Seluruh ID dan riwayat pada dataset model bersifat fiktif dan dihasilkan oleh `kos-generate` selama 18 bulan. Skemanya mengikuti kontrak `Activity`, jadwal sewa berulang, pengguna, kamar, dan cakupan data di aplikasi, tetapi bukan ekspor dari data hunian aktif.
+Seluruh ID dan riwayat pada dataset model bersifat fiktif dan dihasilkan oleh `kos-generate` selama 18 bulan. Skemanya mengikuti kontrak `Activity`, jadwal sewa berulang, pengguna, kamar, dan cakupan data di aplikasi, tetapi bukan ekspor dari data hunian aktif. Kontrak API aplikasi tersedia di [OpenAPI 3.1 JSON](https://capstone.southneuhof.tech/api/openapi.json), sedangkan kontrak endpoint inferensi model tercatat di [services/models/README.md](README.md#serve).
 
 ## File dan partisi
 

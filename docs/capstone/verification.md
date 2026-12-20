@@ -38,6 +38,7 @@ Pengujian sebelumnya memakai data sampel, basis data PostgreSQL lokal, dan penyi
 | Filter penghuni | Pemanggil dengan izin baca Kegiatan dapat memfilter kegiatan dan total keuangan lunas berdasarkan penghuni tanpa membuka direktori pengguna. |
 | Alur laporan kendala | Penghuni hanya dapat melapor untuk kamar miliknya dan membaca laporannya sendiri. Pemilik dapat memperbarui status dan menautkan kegiatan perbaikan yang sesuai kamar (perbaikan kamar lain ditolak API). |
 | Dashboard dan kuitansi | Dashboard tampil responsif pada layar desktop, tablet, dan ponsel. Kuitansi yang diunggah pada kegiatan lunas tetap terpasang dan dapat diunduh ulang utuh. |
+| Validasi pembayaran | Tes otomatis API (`activities.routes.spec.ts`) memastikan permintaan `POST /activities/create` dengan data pembayaran tidak valid atau tidak lengkap (seperti pengeluaran bernominal `0` atau `null`, `none` dengan nominal, atau kategori yang tidak ada) ditolak HTTP 400 tanpa menyimpan data. |
 | Referensi API | Akses anonim ditolak, sedangkan pemilik yang masuk berhasil menjalankan daftar kamar lewat Swagger UI. |
 
 ## Uji coba pemilik (belum selesai)
