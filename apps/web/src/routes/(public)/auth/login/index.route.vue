@@ -5,17 +5,21 @@ import { clearIdentity, refreshIdentity } from '@/framework/identity'
 import Logo from '@/assets/corporate/common/Logo.vue'
 import { resolvePostLoginRoute } from '@/router/navigation'
 import { consumePostLoginRedirect } from '@/utils/post-login-redirect'
-import { Button, Card } from '@southneuhof/loom-m3-vue'
-import { Toast, Loader, TextInput, PasswordInput } from '@southneuhof/loom'
+import { Button, Card, Divider } from '@southneuhof/loom-m3-vue'
+import { Icon, Toast, Loader, TextInput, PasswordInput, type RemixIconName } from '@southneuhof/loom'
 import { api, ApiError } from '@/framework/api'
 
 const loginMessage = ref<{ message: string; type: 'error' | 'warning' | 'info' | 'success' | undefined }>({ message: '', type: undefined })
 const router = useRouter()
 const loading = ref(false)
 const formData = ref({ email: '', password: '' })
-const demoAccounts = [
-  { label: 'Pemilik', email: 'owner@capstone.example', password: 'MAxPRiqU63dWPbm2VCwTI9V8' },
-  { label: 'Penghuni', email: 'demo.tenant@capstone.example', password: 'Demo-vh9tPe3M-9a' },
+const demoAccounts: { label: string; email: string; password: string; icon: RemixIconName }[] = [
+  { label: 'Pemilik', email: 'owner@capstone.example', password: 'MAxPRiqU63dWPbm2VCwTI9V8', icon: 'shield-user' },
+  { label: 'Penghuni', email: 'demo.tenant@capstone.example', password: 'Demo-vh9tPe3M-9a', icon: 'user' },
+]
+const helperLinks: { label: string; href: string; icon: RemixIconName }[] = [
+  { label: 'Panduan penggunaan (PDF)', href: '/panduan-pemilik.pdf', icon: 'file-pdf-2' },
+  { label: 'Swagger UI', href: '/api/docs', icon: 'code-box' },
 ]
 
 const INVALID_CREDENTIALS_MESSAGE = 'Email atau password tidak valid'
@@ -95,13 +99,28 @@ async function login(credentials = formData.value) {
       </div>
     </Card>
     <Card variant="outlined" class="bg-surface-container flex flex-col gap-4 p-6">
-      <h2 class="text-lg font-semibold">Masuk dengan akun demo</h2>
-      <div class="grid grid-cols-2 gap-2">
-        <Button v-for="account in demoAccounts" :key="account.label" variant="outlined" type="button" :disabled="loading" @click="login(account)">
+      <h2 class="text-base font-semibold text-on-surface">Masuk dengan akun demo</h2>
+      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <Button v-for="account in demoAccounts" :key="account.label" variant="tonal" type="button" class="w-full" :disabled="loading" @click="login(account)">
+          <template #leading><Icon :name="account.icon" size="lg" /></template>
           {{ account.label }}
         </Button>
       </div>
-      <a href="/api/docs" target="_blank" rel="noopener noreferrer" class="text-primary self-start text-sm font-medium underline">Swagger UI</a>
+      <Divider />
+      <nav aria-label="Dokumen dan API" class="-mx-2 flex flex-col gap-1">
+        <a
+          v-for="link in helperLinks"
+          :key="link.href"
+          :href="link.href"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 rounded-xl px-2 py-2.5 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Icon :name="link.icon" size="lg" class="shrink-0 text-on-surface-variant" />
+          <span class="flex-1">{{ link.label }}</span>
+          <Icon name="arrow-right-up" size="base" class="shrink-0 text-on-surface-variant" />
+        </a>
+      </nav>
     </Card>
   </div>
 </template>

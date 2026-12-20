@@ -17,9 +17,10 @@ vi.mock('vue-router', () => ({
 }))
 
 vi.mock('@/assets/corporate/common/Logo.vue', () => ({ default: { name: 'Logo' } }))
-vi.mock('@southneuhof/loom-m3-vue', () => ({ Card: { name: 'Card' }, Button: { name: 'Button' } }))
+vi.mock('@southneuhof/loom-m3-vue', () => ({ Card: { name: 'Card' }, Button: { name: 'Button' }, Divider: { name: 'Divider' } }))
 vi.mock('@southneuhof/loom', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@southneuhof/loom')>()),
+  Icon: { name: 'Icon' },
   Toast: { name: 'Toast' },
   Loader: { name: 'Loader' },
   TextInput: { name: 'TextInput' },
@@ -50,7 +51,7 @@ const inputStub = (name: string) =>
 const buttonStub = defineComponent({
   name: 'Button',
   props: { disabled: { type: Boolean, default: false } },
-  template: '<button :disabled="disabled"><slot /></button>',
+  template: '<button :disabled="disabled"><slot name="leading" /><slot /></button>',
 })
 
 import Login from './index.route.vue'
@@ -61,6 +62,8 @@ function mountLogin() {
       stubs: {
         Logo: visualStub('Logo'),
         Card: visualStub('Card'),
+        Divider: visualStub('Divider'),
+        Icon: visualStub('Icon'),
         Toast: visualStub('Toast'),
         Button: buttonStub,
         Loader: visualStub('Loader'),
