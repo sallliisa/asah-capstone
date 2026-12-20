@@ -45,13 +45,14 @@ Sign in as the owner and select **Buka Chatbot**. The chatbot reads app data and
 | Bagaimana cara memasak nasi goreng? | A refusal or clarification that keeps the conversation within kos operations. |
 | Tolong lunasi pembayaran tersebut. | The chatbot explains how the owner can settle it using the app form. |
 
-Reopen a saved conversation from the chat history. The app opens the Kos De Mansion workspace before displaying Wisp. The demo owner shares its native chat history with other uses of the same test account. Use fictional queries. The chatbot has two read-only app tools. It cannot change records.
+Reopen **Demo Asesor - Keuangan November 2026** from the chat history to inspect the verified finance question and source links. The app opens the Kos De Mansion workspace before displaying Wisp. The demo owner shares its native chat history with other uses of the same test account. Use fictional queries. The chatbot has two read-only app tools. It cannot change records.
 
 ### Interactive API documentation
 
 - [Swagger UI](https://capstone.southneuhof.tech/api/docs). Sign in to the web app first, then open this link in the same browser. Expand `GET /rooms/list`, select **Try it out**, enter `page=1` and `pageSize=10`, then select **Execute**. The owner receives a paginated list. The occupant receives HTTP 403 because its role lacks room-list permission.
 - [OpenAPI 3.1 JSON](https://capstone.southneuhof.tech/api/openapi.json). This describes the request, response, and error contracts. It is available without login.
 - [API health](https://capstone.southneuhof.tech/api/health). A healthy API returns `{"ok":true}`.
+- CloudflareOS connects to `POST https://capstone.southneuhof.tech/api/pi-tools` through MCP. The test endpoint exposes `getQuestionContext` and `readAppData`. Both are read-only and use the configured owner's read grants. The endpoint is public for the fictional-data demo.
 
 See the [API reference instructions](apps/api/README.md#explore-the-api) for the local URLs and the session cookie behavior. The FastAPI model service runs on the same server as the application backend. Its health and inference routes require a service token. The assessor can exercise the models through the dashboard and chatbot. See [model serving](services/models/README.md#serve) for local inference instructions.
 

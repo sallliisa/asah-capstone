@@ -43,7 +43,7 @@ Sign in as the owner and select **Buka Chatbot**. Use a new conversation for thi
 | Bagaimana cara memasak nasi goreng? | The chatbot refuses or asks a kos-related clarification. |
 | Tolong lunasi tagihan sewa tadi. | The chatbot explains how to make the change in the app. |
 
-The chatbot reads permitted data and uses five intent classes. Reopen the conversation using chat history. The demo owner uses a shared chat workspace. Send fictional questions. The current model can return uncertainty for clear questions. Read the [evaluation evidence](../../README.md#retrieval-and-chatbot-evaluation) for the recorded results and limits.
+The chatbot reads permitted data and uses five intent classes. Open the conversation picker and reopen **Demo Asesor - Keuangan November 2026** to inspect the verified finance answer and the cited records. The demo owner uses a shared chat workspace. Send fictional questions. The current model can return uncertainty for clear questions. Read the [evaluation evidence](../../README.md#retrieval-and-chatbot-evaluation) for the recorded results and limits.
 
 ## 5. Execute a documented API request
 
