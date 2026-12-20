@@ -38,7 +38,7 @@ Sign in as the owner and select **Buka Chatbot**. Use a new conversation for thi
 | Siapa yang menunggak sewa? | The previous-month overdue rent list is based on live app records. |
 | Berapa total pengeluaran perbaikan pada November 2026? | The answer gives the period, settled total, and source records when available. |
 | Kalau Oktober 2026? | The answer uses the context of the previous question. |
-| Bagaimana prosedur saat penghuni keluar kamar? | The answer cites a guide title and section when retrieval finds supporting guidance. |
+| Apa aturan sewa bulanan di kos? | The answer cites Prosedur operasional kos, section Sewa dan pencatatan uang. |
 | Kenapa kamar yang saya pilih mendapat nilai C? | Give the room number from step 1 so the chatbot can inspect its assessment facts. |
 | Bagaimana cara memasak nasi goreng? | The chatbot refuses or asks a kos-related clarification. |
 | Tolong lunasi tagihan sewa tadi. | The chatbot explains how to make the change in the app. |

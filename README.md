@@ -40,7 +40,7 @@ Sign in as the owner and select **Buka Chatbot**. The chatbot reads app data and
 | Siapa yang menunggak sewa? | Live unpaid rent from previous months and links to supporting records. |
 | Berapa total pengeluaran perbaikan pada November 2026? | A settled cash total, its period, and supporting records. |
 | Kalau Oktober 2026? | The follow-up retains the context of the previous question. |
-| Bagaimana prosedur saat penghuni keluar kamar? | An answer from the knowledge corpus, with the document title and section. |
+| Apa aturan sewa bulanan di kos? | An answer from Prosedur operasional kos, section Sewa dan pencatatan uang. |
 | Kenapa penghuni kamar 202 mendapat nilai C? | An explanation of the stored facts if that room has an assessment. Choose a room with a current B or C grade if needed. |
 | Bagaimana cara memasak nasi goreng? | A refusal or clarification that keeps the conversation within kos operations. |
 | Tolong lunasi pembayaran tersebut. | The chatbot explains how the owner can settle it using the app form. |
@@ -108,7 +108,7 @@ The chatbot uses an Indonesian prompt and the intent classifier to select a work
 | Recall | 0.7917 (19 of 24 answerable cases) |
 | Accepted unsupported cases | 0 |
 
-On 20 December, the live finance question returned the correct November repair total and source records. The live guidance check returned retrieval status `unavailable`. Cloudflare rejected the configured Workers AI and Vectorize token with HTTP 401. The retrieval metrics above record the earlier evaluated corpus.
+On 20 December, the live finance question returned the correct November repair total and source records. After renewal of the Cloudflare token, Workers AI and Vectorize requests succeeded. The live chatbot answered the monthly rent question and cited Prosedur operasional kos, section Sewa dan pencatatan uang. Two other guidance questions returned `no-match`. The retrieval metrics above record the earlier evaluated corpus.
 
 The archived test on 17 November 2026 checked ten unrelated questions and found two unrelated answers. After correction of the base skill, both failed questions and ten fresh unrelated questions received a refusal or clarification. All 12 called the classifier. The rent-policy control answered with a source. Three unrelated questions routed to Guidance, but the assistant still refused them. The [scope evaluation](analysis/pi/scope-verification.json) lists every question, response, and routing outcome. See the [retrieval report](analysis/rag/retrieval-current.json), [knowledge guide](apps/api/knowledge/README.md), and [assistant instructions](apps/api/knowledge/agent-skills/kos-assistant/SKILL.md).
 
