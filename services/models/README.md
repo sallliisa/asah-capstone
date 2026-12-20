@@ -20,8 +20,7 @@ mkdir -p data
 tar -xzf tenant-data.tar.gz -C data
 ```
 
-The trained model artifacts and SHA-256 checksums are stored in `artifacts/` and
-hosted on [Google Drive](https://drive.google.com/drive/folders/1IgDBstorQ6hlxoqpbwCmxwocTbK7lida?usp=sharing)
+The trained model artifacts and SHA-256 checksums are hosted on [Google Drive](https://drive.google.com/drive/folders/1IgDBstorQ6hlxoqpbwCmxwocTbK7lida?usp=sharing)
 (`tenant-detector.joblib`, `tenant-detector.sha256`, `intent-classifier.joblib`,
 and `intent-classifier.sha256`). Download them into `services/models/artifacts/`
 to load the reviewed models locally without retraining. The generator, lock file,
@@ -42,22 +41,35 @@ loads its saved experiment report. It does not contain another feature formula.
 
 ## Serve
 
-Set MODEL_SERVICE_TOKEN to a private random value of at least 32 characters.
-Set TENANT_MODEL_SHA256 to the reviewed artifact digest from
-artifacts/tenant-detector.sha256. Set TENANT_MODEL_PATH if the artifact is outside
-the default directory. Load only an artifact from our own reviewed training run.
-Keep the token out of the browser and use HTTPS between hosts.
+Run `uv sync --frozen` from `services/models` and download both artifacts and their checksums. Use a private token specific to the local model service. On Linux, these commands load both reviewed artifacts:
 
 ```sh
+export MODEL_SERVICE_TOKEN="$(openssl rand -hex 32)"
+export TENANT_MODEL_PATH=artifacts/tenant-detector.joblib
+export TENANT_MODEL_SHA256="$(cat artifacts/tenant-detector.sha256)"
+export INTENT_MODEL_PATH=artifacts/intent-classifier.joblib
+export INTENT_MODEL_SHA256="$(cat artifacts/intent-classifier.sha256)"
 uv run uvicorn kos_models.server:app --host 127.0.0.1 --port 5195 --workers 1
+```
+
+Use the same token in `apps/api/.env` and set `MODEL_SERVICE_URL=http://127.0.0.1:5195`. The following calls use the token in the serving shell or another shell where it is set.
+
+```sh
+curl --fail --silent --show-error http://127.0.0.1:5195/health \
+  -H "Authorization: Bearer $MODEL_SERVICE_TOKEN"
+curl --fail --silent --show-error http://127.0.0.1:5195/intent/classify \
+  -H "Authorization: Bearer $MODEL_SERVICE_TOKEN" \
+  -H "Content-Type: application/json" \
+  --data '{"question":"Berapa total pengeluaran perbaikan bulan ini?"}'
 ```
 
 GET /health and POST /tenant-detector/score require the bearer token. The score
 route accepts featureVersion tenant-v1 and at most 25 tenant inputs. It returns
-eligibility, source facts, feature values, model version, abnormality, and grade.
+eligibility, source facts, feature values, model version, expected grade index, and grade.
 Unknown coverage returns no score. The service has no database credentials.
-Limit request size in the deployment reverse proxy. The service runs behind HTTPS
-at `https://models.southneuhof.tech`.
+The deployed API connects to the FastAPI process over the local loopback
+interface with its service token. The former public model host is retired.
+Use the hosted dashboard and chatbot to exercise the model integration.
 
 ## Evaluation
 
@@ -69,15 +81,14 @@ synthetic test sets. Retain the earlier report after each revision.
 
 ## Intent classifier
 
-Run uv run kos-train-intent to build the Indonesian router and its report. Read
+Run `uv run kos-train-intent` to build the Indonesian router and its report. Read
 intent-model-card.md and intent-evaluation.json for all-class metrics, accepted
 coverage, error examples, and limits. The original intent dataset contains 1,000
 synthetic examples split by whole template groups. The natural dataset adds
 handwritten training and validation questions. The frozen test has 114
 handwritten questions.
 
-To serve it, add INTENT_MODEL_PATH and INTENT_MODEL_SHA256 to the service
-environment. The hash file is artifacts/intent-classifier.sha256. POST
+The serving commands above load the intent classifier. POST
 /intent/classify accepts one question and requires the same bearer token.
 It returns a routed intent, out-of-scope result, or uncertainty. The app owns
 private document selection and permission checks. The service has no source

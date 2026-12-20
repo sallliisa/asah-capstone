@@ -17,6 +17,7 @@ export async function resetDatabase() {
           execute format('drop type if exists public.%I cascade', enum_name);
         end loop;
       end $$;
+      drop function if exists public.queue_tenant_detector_source();
       drop schema if exists drizzle cascade;
     `))
   } finally {

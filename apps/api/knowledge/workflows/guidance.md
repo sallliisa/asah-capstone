@@ -5,9 +5,12 @@ aplikasi, penjelasan konsep, dan prosedur operasional. Kutip judul dokumen,
 bagian, dan versi yang mendukung jawaban. Dokumen panduan bukan sumber saldo,
 status penghuni, pembayaran, jadwal aktif, atau nilai tenant saat ini.
 
-Jika passages kosong, jelaskan bahwa panduan belum memuat jawabannya. Jika
-retrieval gagal, jelaskan kegagalan tersebut. Jangan mengganti panduan yang
-tidak tersedia dengan fakta usaha yang dikarang. Pertanyaan yang memerlukan
+Jika status retrieval `no-match`, jelaskan bahwa pencarian tidak menemukan
+bagian panduan yang mendukung jawaban. Jika status retrieval `unavailable`,
+`not-indexed`, `uncalibrated`, atau `incompatible-index`, jelaskan bahwa layanan
+pencarian panduan belum tersedia. Passages kosong saat layanan gagal tidak
+menunjukkan bahwa isi panduan kurang lengkap. Gunakan catatan aplikasi bila
+permintaan dapat dijawab dengan data tersebut. Pertanyaan yang memerlukan
 data aktif harus dirutekan lagi sebagai pertanyaan lengkap dan dijawab dengan
 readAppData sesuai hasil routing.
 

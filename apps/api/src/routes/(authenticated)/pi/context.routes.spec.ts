@@ -1,5 +1,5 @@
 import { afterAll, expect, it, vi } from 'vitest'
-import { eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod/v4'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
@@ -18,6 +18,7 @@ import { knowledgeChunks, knowledgeDocuments, knowledgeIndexVersions } from '../
 import { queryVectors } from '../../../knowledge/cloudflare'
 import { rerankerModel, retrievalPolicy } from '../../../knowledge/rank'
 import { piRoutingEvents } from './pi.table'
+import { permissions } from '../permissions/permissions.table'
 import { roleAssignments, rolePermissions, roles } from '../roles/roles.table'
 
 vi.mock('../../../model-service', () => ({ modelRequest: vi.fn().mockResolvedValue({ status: 'routed', intent: 'finances', confidence: 0.9, margin: 0.8, modelVersion: 'external-intent-test' }) }))
@@ -122,9 +123,22 @@ it('routes through a model-selected private context and applies the configured o
     }
     expect(await agenda('today')).toMatchObject({ date: record.paymentDate, total: 1, data: [{ id: tasks[0].id }] })
     expect(await agenda('overdue')).toMatchObject({ total: 1, data: [{ id: tasks[1].id }] })
-    await getDb().delete(rolePermissions).where(eq(rolePermissions.roleId, owner.roleId))
-    const denied = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'agenda' } } }))
-    expect(denied.isError).toBe(true)
+    const [permission] = await getDb().select({ id: permissions.id }).from(permissions).where(eq(permissions.permissionCode, 'view-activities'))
+    const assignedRoles = await getDb().select({ id: roleAssignments.roleId }).from(roleAssignments).where(and(eq(roleAssignments.userId, owner.userId), eq(roleAssignments.active, true)))
+    const revoked = await getDb().update(rolePermissions).set({ active: false }).where(and(
+      inArray(rolePermissions.roleId, assignedRoles.map(({ id }) => id)),
+      eq(rolePermissions.permissionId, permission.id),
+      eq(rolePermissions.active, true),
+    )).returning({ roleId: rolePermissions.roleId })
+    try {
+      const denied = textResult.parse(await client.callTool({ name: 'readAppData', arguments: { request: { operation: 'agenda' } } }))
+      expect(denied.isError).toBe(true)
+    } finally {
+      await getDb().update(rolePermissions).set({ active: true }).where(and(
+        inArray(rolePermissions.roleId, revoked.map(({ roleId }) => roleId)),
+        eq(rolePermissions.permissionId, permission.id),
+      ))
+    }
   } finally {
     await getDb().delete(roleAssignments).where(eq(roleAssignments.userId, owner.userId))
     invalidateIdentityCache()

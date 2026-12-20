@@ -200,3 +200,13 @@ removed. Both focused API context tests passed.
 Evidence is in `.local/verification/hosted-rag-pi-wisp-20261124/`. The live
 connector still uses intent v3. Physical iPhone and deployed-origin checks
 for the new build remain open.
+
+## Hosted workspace selection, 20 December 2026
+
+The linked account has multiple workspaces. The initial hosted check sent a finance question to the first workspace in the account list and received a connection request. The configured Kos De Mansion workspace already had the correct current MCP resource. WispHost now selects the unique Kos De Mansion workspace before opening the chat. No native connection or tool permissions were changed. The unwanted test conversation was removed.
+
+A new browser conversation in the hosted app returned Rp 705,000 in repair expenses for 1 to 30 November 2026 and three linked Activity records. The dashboard returned the same expense total. The new chat appeared in the Kos De Mansion workspace, and a fresh browser session reopened the conversation and confirmed the saved answer. The app's test owner can access the hosted chat. Physical iPhone acceptance remains open.
+
+The guidance follow-up reached `getQuestionContext`, but retrieval returned unavailable. Direct requests to Workers AI and Vectorize returned HTTP 401. The guidance workflow now distinguishes a provider failure from a search with no supporting passages. A replacement token is required before another live retrieval check.
+
+The focused web lint and type check, web surface architecture check, and 157 web unit tests passed. The first all-module check encountered an MCP permission-test failure. The test now revokes effective read grants across all assigned roles and restores the fixtures. The isolated database reset removes the migration-owned trigger function. The database refresh and three focused MCP context tests passed. The final sequential module gate passed all steps, with 107 API tests and 157 web tests. Web lint reported eight existing native-control advisories.

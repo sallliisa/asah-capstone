@@ -9,12 +9,27 @@ import { watch } from 'vue'
 const props = defineProps<{ connection: paths['/pi/session']['post']['responses'][200]['content']['application/json']['data'] }>()
 const chat = useWispChat({ url: props.connection.url })
 const message = ref('')
+const connected = ref(false)
 let disposed = false
 async function connect() {
   try {
     await chat.client.auth.setSession(props.connection.session)
+    const workspaces = await chat.client.workspaces.list()
+    if (disposed) return
+    const matches = workspaces.filter((workspace) => workspace.title === 'Kos De Mansion')
+    if (matches.length !== 1) {
+      message.value = 'Ruang kerja Kos De Mansion tidak tersedia.'
+      return
+    }
+    await chat.client.workspaces.select(matches[0].id)
+    const snapshot = chat.client.getSnapshot()
+    if (!disposed && snapshot.status === 'authenticated' && snapshot.workspace.status === 'ready' && snapshot.workspace.workspace.id === matches[0].id) {
+      connected.value = true
+    } else if (!disposed) {
+      message.value = 'Ruang kerja Kos De Mansion tidak tersedia.'
+    }
   } catch {
-    if (!disposed) message.value = 'Pi could not sign in. Reopen the app to reconnect.'
+    if (!disposed) message.value = 'Chatbot gagal terhubung. Buka kembali aplikasi untuk mencoba lagi.'
   }
 }
 void connect()
@@ -32,6 +47,7 @@ onBeforeUnmount(() => {
 
 <template>
   <WispChat
+    v-if="connected"
     :chat="chat"
     title="Chatbot"
     :messages="{ openChat: 'Buka Chatbot' }"

@@ -1,6 +1,8 @@
 # De Mansion Desk project brief
 
-Asah 2026 · Team A26-CS299
+Asah 2026, Team A26-CS299
+
+The [submitted Project Brief](https://docs.google.com/document/d/1OY36lG18VZTJ-pDZHTZZTY8XIExMwlZa5LNNIbqRD4c/edit?usp=sharing) contains the full technical checklist, results, evaluation, and deliverable links. The [root README](../../README.md) gives the demo accounts and direct entry points.
 
 ## Business need
 
@@ -14,13 +16,13 @@ Pi answers questions about the boarding house using permitted app records and In
 
 ## Demo and evidence
 
-- Walk through room, activity, payment, notification, and issue-report workflows on a phone, tablet, and desktop.
-- Confirm recurring schedules, settled cash totals, source links in Pi answers, and saved conversations.
+- Follow the [reviewer guide](reviewer-guide.md) to inspect rooms, activities, payments, notifications, assessment history, spreadsheet exports, and both issue-report roles.
+- Confirm recurring schedules, settled cash totals, source links in Pi answers, saved conversations, and the [interactive Swagger UI](https://capstone.southneuhof.tech/api/docs).
 - Review model metrics on the documented simulation data splits and record owner feedback separately.
 
 ## Project records
 
 - [Project scope, team, and schedule](../../Project%20Plan%20-%20A26-CS299.md)
-- [App delivery and recorded verification](../../plans/capstone-workstreams.md)
+- [Current verification](verification.md) and [historical workstream records](../../plans/capstone-workstreams.md)
 - [Synthetic data and operational analysis](../../analysis/README.md)
 - [Model cards and serving instructions](../../services/models/README.md)

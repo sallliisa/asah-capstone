@@ -1,7 +1,7 @@
 # Pi through Wisp
 
 Design: Approved
-Implementation: Current; final browser checks deferred by the user
+Implementation: Current. See [verification](verification.md) for the latest browser and owner-trial status.
 
 CloudflareOS, Wisp, one shared account, and read-only Pi remain approved.
 The user selected direct MCP access without OAuth for internal testing.
@@ -47,8 +47,7 @@ Excluded:
 | CLOUDFLARE_OS_USERNAME | Shared account username, server-side. |
 | CLOUDFLARE_OS_PASSWORD | Shared account password, server-side. |
 
-These are app configuration names. No manually supplied account, workspace,
-or model ID is required. Wisp handles workspace/model discovery and selection.
+These are app configuration names. The configured account must have one workspace titled `Kos De Mansion`. The app authenticates the account, discovers that workspace by its title, and selects it before mounting Wisp. If the workspace is missing, duplicated, or unavailable, the app displays a connection message. Wisp handles model and conversation discovery and selection.
 For backend session handoff, supply the native token and returned account ID
 at runtime. A normal app cookie is not a native CloudflareOS session.
 

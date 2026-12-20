@@ -1,9 +1,7 @@
 # Capstone workstream index
 
 Designs: Approved by the user.
-Implementation: All six workstreams are implemented. Production integration is
-verified. Installed-iPhone push checks pass. Further browser checks are deferred by the
-user and do not block this app delivery.
+Implementation: All six workstreams are implemented. The [current capstone verification record](../docs/capstone/verification.md) contains the 20 December 2026 deployment check. Use the [reviewer guide](../docs/capstone/reviewer-guide.md) for the hosted app and the model cards for the deployed model versions. The November results below record earlier releases.
 
 The [final review](capstone-final-review.md) records the agreed scope. The
 [working notes](capstone-working-notes.md) record the discussion. Each design
@@ -19,10 +17,10 @@ the earlier deployment.
 |---|---|---|---|
 | 1 | Tenant activity history | [Activities](activities/design.md), [Rooms](rooms/design.md) | Implemented. Database checks prove historical attribution, moves, corrections, and former-tenant selection. Final authenticated form interaction remains unverified. |
 | 2 | Notifications and PWA | [Notifications](notifications/design.md) | The local API runs the minute worker. Installed-iPhone permission, registration, visible delivery, and opening the Activity from the push all pass. Temporary test records were removed. |
-| 3 | Tenant attention model | [Tenant assessment](room-detector/design.md), [delivery plan](room-detector/implementation-plan.md) | Implemented, deployed on the VPS, and connected to saved app results. The experimental model misses its C-recall target and two repair-burst cases. These limits remain published. |
+| 3 | Tenant attention model | [Tenant assessment](room-detector/design.md), [delivery plan](room-detector/implementation-plan.md) | Implemented. Deployed gradient-boosted trees v3 loads successfully and saved results appear in the app. The fresh synthetic comparison detected 107 of 107 C cases. See the [current model card](../services/models/model-card.md). |
 | 4 | Dashboard and DS analysis | [Dashboard](dashboard/design.md) | Financial filters, tenant projections, and executed analysis are implemented. Local signed-in rendering was observed; final production filter and form interaction remains unverified. |
 | 5 | Pi through Wisp | [Pi chat](pi-chat/design.md) | Production owner session handoff, native generation, read tools, and Wisp conversation reopening pass. Final browser origin and iPhone panel checks remain unverified. |
-| 6 | Intent classifier and RAG | [Intent classifier](intent-classifier/design.md), [RAG](rag/design.md) | VPS classifier, Workers AI, active Vectorize corpus, private context selection, native tool calls, citations, live cash reads, and saved routing audits pass. |
+| 6 | Intent classifier and RAG | [Intent classifier](intent-classifier/design.md), [RAG](rag/design.md) | Intent classifier v4 is loaded by the local model service. Workers AI, Vectorize, private context selection, and routing audits have recorded integration evidence. See the [current classifier card](../services/models/intent-model-card.md) and [RAG evaluation](../analysis/rag/retrieval-current.json). |
 
 ## Historical production checkpoint, 17 November 2026
 
@@ -54,7 +52,7 @@ reopened the linked answer in the same saved native conversation. See
 [Pi verification](pi-chat/verification.md) and
 [native setup proof](../deploy/cfos-verification.md).
 
-## Remaining acceptance and limits
+## Remaining acceptance and limits at the 17 November checkpoint
 
 The installed iPhone Home Screen test passes. The user confirmed visible
 receipt and opening the Activity page by tapping the push. The labeled temporary
@@ -74,11 +72,7 @@ reads pass. See [the recorded cases](../analysis/pi/scope-verification.json).
 The classifier misroutes three unrelated examples to Guidance; the assistant's
 scope rule still refuses them. This is retained as a model limitation.
 
-The tenant model's C recall is 0.8427 against a 0.85 target, and two authored
-repair-burst scenarios remain under-ranked. The intent model's synthetic macro
-F1 is 0.8326, with 50.67% acceptance under its clarification policy. Keep these
-limits visible. Authored and synthetic evaluations do not establish accuracy
-on real tenants or real owner questions.
+At this checkpoint, the earlier tenant model had C recall of 0.8427 against a 0.85 target, and two authored repair-burst cases were under-ranked. Intent v3 had synthetic macro F1 of 0.8326. Later model revisions are recorded below and in the current cards. Authored and synthetic evaluations do not establish accuracy on real tenants or real owner questions.
 
 The active RAG corpus passed 166 authored validation and 32 fresh held-out test
 questions. Held-out precision is 1.0, recall 0.7917, unsupported answers 0.

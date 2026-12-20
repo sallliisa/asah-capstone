@@ -27,7 +27,7 @@ so plan for a brief interruption.
 2. Keep the host configuration in `.local/capstone-dev/`. The API reads
    `api.env` there. Both `APP_ORIGIN` and `BETTER_AUTH_URL` must match
    `https://capstone.southneuhof.tech`. Keep credentials out of Git.
-   Do not reset or seed the live database. Review any schema changes separately.
+   Do not reset or seed the live database. Before deploying a schema change, inspect the pending migrations, back up the release database, and run the migration with the verified release environment. The web builder and API watcher do not migrate the database.
 
 3. Install the locked dependencies and build the workspace with Node.js 24.
    Stop if a command fails.
@@ -89,7 +89,7 @@ systemctl --user status capstone-dev-gateway.service capstone-dev-tunnel.service
 ## Check supporting services
 
 - `capstone-dev-db.service` runs PostgreSQL. `capstone-dev-storage.service`
-  runs MinIO. `capstone-dev-model.service` runs the tenant assessment model.
+  runs MinIO. `capstone-dev-model.service` runs the tenant assessment model and the intent classifier. FastAPI listens on loopback and the app backend calls it with a service token. The former public model hostname is retired.
 - `.local/capstone-dev/serve.mjs` starts the [background worker](../apps/api/src/background-jobs.ts).
   It runs at startup and every minute. It processes recurring activities,
   notifications, and tenant assessments. Do not add a second timer.
