@@ -13,6 +13,10 @@ const loginMessage = ref<{ message: string; type: 'error' | 'warning' | 'info' |
 const router = useRouter()
 const loading = ref(false)
 const formData = ref({ email: '', password: '' })
+const demoAccounts = [
+  { label: 'Pemilik', email: 'owner@capstone.example', password: 'MAxPRiqU63dWPbm2VCwTI9V8' },
+  { label: 'Penghuni', email: 'demo.tenant@capstone.example', password: 'Demo-vh9tPe3M-9a' },
+]
 
 const INVALID_CREDENTIALS_MESSAGE = 'Email atau password tidak valid'
 const CONNECTION_ERROR_MESSAGE = 'Tidak dapat terhubung ke server. Silakan coba lagi'
@@ -29,7 +33,9 @@ async function rejectLogin(message: string, sessionEstablished: boolean, clearAc
   loginMessage.value = { message, type: 'error' }
 }
 
-async function login() {
+async function login(credentials = formData.value) {
+  if (loading.value) return
+  formData.value = { email: credentials.email, password: credentials.password }
   loading.value = true
   loginMessage.value = { message: '', type: undefined }
   let sessionEstablished = false
@@ -69,22 +75,33 @@ async function login() {
 </script>
 
 <template>
-  <Card variant="filled" class="bg-surface-container flex flex-col gap-16 p-8">
-    <div class="flex flex-row items-center gap-8"><Logo class="w-16" /></div>
-    <div class="flex flex-col gap-4">
-      <div class="text-lg">Welcome to</div>
-      <div class="text-4xl font-bold">De Mansion Desk</div>
-    </div>
-    <form class="flex flex-col items-center gap-4" @submit.prevent="login">
-      <TextInput class="w-full" :model-value="formData.email" @update:model-value="(value) => (formData.email = String(value))" label="Email" required />
-      <PasswordInput class="w-full" :model-value="formData.password" @update:model-value="(value) => (formData.password = String(value))" label="Password" required />
-      <div v-if="!loading" class="flex w-full flex-row items-center gap-2">
-        <Button :disabled="loading" type="submit" class="mt-6 w-full">Login</Button>
+  <div class="flex flex-col gap-2">
+    <Card variant="filled" class="bg-surface-container flex flex-col gap-8 p-6 sm:gap-12 sm:p-8">
+      <div class="flex flex-row items-center gap-8"><Logo class="w-16" /></div>
+      <div class="flex flex-col gap-4">
+        <div class="text-lg">Welcome to</div>
+        <div class="text-4xl font-bold">De Mansion Desk</div>
       </div>
-      <Button v-else disabled variant="tonal" class="mt-6 w-full"><Loader size="sm" class="size-5" /></Button>
-    </form>
-    <div class="flex w-full items-center justify-center">
-      <Toast v-if="loginMessage.message" :type="loginMessage.type">{{ loginMessage.message }}</Toast>
-    </div>
-  </Card>
+      <form class="flex flex-col items-center gap-4" @submit.prevent="login()">
+        <TextInput class="w-full" :model-value="formData.email" @update:model-value="(value) => (formData.email = String(value))" label="Email" required />
+        <PasswordInput class="w-full" :model-value="formData.password" @update:model-value="(value) => (formData.password = String(value))" label="Password" required />
+        <div v-if="!loading" class="flex w-full flex-row items-center gap-2">
+          <Button :disabled="loading" type="submit" class="mt-6 w-full">Login</Button>
+        </div>
+        <Button v-else disabled variant="tonal" class="mt-6 w-full"><Loader size="sm" class="size-5" /></Button>
+      </form>
+      <div v-if="loginMessage.message" class="flex w-full items-center justify-center">
+        <Toast :type="loginMessage.type">{{ loginMessage.message }}</Toast>
+      </div>
+    </Card>
+    <Card variant="outlined" class="bg-surface-container flex flex-col gap-4 p-6">
+      <h2 class="text-lg font-semibold">Masuk dengan akun demo</h2>
+      <div class="grid grid-cols-2 gap-2">
+        <Button v-for="account in demoAccounts" :key="account.label" variant="outlined" type="button" :disabled="loading" @click="login(account)">
+          {{ account.label }}
+        </Button>
+      </div>
+      <a href="/api/docs" target="_blank" rel="noopener noreferrer" class="text-primary self-start text-sm font-medium underline">Swagger UI (perlu login)</a>
+    </Card>
+  </div>
 </template>

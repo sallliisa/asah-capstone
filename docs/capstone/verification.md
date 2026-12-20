@@ -9,6 +9,7 @@ The first hosted issue-report request failed with HTTP 500 for both roles becaus
 | Check | Observed result |
 | --- | --- |
 | Login and role | Both test accounts signed in and signed out successfully. The owner has Owner and Administrator roles. The occupant has the Occupant role. |
+| Demo login card | The login screen shows the Pemilik and Penghuni buttons at desktop and 375px phone widths. Both buttons signed in to the expected role and opened Dashboard and Laporan kendala respectively. Swagger UI opened in a separate tab and loaded its interactive reference after login. |
 | Swagger and OpenAPI | Anonymous Swagger UI returned HTTP 401. The public OpenAPI JSON returned HTTP 200. Both signed-in accounts opened Swagger UI. The owner executed the Rooms list from Swagger UI and received records. The occupant received HTTP 403 on the same API operation. |
 | Owner permissions | The owner API reads for rooms, activities, tenant assessments, recurring plans, notifications, and issue reports returned HTTP 200. |
 | Occupant permissions | The occupant could list reports and its assigned room. The room, activity, assessment, recurring plan, and notification list requests returned HTTP 403. Another occupant's report returned HTTP 404. The occupant could not change its own report status. |

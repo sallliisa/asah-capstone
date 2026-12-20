@@ -4,7 +4,7 @@ De Mansion Desk is the Asah 2026 capstone project of team A26-CS299. It is a web
 
 ## Try the app
 
-Open [De Mansion Desk](https://capstone.southneuhof.tech) in a phone or desktop browser. Use these test accounts and the fictional presentation records.
+Open [De Mansion Desk](https://capstone.southneuhof.tech) in a phone or desktop browser. Select **Pemilik** or **Penghuni** in the demo account card to sign in with the test accounts below. The login screen also links to Swagger UI in a new tab. Sign in before trying API requests.
 
 | Account | Email | Password | Access |
 | --- | --- | --- | --- |
