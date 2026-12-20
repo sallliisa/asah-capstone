@@ -9,8 +9,8 @@ The first hosted issue-report request failed with HTTP 500 for both roles becaus
 | Check | Observed result |
 | --- | --- |
 | Login and role | Both test accounts signed in and signed out successfully. The owner has Owner and Administrator roles. The occupant has the Occupant role. |
-| Demo login card | The login screen shows the Pemilik and Penghuni buttons at desktop and 375px phone widths. Both buttons signed in to the expected role and opened Dashboard and Laporan kendala respectively. Swagger UI opened in a separate tab and loaded its interactive reference after login. |
-| Swagger and OpenAPI | Anonymous Swagger UI returned HTTP 401. The public OpenAPI JSON returned HTTP 200. Both signed-in accounts opened Swagger UI. The owner executed the Rooms list from Swagger UI and received records. The occupant received HTTP 403 on the same API operation. |
+| Demo login card | The login screen shows the Pemilik and Penghuni buttons at desktop and 375px phone widths. Both buttons signed in to the expected role and opened Dashboard and Laporan kendala respectively. Swagger UI opens in a separate tab without login. |
+| Swagger and OpenAPI | Anonymous requests for Swagger UI, its JavaScript and CSS, and the OpenAPI JSON returned HTTP 200. In an anonymous browser, the login-page link opened Swagger UI in a new tab and executed the public health request successfully. Rooms list returned HTTP 401 without a session. Previous signed-in checks returned room records for the owner and HTTP 403 for the occupant. |
 | Owner permissions | The owner API reads for rooms, activities, tenant assessments, recurring plans, notifications, and issue reports returned HTTP 200. |
 | Occupant permissions | The occupant could list reports and its assigned room. The room, activity, assessment, recurring plan, and notification list requests returned HTTP 403. Another occupant's report returned HTTP 404. The occupant could not change its own report status. |
 | Issue report with image | The occupant obtained an upload URL and uploaded a sample PNG. Report creation returned HTTP 201. The owner read the report and downloaded identical image bytes. |

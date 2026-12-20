@@ -13,7 +13,7 @@ function isRouteFile(filename) {
 
 function isPublicRouteFile(filename) {
   const path = normalizedFilename(filename)
-  return /\/routes\/(?:health|pi-tools|openapi\.json|api\/auth\/.+)\/\+server\.ts$/.test(path)
+  return /\/routes\/(?:health|pi-tools|openapi\.json|docs(?:\/\[asset\])?|api\/auth\/.+)\/\+server\.ts$/.test(path)
 }
 
 function propertyName(node) {

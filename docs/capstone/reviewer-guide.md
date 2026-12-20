@@ -47,8 +47,8 @@ The chatbot reads permitted data and uses five intent classes. Open the conversa
 
 ## 5. Execute a documented API request
 
-1. Keep the owner session open. Visit [Swagger UI](https://capstone.southneuhof.tech/api/docs) in the same browser.
-2. Expand `GET /rooms/list`. Select **Try it out**, enter `page=1` and `pageSize=10`, then select **Execute**. HTTP 200 includes `data` and `meta`.
+1. Visit the public [Swagger UI](https://capstone.southneuhof.tech/api/docs) in a signed-out browser.
+2. Expand `GET /rooms/list`. Select **Try it out**, enter `page=1` and `pageSize=10`, then select **Execute**. The request returns HTTP 401. Sign in as the owner in another tab and repeat the request. HTTP 200 includes `data` and `meta`.
 3. Sign in as the occupant and repeat the room-list operation. HTTP 403 confirms that a signed-in user still needs the operation's permission. The occupant can execute `GET /issue-reports/list` for its own records.
 4. Open the public [OpenAPI JSON](https://capstone.southneuhof.tech/api/openapi.json) to inspect the contract independently.
 

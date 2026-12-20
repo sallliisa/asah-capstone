@@ -66,6 +66,16 @@ ruleTester.run('route-authorization', routeAuthorization, {
       filename: 'src/routes/api/auth/sign-in/email/+server.ts',
     },
     {
+      name: 'public Swagger reference',
+      code: `import { defineRoute } from '@southneuhof/sprindle'; defineRoute({})`,
+      filename: 'src/routes/docs/+server.ts',
+    },
+    {
+      name: 'public Swagger asset',
+      code: `import { defineRoute } from '@southneuhof/sprindle'; defineRoute({})`,
+      filename: 'src/routes/docs/[asset]/+server.ts',
+    },
+    {
       name: 'custom route inherits authentication',
       code: `
         import { defineRoute } from '@southneuhof/sprindle'
@@ -75,6 +85,12 @@ ruleTester.run('route-authorization', routeAuthorization, {
     },
   ],
   invalid: [
+    {
+      name: 'other docs route requires authorization',
+      code: `import { defineRoute } from '@southneuhof/sprindle'; defineRoute({})`,
+      filename: 'src/routes/docs/private/+server.ts',
+      errors: [{ messageId: 'missingAuthorize' }],
+    },
     {
       name: 'all guarded factories require authorize',
       code: `

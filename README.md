@@ -4,7 +4,7 @@ De Mansion Desk is the Asah 2026 capstone project of team A26-CS299. It is a web
 
 ## Try the app
 
-Open [De Mansion Desk](https://capstone.southneuhof.tech) in a phone or desktop browser. Select **Pemilik** or **Penghuni** in the demo account card to sign in with the test accounts below. The login screen also links to Swagger UI in a new tab. Sign in before trying API requests.
+Open [De Mansion Desk](https://capstone.southneuhof.tech) in a phone or desktop browser. Select **Pemilik** or **Penghuni** in the demo account card to sign in with the test accounts below. The login screen also opens the public Swagger UI in a new tab. Sign in before executing protected operations.
 
 | Account | Email | Password | Access |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ Reopen **Demo Asesor - Keuangan November 2026** from the chat history to inspect
 
 ### Interactive API documentation
 
-- [Swagger UI](https://capstone.southneuhof.tech/api/docs). Sign in to the web app first, then open this link in the same browser. Expand `GET /rooms/list`, select **Try it out**, enter `page=1` and `pageSize=10`, then select **Execute**. The owner receives a paginated list. The occupant receives HTTP 403 because its role lacks room-list permission.
+- [Swagger UI](https://capstone.southneuhof.tech/api/docs). Open the interactive reference without signing in. Expand `GET /rooms/list`, select **Try it out**, enter `page=1` and `pageSize=10`, then select **Execute**. An anonymous request receives HTTP 401. Sign in as the owner in the same browser and execute it again to receive the paginated list. The occupant receives HTTP 403 because its role lacks room-list permission.
 - [OpenAPI 3.1 JSON](https://capstone.southneuhof.tech/api/openapi.json). This describes the request, response, and error contracts. It is available without login.
 - [API health](https://capstone.southneuhof.tech/api/health). A healthy API returns `{"ok":true}`.
 - CloudflareOS connects to `POST https://capstone.southneuhof.tech/api/pi-tools` through MCP. The test endpoint exposes `getQuestionContext` and `readAppData`. Both are read-only and use the configured owner's read grants. The endpoint is public for the fictional-data demo.

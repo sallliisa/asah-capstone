@@ -101,7 +101,7 @@ async function login(credentials = formData.value) {
           {{ account.label }}
         </Button>
       </div>
-      <a href="/api/docs" target="_blank" rel="noopener noreferrer" class="text-primary self-start text-sm font-medium underline">Swagger UI (perlu login)</a>
+      <a href="/api/docs" target="_blank" rel="noopener noreferrer" class="text-primary self-start text-sm font-medium underline">Swagger UI</a>
     </Card>
   </div>
 </template>

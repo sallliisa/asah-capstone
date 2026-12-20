@@ -19,12 +19,12 @@ See the [Carta HTTP wire protocol](../../docs/architecture/carta-wire-protocol.m
 
 ## Explore the API
 
-1. Sign in to the [hosted web app](https://capstone.southneuhof.tech) using the test accounts in the [root README](../../README.md#try-the-app).
-2. Open [Swagger UI](https://capstone.southneuhof.tech/api/docs) on the same origin.
-3. Expand an operation and select **Try it out**.
-4. Enter the parameters and select **Execute**.
+1. Open the public [Swagger UI](https://capstone.southneuhof.tech/api/docs).
+2. Expand an operation and select **Try it out**.
+3. Enter the parameters and select **Execute**.
+4. For protected operations, sign in to the [hosted web app](https://capstone.southneuhof.tech) in another tab using the test accounts in the [root README](../../README.md#try-the-app).
 
-The reference uses your current session cookie. Both demo accounts can open it. API permissions apply to each request. With the owner account, `GET /rooms/list` returns rooms. With the occupant account, it returns HTTP 403. Use a sample database when you try write operations.
+The reference uses your current session cookie. Anyone can open the reference. API permissions apply to each request. With the owner account, `GET /rooms/list` returns rooms. With the occupant account, it returns HTTP 403. Use a sample database when you try write operations.
 The [public OpenAPI JSON](https://capstone.southneuhof.tech/api/openapi.json) is available without login.
 
 When you run the API separately, use `/docs` and `/openapi.json` on the API
