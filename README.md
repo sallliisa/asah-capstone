@@ -184,6 +184,7 @@ Daftar berikut menghimpun dokumen, video, dan artefak pendukung yang diserahkan 
 | [Panduan pemilik](docs/capstone/panduan-pemilik.pdf) | Petunjuk bergambar dalam Bahasa Indonesia untuk pemilik dan penghuni. |
 | [Mockup low-fi](docs/capstone/mockup-lowfi.pdf) | Delapan rancangan awal layar aplikasi. |
 | [Catatan verifikasi](docs/capstone/verification.md) | Pemeriksaan bertanggal untuk aplikasi, model, dan integrasi, beserta item yang masih terbuka. |
+| [Indeks workstream](plans/capstone-workstreams.md) | Dokumen desain utama dan riwayat bukti pengerjaan. |
 | [Migrasi basis data](apps/api/drizzle) | Skema PostgreSQL dan riwayat perubahannya. |
 
 ## Memulai cepat

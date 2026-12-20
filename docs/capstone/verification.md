@@ -27,6 +27,19 @@ Pada pengujian awal, permintaan laporan kendala menghasilkan HTTP 500 karena kol
 
 Perintah `pnpm verify:module --concurrency 1` lulus pada build API, 107 tes API, lint API, type-check web, 157 tes web, pemeriksaan arsitektur web, dan lint web (dengan delapan catatan bawaan terkait kontrol native). Tiga tes konteks MCP terfokus juga lulus setelah perbaikan fixture dan skrip reset basis data uji.
 
+## Verifikasi lokal (24 November 2026)
+
+Pengujian sebelumnya memakai data sampel, basis data PostgreSQL lokal, dan penyimpanan objek terisolasi untuk memeriksa aturan bisnis dasar sebelum rilis 20 Desember.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Penghapusan kamar | API menolak penghapusan kamar yang masih memiliki riwayat tersimpan. |
+| Akses pengaturan | Menu Pengguna, Peran, dan Izin akses memakai izin daftar yang sama dengan rute API-nya, sedangkan halaman detail memakai izin detail. |
+| Filter penghuni | Pemanggil dengan izin baca Kegiatan dapat memfilter kegiatan dan total keuangan lunas berdasarkan penghuni tanpa membuka direktori pengguna. |
+| Alur laporan kendala | Penghuni hanya dapat melapor untuk kamar miliknya dan membaca laporannya sendiri. Pemilik dapat memperbarui status dan menautkan kegiatan perbaikan yang sesuai kamar (perbaikan kamar lain ditolak API). |
+| Dashboard dan kuitansi | Dashboard tampil responsif pada layar desktop, tablet, dan ponsel. Kuitansi yang diunggah pada kegiatan lunas tetap terpasang dan dapat diunduh ulang utuh. |
+| Referensi API | Akses anonim ditolak, sedangkan pemilik yang masuk berhasil menjalankan daftar kamar lewat Swagger UI. |
+
 ## Uji coba pemilik (belum selesai)
 
 Uji coba langsung oleh pemilik dan pengecekan pada perangkat fisik dijadwalkan pada periode demo 24–31 Desember 2026. Catat perangkat, browser, tanggal, dan hasil untuk setiap langkah berikut tanpa menyertakan kredensial atau token sesi di tangkapan layar.
