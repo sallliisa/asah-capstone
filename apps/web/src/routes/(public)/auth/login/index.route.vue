@@ -15,7 +15,7 @@ const loading = ref(false)
 const formData = ref({ email: '', password: '' })
 const demoAccounts: { label: string; email: string; password: string; icon: RemixIconName }[] = [
   { label: 'Pemilik', email: 'owner@capstone.example', password: 'owner', icon: 'shield-user' },
-  { label: 'Penghuni', email: 'demo.tenant@capstone.example', password: 'Demo-vh9tPe3M-9a', icon: 'user' },
+  { label: 'Penghuni', email: 'demo.tenant@capstone.example', password: 'tenant', icon: 'user' },
 ]
 const helperLinks: { label: string; href: string; icon: RemixIconName }[] = [
   { label: 'Panduan penggunaan (PDF)', href: '/panduan-pemilik.pdf', icon: 'file-pdf-2' },
