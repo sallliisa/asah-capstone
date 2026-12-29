@@ -9,7 +9,7 @@ Buka [De Mansion Desk](https://capstone.southneuhof.tech) dari browser ponsel at
 
 | Akun | Email | Kata sandi | Akses |
 | --- | --- | --- | --- |
-| Pemilik | `owner@capstone.example` | `MAxPRiqU63dWPbm2VCwTI9V8` | Dashboard, operasional, pengaturan, penilaian, chatbot, dan laporan |
+| Pemilik | `owner@capstone.example` | `owner` | Dashboard, operasional, pengaturan, penilaian, chatbot, dan laporan |
 | Penghuni | `demo.tenant@capstone.example` | `Demo-vh9tPe3M-9a` | Mengirim laporan kendala kamar dan memantau statusnya |
 
 Akun penghuni terhubung ke kamar **DEMO (Kamar Uji Asesor)** yang sudah memiliki kegiatan **Pemeriksaan keran (Demo Asesor)** untuk alur pelaporan kendala. Gunakan kamar DEMO saat membuat data uji baru agar contoh riwayat pada 40 kamar presentasi lainnya tidak tercampur.

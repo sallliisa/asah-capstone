@@ -14,7 +14,7 @@ const router = useRouter()
 const loading = ref(false)
 const formData = ref({ email: '', password: '' })
 const demoAccounts: { label: string; email: string; password: string; icon: RemixIconName }[] = [
-  { label: 'Pemilik', email: 'owner@capstone.example', password: 'MAxPRiqU63dWPbm2VCwTI9V8', icon: 'shield-user' },
+  { label: 'Pemilik', email: 'owner@capstone.example', password: 'owner', icon: 'shield-user' },
   { label: 'Penghuni', email: 'demo.tenant@capstone.example', password: 'Demo-vh9tPe3M-9a', icon: 'user' },
 ]
 const helperLinks: { label: string; href: string; icon: RemixIconName }[] = [
